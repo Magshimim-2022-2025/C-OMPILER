@@ -201,10 +201,5 @@ namespace lInker
 			}
 			return res;
 		}
-
-		public string toString()
-		{
-			return "";
-		}
 	}
 }

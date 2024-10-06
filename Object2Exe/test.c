@@ -1,9 +1,5 @@
-#include "stdio.h"
-
-int calculate(int a, int b)
-{
-	return a + b;
-}
+#include <stdio.h>
+#include "test.h"
 
 int main(void)
 {
