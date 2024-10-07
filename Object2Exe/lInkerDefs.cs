@@ -132,7 +132,7 @@
 
 		private bool IsMergeable(COFF_SECTION other)
 		{
-        	return true; // Assuming sections are always mergeable for simplicity
+        	return !other.content.SequenceEqual(this.content); // Assuming sections are always mergeable for simplicity
         }
 
         public override string ToString()

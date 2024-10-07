@@ -4,13 +4,16 @@ namespace lInker
 	{
 		public static void Main(string[] args)
 		{
-			COFFObjectFile cof = new(@"test.o"), cof2 = new(@"test1.o");
-			cof.parse();
-			cof2.parse();
+			List<COFFObjectFile> files = new();
+			foreach(string filePath in args)
+			{
+				COFFObjectFile cof = new(filePath);
+				cof.parse();
 
+				files.Add(cof);	
+			}
 
-			new Linker().link([cof, cof2]);
-
+			new Linker().link(files.ToArray());
 		}
 	}
 }

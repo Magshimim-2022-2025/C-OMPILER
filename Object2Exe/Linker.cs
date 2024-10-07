@@ -24,11 +24,21 @@ namespace lInker
 					string sectionName = new(section.hdr.s_name);
 					if (mergedSections.ContainsKey(sectionName))
 					{
-						Console.WriteLine("\nmerging sections! post merge : ");
+						//Console.WriteLine("\nmerging sections! post merge : ");
 						// Merge the section with the existing one
 						COFF_SECTION mergedSection = mergedSections[sectionName];
-						mergedSection.Merge(section);
-						Console.WriteLine(mergedSection);
+						try
+						{
+							mergedSection = mergedSection.Merge(section);
+							Console.WriteLine(String.Format("the two {0} sections have been merged! their content and values are now the following: \n", new string(mergedSection.hdr.s_name)));
+							Console.WriteLine(mergedSection);	
+							Console.WriteLine("\n\n");
+						}
+						catch(System.Exception ex)
+						{
+							continue;
+						}
+						
 					}
 					else
 					{
