@@ -7,6 +7,8 @@ namespace lInker
 		public const byte LONG_SIZE = 8;
 		public const byte SYM_TABLE_ENTRY_SIZE = 18;
 		public const byte SECTION_HEADER_SIZE = 40;
+		public const byte EXECUTABLE_FILE_HEADER_SIZE = 20;
+		public const ushort FILE_FLAGS = 260;
 	}	
 
 }

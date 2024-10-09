@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace lInker
 {
 	class Linker
@@ -49,6 +51,29 @@ namespace lInker
 					}
 				}
 			}
+
+			int dataStart = 0;
+
+			// write the msdos stab
+			// write all the headers
+			uint sectionSizes = 0;
+
+			List<byte> values = mergedSections.Values.SelectMany(x=>x.content).ToList();
+
+			sectionSizes = (uint)values.Count;
+			Console.WriteLine("the bytes of the sections are sized " + sectionSizes);
+
+			long symtableptr = Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
+			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, 0, 0, Constants.FILE_FLAGS);
+			
+			// write the file header created above right after the msdos stab
+			// write the rest of the section header
+
+			dataStart = Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
+			// write all sections
+			// write symbol table
+			// write string table
+			// end my misery
 
 			return new byte[4];
 		}
