@@ -30,6 +30,7 @@ namespace lInker
 						try
 						{
 							mergedSection = mergedSection.Merge(section);
+							mergedSections[sectionName] = mergedSection;
 							Console.WriteLine(String.Format("the two {0} sections have been merged! their content and values are now the following: \n", new string(mergedSection.hdr.s_name)));
 							Console.WriteLine(mergedSection);	
 							Console.WriteLine("\n\n");
