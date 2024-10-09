@@ -118,10 +118,30 @@
 				throw new ArgumentException("Sections cannot be merged.");
 			}
 
+			int skip = 0;
+			for(int i = 0; i < (hdr.s_size > other.hdr.s_size ? hdr.s_size : other.hdr.s_size); i++)
+			{
+				if(i < hdr.s_size && i < other.hdr.s_size)
+				{
+					if(content[i] == other.content[i])
+					{
+						skip++;
+					}
+				}
+			}
+
         	// Create a new section with merged content
-			byte[] mergedContent = new byte[hdr.s_size + other.hdr.s_size];
+			byte[] mergedContent = new byte[hdr.s_size + other.hdr.s_size - skip + 1];
 			Buffer.BlockCopy(content, 0, mergedContent, 0, (int)hdr.s_size);
-			Buffer.BlockCopy(other.content, 0, mergedContent, (int)hdr.s_size, (int)other.hdr.s_size);
+			if(skip < other.content.Length)
+			{
+				Buffer.BlockCopy(other.content, skip, mergedContent, (int)hdr.s_size, (int)other.hdr.s_size - skip);				
+			}
+			else
+			{
+				Console.WriteLine("ok, something is seriously messed up, I am not continuing. this was written in merge - COFF_SECTION");
+				throw new System.Exception("we are not continuing this call.");
+			}
 
         	// Update the header with the merged section's information
 			COFF_SECTION_HEADER mergedHeader = hdr;

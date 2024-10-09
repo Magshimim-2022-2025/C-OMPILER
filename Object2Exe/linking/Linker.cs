@@ -36,6 +36,7 @@ namespace lInker
 						}
 						catch(System.Exception ex)
 						{
+							//Console.WriteLine("couldn't merge sections, probably because " + ex.Message);	
 							continue;
 						}
 						
