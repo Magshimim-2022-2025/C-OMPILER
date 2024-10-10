@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace lInker
 {
 	class Helper
@@ -15,5 +17,45 @@ namespace lInker
 			offset += Constants.SHORT_SIZE;
 			return temp;
 		}
+
+		#region parsing writeable bytes from our headers
+
+		public static byte[] GetWritable<T>(T obj)
+		{
+			// look, I have no idea what I just did here or why it works but it does so please don't touch it
+			
+			int size = Marshal.SizeOf(obj);	// get the size of the struct
+			byte[] res = new byte[size]; // make a byte[] of that size
+
+			unsafe
+			{
+				// turn the object to an unsafe byte* (byte[])
+				T* objPtr = &obj;
+				byte* objBytesRef = (byte*) objPtr;	
+				
+				// read to bytes back to the safe, managed array
+				for(byte i = 0; i < size; i++)
+				{
+					res[i] = *(objBytesRef + i);
+				}
+			}
+			
+			#region debugging output
+			Console.Write("your object as bytes : ");
+			foreach(byte bite in res)
+			{
+				Console.Write(bite.ToString("X2"));
+			}
+
+			Console.Write("\n");
+			Console.WriteLine("the size of it is " + size +" bytes");
+			#endregion
+
+			// return the bytes in the safe, managed array
+			return res;
+		}
+
+
+		#endregion
 	}
 }

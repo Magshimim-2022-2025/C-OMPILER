@@ -63,9 +63,13 @@ namespace lInker
 			sectionSizes = (uint)values.Count;
 			Console.WriteLine("the bytes of the sections are sized " + sectionSizes);
 
-			long symtableptr = Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
+
+			long symtableptr = dataStart + Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
 			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, 0, 0, Constants.FILE_FLAGS);
 			
+			byte[] writable = Helper.GetWritable(hdr);
+
+
 			// write the file header created above right after the msdos stab
 			// write the rest of the section header
 
