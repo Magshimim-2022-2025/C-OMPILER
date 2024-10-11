@@ -31,7 +31,10 @@ namespace lInker
 			{
     			int n = fsSource.Read(file_header, 0, 20);
 			}
+
+			// extract the content of the header
 			this.hdr = extractFileHeader(file_header, ref offset);
+			
 			#endregion
 
 			#region extract sections

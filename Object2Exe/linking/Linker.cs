@@ -76,10 +76,14 @@ namespace lInker
 			// create the file header
 			long symtableptr = dataStart + Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
 			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, 0, 0, Constants.FILE_FLAGS);
-			
+			dataStart += Constants.EXECUTABLE_FILE_HEADER_SIZE;
+
 			// write the file header to a table
 			byte[] writable = Helper.GetWritable(hdr);
 			res.AddRange(writable);
+
+			// set the start of the data to be after the section headers
+			dataStart += Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
 
 			// create and write all the section headers
 			foreach(COFF_SECTION section in mergedSections.Values.ToList())
@@ -87,18 +91,15 @@ namespace lInker
 
 				// create a new section header for every header in mergedSections
 				// then add it to the bytes
-				long scnptr = 0; // calculate this later;
+				long scnptr = dataStart;
 
-				COFF_SECTION_HEADER nHdr = new(section.s_name, 0, 0, section.s_size, scnptr, 0, 0, section.s_flags);
-				res.AddRange(GetWritable(nHdr));
-
+				COFF_SECTION_HEADER nHdr = new(section.hdr.s_name, 0, 0, section.hdr.s_size, (uint)scnptr, 0, 0, 0, 0, section.hdr.s_flags);
+				res.AddRange(Helper.GetWritable(nHdr));
+				dataStart += (int)section.hdr.s_size;
 			}
 
 			// write the section content
 			res.AddRange(values);
-
-
-			dataStart = Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
 			
 			// TODO: ~ due date - 14.10
 			// write symbol table
