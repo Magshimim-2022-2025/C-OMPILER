@@ -57,37 +57,54 @@ namespace lInker
 			int dataStart = 0;
 
 			// write the msdos stab
-			// write all the headers
+			#region writing the stab 
+
+			// ToDo: figure out what to do here
+
+			#endregion
+
+			#region writing the actual file content to the file
+
+			// merge all content bytes into a single list
 			uint sectionSizes = 0;
 			List<byte> values = mergedSections.Values.SelectMany(x=>x.content).ToList();
 
+			// get the length of that list ( all content ) and print it to the screen
 			sectionSizes = (uint)values.Count;
 			Console.WriteLine("the bytes of the sections are sized " + sectionSizes);
 
+			// create the file header
 			long symtableptr = dataStart + Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
 			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, 0, 0, Constants.FILE_FLAGS);
 			
+			// write the file header to a table
 			byte[] writable = Helper.GetWritable(hdr);
 			res.AddRange(writable);
 
+			// create and write all the section headers
 			foreach(COFF_SECTION section in mergedSections.Values.ToList())
 			{
 
 				// create a new section header for every header in mergedSections
-				// only actual problem would be to modify the pAddr, other than that you can pretty much just copy the header in it's entirety
-				// don't feel like doing it rn though so see this as a toDo and i'll be leaving for today.
+				// then add it to the bytes
+				long scnptr = 0; // calculate this later;
 
-				//COFF_SECTION_HEADER nHdr = new();
+				COFF_SECTION_HEADER nHdr = new(section.s_name, 0, 0, section.s_size, scnptr, 0, 0, section.s_flags);
+				res.AddRange(GetWritable(nHdr));
+
 			}
 
-			// write the file header created above right after the msdos stab
-			// write the rest of the section header
+			// write the section content
+			res.AddRange(values);
+
 
 			dataStart = Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
-			// write all sections
+			
+			// TODO: ~ due date - 14.10
 			// write symbol table
 			// write string table
-			// end my misery
+
+			#endregion
 
 			return res.ToArray();
 		}
