@@ -1,4 +1,6 @@
-﻿namespace lInker
+﻿using System.Runtime.InteropServices;
+
+namespace lInker
 {
 	// size : 20
 	struct COFF_FILE_HEADER
@@ -31,8 +33,8 @@
 		public readonly ulong 		dsize;          /* Initialised data size           */
 		public readonly ulong 		bsize;          /* Uninitialised data size         */
 		public readonly ulong 		entry;          /* Entry point                     */
-		public readonly ulong 		text_start;     /* Base of Text used for this file */
-		public readonly ulong 		data_start;     /* Base of Data used for this file */
+		public readonly ulong 		text___main;     /* Base of Text used for this file */
+		public readonly ulong 		data___main;     /* Base of Data used for this file */
 	}
 
 	// size : 30
@@ -70,14 +72,15 @@
 	}
 
 	// size : 18
+	[StructLayout(LayoutKind.Explicit, Pack = 1)] // remove padding, basically
 	struct SYM_TREE_ENTRY
 	{
-		public readonly char[]		n_name;	    /* Symbol Name */
-		public readonly uint		n_value;	/* Value of Symbol */
-		public readonly ushort		n_scnum;	/* Section Number */
-		public readonly ushort		n_type;		/* Symbol Type */
-		public readonly byte		n_sclass;	/* Storage Class */
-		public readonly byte		n_numaux;	/* Auxiliary Count */
+		[FieldOffset(0)]  	public readonly char[]		n_name;	    /* Symbol Name */
+		[FieldOffset(8)]  	public readonly uint		n_value;	/* Value of Symbol */
+		[FieldOffset(12)] 	public readonly ushort		n_scnum;	/* Section Number */
+		[FieldOffset(14)] 	public readonly ushort		n_type;		/* Symbol Type */
+		[FieldOffset(16)] 	public readonly byte		n_sclass;	/* Storage Class */
+		[FieldOffset(17)] 	public readonly byte		n_numaux;	/* Auxiliary Count */
 
 		public SYM_TREE_ENTRY(char[] name, uint Value, ushort scnum, ushort type, byte sclass, byte numaux)
 		{

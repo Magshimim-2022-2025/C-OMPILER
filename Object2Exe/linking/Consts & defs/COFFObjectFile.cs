@@ -10,6 +10,7 @@ namespace lInker
 		public COFF_FILE_HEADER hdr{get; set;}
 		public List<COFF_SECTION> sections{get; set;}
 		public List<SYM_TREE_ENTRY> SymTree{get; set;}
+
 		
 		public COFFObjectFile(string path)
 		{
@@ -98,13 +99,18 @@ namespace lInker
 
 			#region file header info debugging output
 			// print all the values we just extracte to the screen
-			Console.WriteLine("magic : " + f_magic);			
-			Console.WriteLine("number of sections : " + f_nscns);			
-			Console.WriteLine("timestamp : " + f_timdat);			
-			Console.WriteLine("symbol table location : " + f_symptr);
-			Console.WriteLine("symbol count : " + f_nsyms);
-			Console.WriteLine("optional header size : " + f_opthdr);
-			Console.WriteLine("flags are : " + f_flags);
+			
+			if(globals.DEBUGGING)
+			{
+				Console.WriteLine("magic : " + f_magic);			
+				Console.WriteLine("number of sections : " + f_nscns);			
+				Console.WriteLine("timestamp : " + f_timdat);			
+				Console.WriteLine("symbol table location : " + f_symptr);
+				Console.WriteLine("symbol count : " + f_nsyms);
+				Console.WriteLine("optional header size : " + f_opthdr);
+				Console.WriteLine("flags are : " + f_flags);
+			}
+
 			#endregion
 
 			// create a new header consisting of the correct info and set it
@@ -140,13 +146,16 @@ namespace lInker
 				n_numaux = tableContent[offset++];
 
 				// print vars
-				Console.WriteLine("Symbol Name \t\t: " + new string(n_name));
-				Console.WriteLine("Symbol Value \t\t: " + n_value);
-				Console.WriteLine("Symbol Section Num \t: " + n_scnum);
-				Console.WriteLine("Symbol Type \t\t: " + n_type);
-				Console.WriteLine("Symbol Storage Class \t: " + n_sclass);
-				Console.WriteLine("Number Of Auxilaries \t: " + n_numaux);
-				Console.WriteLine("\n\n");
+				if(globals.DEBUGGING)
+				{
+					Console.WriteLine("Symbol Name \t\t: " + new string(n_name));
+					Console.WriteLine("Symbol Value \t\t: " + n_value);
+					Console.WriteLine("Symbol Section Num \t: " + n_scnum);
+					Console.WriteLine("Symbol Type \t\t: " + n_type);
+					Console.WriteLine("Symbol Storage Class \t: " + n_sclass);
+					Console.WriteLine("Number Of Auxilaries \t: " + n_numaux);
+					Console.WriteLine("\n\n");
+				}
 
 				SYM_TREE_ENTRY currEntry = new (n_name, n_value, n_scnum, n_type, n_sclass, n_numaux);
 				res.Add(currEntry);
@@ -181,17 +190,20 @@ namespace lInker
 				s_nlnno	 	= Helper.extractUshort(headersBytes, ref offset);
 				s_flags	 	= Helper.extractInt(headersBytes, ref offset);
 
-				Console.WriteLine("name  \t\t\t\t:" + new string(s_name));
-				Console.WriteLine("physical address \t\t: " + s_paddr);
-				Console.WriteLine("virtual address \t\t: "  + s_vaddr);
-				Console.WriteLine("section size  \t\t\t: " + s_size);
-				Console.WriteLine("section pointer \t\t: " + s_scnptr);
-				Console.WriteLine("relocation pointer \t\t: " + s_relptr);
-				Console.WriteLine("line number pointer \t\t: " + s_lnnoptr);
-				Console.WriteLine("reloc table entries num \t: " + s_nreloc);
-				Console.WriteLine("line number entries num \t: " + s_nlnno);
-				Console.WriteLine("flags \t\t\t\t: " + s_flags);
-				Console.WriteLine("\n\n");
+				if(globals.DEBUGGING)
+				{
+					Console.WriteLine("name  \t\t\t\t:" + new string(s_name));
+					Console.WriteLine("physical address \t\t: " + s_paddr);
+					Console.WriteLine("virtual address \t\t: "  + s_vaddr);
+					Console.WriteLine("section size  \t\t\t: " + s_size);
+					Console.WriteLine("section pointer \t\t: " + s_scnptr);
+					Console.WriteLine("relocation pointer \t\t: " + s_relptr);
+					Console.WriteLine("line number pointer \t\t: " + s_lnnoptr);
+					Console.WriteLine("reloc table entries num \t: " + s_nreloc);
+					Console.WriteLine("line number entries num \t: " + s_nlnno);
+					Console.WriteLine("flags \t\t\t\t: " + s_flags);
+					Console.WriteLine("\n\n");
+				}
 
 				byte[] content = new byte[s_size];
 				using (FileStream fsSource = new FileStream(this.path, FileMode.Open, FileAccess.Read))

@@ -1,9 +1,14 @@
 #include <stdio.h>
 #include "test.h"
 
+int printf (const char * any, ...)
+{
+	return 5;
+}
+
 int main(void)
 {
 	printf("hello, world!");
-	printf("%d", calculate(15, 17));
-	return 0;
+	printf("%d", calc(15, 17));
+	return 5;
 }

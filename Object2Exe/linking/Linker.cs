@@ -9,18 +9,21 @@ namespace lInker
 
 			List<byte> res = new();
 
+			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
 			// TODO: 
-			// merge mergable sections
-			// throw errors for undefined stuff
-			// create the output file
-			// return it's content as bytes
+			// merge mergable sections - done
+			// throw errors for undefined stuff - doing
+			// create the output file - doing
+			// return it's content as bytes - ?
 
 			if(input.Length == 0)
 			{
 				throw new System.Exception("lInkErr1 - no files passed to linker");
 			}
 
-			Dictionary<string, COFF_SECTION> mergedSections = new Dictionary<string, COFF_SECTION>();
+			#region extract and merge sections
+
+			Dictionary<string, COFF_SECTION> mergedSections = new();
 			foreach (COFFObjectFile file in input)
 			{
 				foreach (COFF_SECTION section in file.sections)
@@ -35,13 +38,16 @@ namespace lInker
 						{
 							mergedSection = mergedSection.Merge(section);
 							mergedSections[sectionName] = mergedSection;
-							Console.WriteLine(String.Format("the two {0} sections have been merged! their content and values are now the following: \n", new string(mergedSection.hdr.s_name)));
-							Console.WriteLine(mergedSection);	
-							Console.WriteLine("\n\n");
+							if(globals.DEBUGGING)
+							{
+								Console.WriteLine(String.Format("the two {0} sections have been merged! their content and values are now the following: \n", new string(mergedSection.hdr.s_name)));
+								Console.WriteLine(mergedSection);	
+								Console.WriteLine("\n\n");	
+							}
 						}
 						catch(System.Exception ex)
 						{
-							//Console.WriteLine("couldn't merge sections, probably because " + ex.Message);	
+							//Console.WriteLine("lInkErr4 - couldn't merge sections, probably because " + ex.Message);	
 							continue;
 						}
 						
@@ -53,6 +59,58 @@ namespace lInker
 					}
 				}
 			}
+
+			#endregion
+
+			#region extract symtable		
+			
+			foreach(COFFObjectFile file in input)
+			{
+				foreach(SYM_TREE_ENTRY entry in file.SymTree)
+				{
+					string sectName = "";
+					int index = 0;
+					string entryName = new string(entry.n_name);
+					if(entry.n_scnum != 0 && entry.n_scnum != 65534)
+					{
+						// if theres a definition, change it from the local file to the global file defs
+						if(globals.DEBUGGING)
+							Console.WriteLine(String.Format("attempting to get section in location {0}, max is {1}", entry.n_scnum, file.sections.Count));
+						
+
+						sectName = new string(file.sections[entry.n_scnum - 1].hdr.s_name);
+						index = Helper.keyToIndex(mergedSections, sectName);
+						
+						if(globals.DEBUGGING)
+							Console.WriteLine("got new index, it's " + index);						
+
+					}
+
+					if(symTree.ContainsKey(entryName))
+					{
+						// if the current symbol is not defined yet and we have a definition
+						if(symTree[entryName].n_scnum == 0 && index != 0)
+						{
+							symTree[entryName] = new(
+								entry.n_name,
+								entry.n_value,
+							 	(ushort)index,
+							 	entry.n_type,
+							 	entry.n_sclass,
+							 	(byte)((byte)entry.n_numaux + (byte)symTree[entryName].n_numaux)
+							);
+							if(globals.DEBUGGING)
+								Console.WriteLine("old section index was " + entry.n_scnum + " and the new index is " + index); 
+						}
+					}
+					else
+					{
+						symTree.Add(entryName, entry);
+					}
+				}
+			}
+
+			#endregion
 
 			int dataStart = 0;
 
@@ -71,8 +129,11 @@ namespace lInker
 
 			// get the length of that list ( all content ) and print it to the screen
 			sectionSizes = (uint)values.Count;
-			Console.WriteLine("the bytes of the sections are sized " + sectionSizes);
-
+			
+			if(globals.DEBUGGING)
+				Console.WriteLine("the bytes of the sections are sized " + sectionSizes);
+			
+			
 			// create the file header
 			long symtableptr = dataStart + Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
 			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, 0, 0, Constants.FILE_FLAGS);
@@ -101,13 +162,36 @@ namespace lInker
 			// write the section content
 			res.AddRange(values);
 			
+
+			// write the symbol table
+			foreach(KeyValuePair<string, SYM_TREE_ENTRY> entry in symTree)
+			{
+				if(entry.Value.n_scnum == 0 && entry.Value.n_type == 32 && !new string(entry.Value.n_name).Equals("___main"))
+				{
+				 	/*throw new System.Exception*/ Console.WriteLine(String.Format("lInkErr3 - symbol is not defined for symbol {0}", new string(entry.Value.n_name)));
+					globals.COULD_NOT_FINISH = true;
+				}
+
+				res.AddRange(Helper.GetWritable(entry.Value));
+				dataStart += 18;
+			}
+
 			// TODO: ~ due date - 14.10
-			// write symbol table
+			// write DOS stab
 			// write string table
 
 			#endregion
 
-			return res.ToArray();
+			if(!globals.COULD_NOT_FINISH)
+			{
+
+				return res.ToArray();
+			}
+			else
+			{
+				Console.WriteLine("linker could not finish it's job");
+				return new byte[0];
+			}
 		}
 	}
 }

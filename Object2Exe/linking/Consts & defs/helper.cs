@@ -18,6 +18,23 @@ namespace lInker
 			return temp;
 		}
 
+		public static int keyToIndex(Dictionary<string, COFF_SECTION> dict, string name)
+		{
+			int counter = 1;
+
+			// loop over the entire dict, looking for our name
+			foreach(KeyValuePair<string, COFF_SECTION> entry in dict)
+			{
+    			if(entry.Key == name)
+    			{
+    				return counter; // found it! return it as a one based index
+    			}
+
+				counter++;
+			}
+			return 0; // not found - clearly not defined :)
+		}
+
 		#region parsing writeable bytes from our headers
 
 		public static byte[] GetWritable<T>(T obj)
@@ -41,14 +58,19 @@ namespace lInker
 			}
 			
 			#region debugging output
-			Console.Write("your object as bytes : ");
-			foreach(byte bite in res)
+			
+			if(globals.DEBUGGING)
 			{
-				Console.Write(bite.ToString("X2"));
-			}
+				Console.Write("your object as bytes : ");
+				foreach(byte bite in res)
+				{
+					Console.Write(bite.ToString("X2"));
+				}
 
-			Console.Write("\n");
-			Console.WriteLine("the size of it is " + size +" bytes");
+				Console.Write("\n");
+				Console.WriteLine("the size of it is " + size +" bytes");
+			}
+			
 			#endregion
 
 			// return the bytes in the safe, managed array
