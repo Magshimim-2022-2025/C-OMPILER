@@ -10,7 +10,7 @@ namespace lInker
 		public COFF_FILE_HEADER hdr{get; set;}
 		public List<COFF_SECTION> sections{get; set;}
 		public List<SYM_TREE_ENTRY> SymTree{get; set;}
-
+		public char[] strings;
 		
 		public COFFObjectFile(string path)
 		{
@@ -58,6 +58,9 @@ namespace lInker
 			this.sections = extractSections(headers_bytes, ref offset);
 			#endregion
 
+			long fileOffsetToStringTable =this.hdr.f_symptr + ((int)Constants.SYM_TABLE_ENTRY_SIZE * (int)this.hdr.f_nsyms);
+			this.strings = extractStrings(fileOffsetToStringTable);
+
 			#region extract symbol table
 
 			// read bytes into the array
@@ -67,12 +70,56 @@ namespace lInker
 				fsSource.Seek(this.hdr.f_symptr, SeekOrigin.Begin); // skip to the table
     			int n = fsSource.Read(tableContent, 0, ((int)Constants.SYM_TABLE_ENTRY_SIZE * (int)this.hdr.f_nsyms)); // read it
 			}
-
 			// parse the items from said array
 			this.SymTree = extractSymTable(tableContent, this.hdr.f_nsyms, ref offset);
 			
 			#endregion
 		}
+
+		private char[] extractStrings(long startPtr)
+		{
+			uint size = 0;
+			byte[] res;
+			int tmp = 0;
+
+			
+			using (FileStream fsSource = new FileStream(this.path, FileMode.Open, FileAccess.Read))
+			{
+				byte[] length = new byte[4];
+				fsSource.Seek(startPtr, SeekOrigin.Begin); // skip to the table
+    			int n = fsSource.Read(length, 0, 4); // read it
+				size = Helper.extractInt(length, ref tmp);
+			}
+
+			res = new byte[size];
+
+			using (FileStream fsSource = new FileStream(this.path, FileMode.Open, FileAccess.Read))
+			{
+				fsSource.Seek(startPtr + 4, SeekOrigin.Begin); // skip to the table
+    			int n = fsSource.Read(res, 0, (int)size); // read it
+			}
+
+			char[] actualRes = new char[size];
+			int i = 0;
+			foreach(byte letter in res)
+			{
+				actualRes[i] = (char)letter;
+				
+				if(globals.DEBUGGING)
+					Console.Write((char)letter);
+				
+				i++;
+			}
+
+			if(globals.DEBUGGING)
+			{
+				Console.WriteLine();
+				Console.WriteLine("strings table size : " + size);
+			}
+		
+			return actualRes;
+		}
+
 
 		private COFF_FILE_HEADER extractFileHeader(byte[] fileHeader, ref int offset)
 		{

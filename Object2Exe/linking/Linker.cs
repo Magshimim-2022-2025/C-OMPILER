@@ -117,7 +117,8 @@ namespace lInker
 			// write the msdos stab
 			#region writing the stab 
 
-			// ToDo: figure out what to do here
+			res.AddRange([0x4D, 0x5A, 0x90, 00, 0x03, 00, 00, 00, 0x04, 00, 00, 00, 0xFF, 0xFF, 00, 00, 0xB8, 00, 00, 00, 00, 00, 00, 00, 0x40, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 80, 00, 00, 00, 0x0E, 0x1F, 0xBA, 0x0E, 00, 0xB4, 0x09, 0xCD, 0x21, 0xB8, 0x01, 0x4C, 0xCD, 0x21, 0x54, 0x68, 0x69, 0x73, 0x20, 0x70, 0x72, 0x6F, 0x67, 0x72, 0x61, 0x6D, 0x20, 0x63, 0x61, 0x6E, 0x6E, 0x6F, 0x74, 0x20, 0x62, 0x65, 0x20, 0x72, 0x75, 0x6E, 0x20, 0x69, 0x6E, 0x20, 0x44, 0x4F, 0x53, 0x20, 0x6D, 0x6F, 0x64, 0x65, 0x2E, 0x0D, 0x0D, 0x0A, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
+			res.AddRange([80, 69, 0, 0]);
 
 			#endregion
 
@@ -178,13 +179,31 @@ namespace lInker
 
 			// TODO: ~ due date - 14.10
 			// write DOS stab
-			// write string table
+			// parse shortnames properly - really not needed
+			// fix shortnames and string offsets changing due to linking and string tables moving - eventually would happen, also does not matter
+
+			List<byte> chars = new();
+			int charSizeCount = 0;
+			foreach(COFFObjectFile file in input)
+			{
+				foreach(char ch in file.strings)
+				{
+					chars.Add((byte)ch);
+				}
+				charSizeCount += file.strings.Length;
+			}
+
+			res.AddRange(BitConverter.IsLittleEndian ? BitConverter.GetBytes(charSizeCount) : BitConverter.GetBytes(charSizeCount).Reverse());
+			res.AddRange(chars);
 
 			#endregion
 
 			if(!globals.COULD_NOT_FINISH)
 			{
-
+				using (var fs = new FileStream("output.exe", FileMode.Create, FileAccess.Write))
+        		{
+            		fs.Write(res.ToArray(), 0, res.Count);
+        		}
 				return res.ToArray();
 			}
 			else
