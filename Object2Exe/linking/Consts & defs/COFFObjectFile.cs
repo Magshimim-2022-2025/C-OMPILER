@@ -192,6 +192,42 @@ namespace lInker
 				n_sclass = tableContent[offset++];
 				n_numaux = tableContent[offset++];
 
+				/*
+				List<byte> nameAsBytes = new();
+				foreach (char ch in n_name)
+				{
+					nameAsBytes.Add((byte)ch);
+				}
+
+				int tmp = 0;
+				bool allZeroes = Helper.extractInt(nameAsBytes.ToArray(), ref tmp) == 0;
+
+				// shortname!
+				if(allZeroes)
+				{
+					uint StringsOffset = Helper.extractInt(nameAsBytes.ToArray(), ref tmp);
+					for(int o = 0; o < 8; o++)
+					{
+						try
+						{
+							Console.WriteLine(StringsOffset + o);
+							n_name[o] = this.strings[StringsOffset + o];
+						}
+						catch(System.Exception ex)
+						{
+							Console.WriteLine("oops, there was a problem parsing this short name... the original name was empty prolly");
+						}
+					}
+					
+					foreach(char ch in n_name)
+					{
+						Console.Write(ch);
+					}
+
+				}
+				*/
+
+
 				// print vars
 				if(globals.DEBUGGING)
 				{

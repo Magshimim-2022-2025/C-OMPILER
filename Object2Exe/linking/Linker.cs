@@ -12,9 +12,9 @@ namespace lInker
 			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
 			// TODO: 
 			// merge mergable sections - done
-			// throw errors for undefined stuff - doing
+			// throw errors for undefined stuff - done
 			// create the output file - doing
-			// return it's content as bytes - ?
+			// return it's content as bytes - doing
 
 			if(input.Length == 0)
 			{

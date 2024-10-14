@@ -25,17 +25,17 @@ namespace lInker
 		}
 	}
 
-	struct COFF_OPT_HEADER
-	{
-		public readonly ushort 		magic;          /* Magic Number                    */
-		public readonly ushort 		vstamp;         /* Version stamp                   */
-		public readonly ulong 		tsize;          /* Text size in bytes              */
-		public readonly ulong 		dsize;          /* Initialised data size           */
-		public readonly ulong 		bsize;          /* Uninitialised data size         */
-		public readonly ulong 		entry;          /* Entry point                     */
-		public readonly ulong 		text___main;     /* Base of Text used for this file */
-		public readonly ulong 		data___main;     /* Base of Data used for this file */
-	}
+	// struct COFF_OPT_HEADER
+	// {
+	// 	public readonly ushort 		magic;          /* Magic Number                    */
+	// 	public readonly ushort 		vstamp;         /* Version stamp                   */
+	// 	public readonly ulong 		tsize;          /* Text size in bytes              */
+	// 	public readonly ulong 		dsize;          /* Initialised data size           */
+	// 	public readonly ulong 		bsize;          /* Uninitialised data size         */
+	// 	public readonly ulong 		entry;          /* Entry point                     */
+	// 	public readonly ulong 		text___main;     /* Base of Text used for this file */
+	// 	public readonly ulong 		data___main;     /* Base of Data used for this file */
+	// }
 
 	// size : 30
 	struct COFF_SECTION_HEADER
