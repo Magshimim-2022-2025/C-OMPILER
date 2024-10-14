@@ -37,6 +37,51 @@ namespace lInker
 
 		#region parsing writeable bytes from our headers
 
+		public static byte[] GetWritable(COFF_SECTION_HEADER obj)
+		{
+			byte[] res = new byte[Constants.SECTION_HEADER_SIZE];
+			byte[] name = new byte[8];
+			byte[] phyAddr = BitConverter.GetBytes(obj.s_paddr);
+			byte[] virAddr = BitConverter.GetBytes(obj.s_vaddr);
+			byte[] size = BitConverter.GetBytes(obj.s_size);
+			byte[] scnptr = BitConverter.GetBytes(obj.s_scnptr);
+			byte[] relptr = BitConverter.GetBytes(obj.s_relptr);
+			byte[] lnnoptr = BitConverter.GetBytes(obj.s_lnnoptr);
+			byte[] nreloc = BitConverter.GetBytes(obj.s_nreloc);
+			byte[] nlnno = BitConverter.GetBytes(obj.s_nlnno);
+			byte[] flags = BitConverter.GetBytes(obj.s_flags);
+
+			for(int i = 0; i < 8; i++)
+			{
+				name[i] = (byte)obj.s_name[i];
+			}
+
+			res = [..name, ..phyAddr, ..virAddr, ..size, ..scnptr, ..relptr, ..lnnoptr, ..nreloc, ..nlnno, ..flags];
+			return res;
+		}
+
+		public static byte[] GetWritable(SYM_TREE_ENTRY obj)
+		{
+			byte[] res = new byte[Constants.SYM_TABLE_ENTRY_SIZE];
+			
+			byte[] name = new byte[8];
+			byte[] Value = BitConverter.GetBytes(obj.n_value);
+			byte[] scnum = BitConverter.GetBytes(obj.n_scnum);
+			byte[] type = BitConverter.GetBytes(obj.n_type);
+			byte sclass = obj.n_sclass;
+			byte numaux = obj.n_numaux;
+	
+
+			for(int i = 0; i < 8; i++)
+			{
+				name[i] = (byte)obj.n_name[i];
+			}
+
+			res = [..name, ..Value, ..scnum, ..type, sclass, numaux];
+			return res;
+		}
+
+		// DOES NOT WORK WHEN CHAR[]s ARE PRESENT BECAUSE CHARS ARE STUPID, PLEASE CREATE A EXPLICIT DEFINITION FOR THESE CASES...
 		public static byte[] GetWritable<T>(T obj)
 		{
 			// look, I have no idea what I just did here or why it works but it does so please don't touch it
@@ -70,7 +115,7 @@ namespace lInker
 				Console.Write("\n");
 				Console.WriteLine("the size of it is " + size +" bytes");
 			}
-			
+
 			#endregion
 
 			// return the bytes in the safe, managed array
