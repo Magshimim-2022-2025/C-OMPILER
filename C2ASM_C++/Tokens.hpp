@@ -2,9 +2,7 @@
 
 #include <iostream>
 #include <string>
-#include <list>
-
-typedef const std::string costring;
+#include <vector>
 
 enum TokenType {
 	Operator, Parenthesis, Brace, Bracket, Semicolon, Comma, Dot, Keyword,
@@ -15,7 +13,7 @@ enum TokenType {
 	RightShift, ENDOFFILE, Unknown, Body, Call
 };
 
-costring TokenTypeStr[] = {
+std::string TokenTypeStr[] = {
 	"Operator", "Parenthesis", "Brace", "Bracket", "Semicolon",
 	"Comma", "Dot", "Keyword", "Number", "String", "Char",
 	"Identifier_var", "Identifier_func", "Comment", "LogicalAnd",
@@ -32,9 +30,9 @@ struct Token
 	TokenType type = TokenType::Unknown;
 
 	Token() {}
-	Token (costring value, TokenType type) : value(value), type(type) {}
+	Token (std::string value, TokenType type=TokenType::Unknown) : value(value), type(type) {}
 
-	costring toString(void) const
+	std::string toString(void) const
 	{
 		return "{" + std::to_string(this->type) + ", " + this->value + "}";
 	}
@@ -46,9 +44,9 @@ class TockenTreeNode
 		Token value;
 		bool isArgument;
 		TockenTreeNode* parent;
-		std::list<TockenTreeNode*> children;
+		std::vector<TockenTreeNode*> children;
 
-		TockenTreeNode (TokenType type, costring value, bool isArgument)
+		TockenTreeNode (TokenType type, std::string value, bool isArgument)
 		{
 			this->value = Token(value, type);
 			this->parent = nullptr;
