@@ -2,41 +2,43 @@
 
 #include <sstream>
 
-std::string Tokenizer::getNextToken(void)
+std::string Tokenizer::getNextToken(std::string& input, int& pos)
 {
-	while (this->hasNext() && isspace(this->_input[this->_pos]))
-		this->_pos++;
+	while (Tokenizer::hasNext(input, pos) && isspace(input[pos]))
+		pos++;
 
-	if (!this->hasNext())
+	if (!Tokenizer::hasNext(input, pos))
 		return "";
 
-	int start = this->_pos;
+	int start = pos;
 
-	if (isalnum(this->_input[this->_pos]))
-		while (this->hasNext() && (isalnum(this->_input[this->_pos]) || this->_input[this->_pos] == '_'))
-			this->_pos++;
+	if (isalnum(input[pos]))
+		while (Tokenizer::hasNext(input, pos) && (isalnum(input[pos]) || input[pos] == '_'))
+			pos++;
 
-	else if (this->_input[this->_pos] == '"')
+	else if (input[pos] == '"')
 	{
-		this->_pos++;
+		pos++;
 
-		while (this->hasNext() && this->_input[this->_pos] != '"')
-			this->_pos++;
+		while (Tokenizer::hasNext(input, pos) && input[pos] != '"')
+			pos++;
 
-		if (this->hasNext())
-			this->_pos++;
+		if (Tokenizer::hasNext(input, pos))
+			pos++;
 	}
 
 	else
-		this->_pos++;
+		pos++;
 
-	return this->_input.substr(start, this->_pos - start);
+	return input.substr(start, pos - start);
 }
 
-std::vector<Token> Tokenizer::tokenize(void)
+std::vector<Token> Tokenizer::tokenize(std::string input)
 {
+	int pos = 0;
+
 	std::vector<std::string> words;
-	std::istringstream stream(this->_input);
+	std::istringstream stream(input);
 	std::string word;
 
 	while (stream >> word)
@@ -44,9 +46,9 @@ std::vector<Token> Tokenizer::tokenize(void)
 
 	std::vector<Token> tokens;
 
-	while (this->hasNext())
+	while (Tokenizer::hasNext(input, pos))
 	{
-		auto tkn = this->getNextToken();
+		auto tkn = Tokenizer::getNextToken(input, pos);
 
 		if (tkn != "")
 			tokens.emplace_back(Token(tkn));

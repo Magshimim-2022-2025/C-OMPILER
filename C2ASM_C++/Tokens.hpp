@@ -13,7 +13,7 @@ enum TokenType {
 	RightShift, ENDOFFILE, Unknown, Body, Call
 };
 
-std::string TokenTypeStr[] = {
+static std::vector<std::string> TokenTypeStr = {
 	"Operator", "Parenthesis", "Brace", "Bracket", "Semicolon",
 	"Comma", "Dot", "Keyword", "Number", "String", "Char",
 	"Identifier_var", "Identifier_func", "Comment", "LogicalAnd",
@@ -23,6 +23,7 @@ std::string TokenTypeStr[] = {
 	"BitwiseNot", "LeftShift", "RightShift", "EOF",
 	"Unknown", "Body", "Call"
 };
+
 
 struct Token
 {

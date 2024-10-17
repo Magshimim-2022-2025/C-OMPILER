@@ -6,16 +6,11 @@
 
 class Tokenizer
 {
-	private:
-		std::string _input = "";
-		int _pos = 0;
-
 	public:
-		Tokenizer(std::string input) : _input(input), _pos(0) {}
 		
-		bool hasNext(void) { return this->_pos < _input.length(); }
+		static bool hasNext(std::string input, int pos) { return pos < input.length(); }
 
-		std::string getNextToken(void);
-		std::vector<Token> tokenize(void);
+		static std::string getNextToken(std::string& input, int& pos);
+		static std::vector<Token> tokenize(std::string input);
 };
 

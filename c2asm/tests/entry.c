@@ -1,8 +1,12 @@
+#define A 4
+#define B 15
+#define C 48
+ 
 int main(void)
 {
-    int a = 4;
-    int b = 15;
-    int c = 48;
+    int a = A;
+    int b = B;
+    int c = C;
     if(a != b)
     {
         return a;
