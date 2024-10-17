@@ -128,11 +128,14 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Helper.hpp" />
+    <ClInclude Include="Lexer.h" />
     <ClInclude Include="Preprocessor.h" />
     <ClInclude Include="Tokenizer.h" />
     <ClInclude Include="Tokens.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Lexer.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Preprocessor.cpp" />
     <ClCompile Include="Tokenizer.cpp" />

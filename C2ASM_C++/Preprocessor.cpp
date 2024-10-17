@@ -43,14 +43,14 @@ std::string Preprocessor::preparse(const std::string& path)
 		{
 			std::string filename = lines[i].substr(lines[i].find('<') + 1, lines[i].find('>') - lines[i].find('<') - 1);
 
-			std::ifstream incFile(filename);
-			if (!incFile.is_open())
+			std::ifstream file(filename);
+			if (!file.is_open())
 				throw std::runtime_error("COULD NOT FIND FILE IN: " + filename);
 
-			while (std::getline(incFile, line))
+			while (std::getline(file, line))
 				included.push_back(std::move(line));
 
-			incFile.close();
+			file.close();
 
 			lines.erase(lines.begin() + i);
 			lines.insert(lines.begin() + i, included.begin(), included.end());
