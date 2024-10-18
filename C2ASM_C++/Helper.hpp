@@ -35,12 +35,12 @@ namespace Helper
 	template <typename T>
 	static void vectorPrint(const std::vector<T> vec)
 	{
-		std::cout << "[";
+		std::cout << "\033[0m[";
 
 		for (size_t i = 0; i < vec.size() - 1; i++)
 			std::cout << vec[i] << ", ";
 
-		std::cout << vec[vec.size() - 1] << "]";
+		std::cout << vec[vec.size() - 1] << "]\033[0m" << std::endl;
 	}
 
 	/*

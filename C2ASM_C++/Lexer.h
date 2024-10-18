@@ -1,10 +1,10 @@
 #pragma once
 
-#include "Helper.hpp"
 #include "Tokens.hpp"
 
-#include <functional>
 #include <map>
+
+#pragma region Lists&Dictionaries
 //	A vector which holds all supported keywords.
 static const std::vector<std::string> keywords = { "alignas", "alignof", "break", "case", "const", "constexpr", "continue", "default", "do", "else", "extern", "false", "for", "goto", "if", "inline", "nullptr", "register", "restrict", "return", "signed", "sizeof", "static", "static_assert", "struct", "switch", "thread_local", "true", "typedef", "typeof", "typeof_unqual", "union", "usigned", "volatiole", "while" };
 
@@ -17,7 +17,7 @@ static const std::vector<std::string> operators = { "+", "-", "*", "/", "%", "&&
 static const std::map<std::string, TokenType> comparisonMap = {
 	{"==", TokenType::Equal}, {"!=", TokenType::NotEqual},
 	{"<", TokenType::LessThan}, {">", TokenType::GreaterThan},
-	{"<=", TokenType::LessThanOrEqual}, {">=", TokenType::GreaterThanOrEqual}
+	{"<=", TokenType::EqualOrLessThan }, {">=", TokenType::EqualOrGreaterThan}
 };
 
 //	A vector which holds all supported arthimetic operators (mathematics operators).
@@ -34,16 +34,47 @@ static const std::vector<std::string> bitwiseOperators = { "&", "|", "^", "~", "
 
 //	A vector which holds all supported assigment operatos.
 static const std::vector<std::string> assignmentOperators = { "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=" };
+#pragma endregion
 
-// A class which is being used to classify tokens.
-class TokenClassifier
+// A class which represents the tokenization stage (Lexer's first operation) in colpilation process.
+class Tokenizer
 {
+	private:
+		/*
+		This function checks if there is another token after the current.
+		@param input - The file's content.
+		@param pos - The current position.
+		@return true / false.
+	*/
+		static bool hasNext(std::string input, int pos) { return pos < input.length(); }
+
+		/*
+			This function returns the next token if exists.
+			@param input - The file's content.
+			@param pos - The current position.
+			@return The next token / "".
+		*/
+		static std::string getNextToken(std::string input, int& pos);
+
+
 	public:
 		/*
-			This function checks whether the value is an identifer.
-			@param value - The token's value.
-			@return true / false.
+			This function returns all tokens inside a file.
+			@param input - The file's content.
+			@return A vector of all tokens in file.
 		*/
+		static std::vector<Token> tokenize(std::string input);
+};
+
+//	This class represents the lexer stage (lexical anlysis).
+class Lexer
+{
+	private:
+		/*
+		This function checks whether the value is an identifer.
+		@param value - The token's value.
+		@return true / false.
+	*/
 		static bool isIdentifier(std::string value);
 
 		/*
@@ -81,12 +112,7 @@ class TokenClassifier
 			@return true / false.
 		*/
 		static bool isComparison(std::string value);
-};
 
-//	This class represents the lexer stage (lexical anlysis).
-class Lexer
-{
-	public:
 		/*
 			This function returns the type of comparison as string.
 			@param value - The token's value.
@@ -94,8 +120,14 @@ class Lexer
 		*/
 		static TokenType getComparisonType(std::string value);
 
+		/*
+			This function returns the type of the given token using its value.
+			@param value - The token's value.
+			@return The type of the token.
+		*/
 		static TokenType getTokenType(const std::string& value);
 
-		static TokenTreeNode* lexicalAnalize(std::vector<Token> tokens);
+	public:
+		static std::vector<Token> lexicalAnalize(std::string input);
 };
 

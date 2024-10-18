@@ -1,7 +1,88 @@
 #include "Lexer.h"
+
 #include "Helper.hpp"
 
-bool TokenClassifier::isIdentifier(std::string value)
+#include <sstream>
+
+#pragma region Tokanization
+std::string Tokenizer::getNextToken(std::string input, int& pos)
+{
+	while (Tokenizer::hasNext(input, pos) && isspace(input[pos]))
+		pos++;
+
+	if (!Tokenizer::hasNext(input, pos))
+		return "";
+
+	int start = pos;
+
+	if (isalnum(input[pos]))
+		while (Tokenizer::hasNext(input, pos) && (isalnum(input[pos]) || input[pos] == '_'))
+			pos++;
+
+	else if (input[pos] == '"')
+	{
+		pos++;
+
+		while (Tokenizer::hasNext(input, pos) && input[pos] != '"')
+			pos++;
+
+		if (Tokenizer::hasNext(input, pos))
+			pos++;
+	}
+
+	else
+		pos++;
+
+	return input.substr(start, pos - start);
+}
+
+std::vector<Token> Tokenizer::tokenize(std::string input)
+{
+	int pos = 0;
+
+	std::vector<std::string> words;
+	std::istringstream stream(input);
+	std::string word;
+
+	while (stream >> word)
+		words.push_back(word);
+
+	std::vector<Token> tokens;
+
+	while (Tokenizer::hasNext(input, pos))
+	{
+		auto tkn = Tokenizer::getNextToken(input, pos);
+
+		if (tkn != "")
+			tokens.emplace_back(Token(tkn));
+	}
+
+	std::vector<std::string> conditions = { "!", "<", ">", "=" };
+	std::vector<Token> newTokens;
+
+	for (size_t i = 0; i < tokens.size(); ++i)
+	{
+		Token curr = tokens[i];
+
+		if (i < tokens.size() - 1 && tokens[i + 1].value == "=")
+		{
+			if (std::find(conditions.begin(), conditions.end(), tokens[i].value) != conditions.end())
+			{
+				++i;
+				curr.value += "=";
+			}
+		}
+
+		newTokens.push_back(curr);
+	}
+
+	return newTokens;
+}
+#pragma endregion
+
+#pragma region Classification
+
+bool Lexer::isIdentifier(std::string value)
 {
 	value = Helper::stringTrim(value);
 
@@ -21,7 +102,7 @@ bool TokenClassifier::isIdentifier(std::string value)
 	return true;
 }
 
-bool TokenClassifier::isCalculation(std::string value)
+bool Lexer::isCalculation(std::string value)
 {
 	if (value.empty())
 		return false;
@@ -30,7 +111,7 @@ bool TokenClassifier::isCalculation(std::string value)
 	return Helper::vectorFind(arithmeticOperators, value) || Helper::vectorFind(bitwiseOperators, value);
 }
 
-bool TokenClassifier::isComparison(std::string value)
+bool Lexer::isComparison(std::string value)
 {
 	value = Helper::stringTrim(value);
 	return Helper::vectorFind(comparisonOperators, value);
@@ -48,26 +129,28 @@ TokenType Lexer::getComparisonType(std::string value)
 		return TokenType::GreaterThan;
 
 	if (value == ">=")
-		return TokenType::GreaterThanOrEqual;
+		return TokenType::EqualOrGreaterThan;
 
 	if (value == "<")
 		return TokenType::LessThan;
 
 	if (value == "<=")
-		return TokenType::LessThanOrEqual;
+		return TokenType::EqualOrLessThan;
+
+	return TokenType::Unknown;
 }
 
-bool TokenClassifier::isType(std::string value)
+bool Lexer::isType(std::string value)
 {
 	return !value.empty() && Helper::vectorFind(types, value);
 }
 
-bool TokenClassifier::isKeyword(std::string value)
+bool Lexer::isKeyword(std::string value)
 {
 	return !value.empty() && Helper::vectorFind(keywords, value);
 }
 
-bool TokenClassifier::isNumeric(std::string value)
+bool Lexer::isNumeric(std::string value)
 {
 	if (value.empty())
 		return false;
@@ -81,17 +164,20 @@ bool TokenClassifier::isNumeric(std::string value)
 
 TokenType Lexer::getTokenType(const std::string& value)
 {
-	if (value == "(")
-		return TokenType::RParentheses;
+	if (value == ";")
+		return TokenType::Line_End;
+
+	else if (value == "(")
+		return TokenType::Open_Parentheses;
 
 	else if (value == ")")
-		return TokenType::LParentheses;
+		return TokenType::Close_Parentheses;
 
 	else if (value == "{")
-		return TokenType::SBody;
+		return TokenType::Open_Body;
 
 	else if (value == "}")
-		return TokenType::EBody;
+		return TokenType::Close_Body;
 
 	else if (Helper::vectorFind(assignmentOperators, value))
 		return TokenType::Assignment;
@@ -108,66 +194,31 @@ TokenType Lexer::getTokenType(const std::string& value)
 	else if (Helper::stringContains(value, '"'))
 		return TokenType::String;
 
-	else if (TokenClassifier::isNumeric(value))
+	else if (Lexer::isNumeric(value))
 		return TokenType::Number;
 
-	else if (TokenClassifier::isIdentifier(value))
-		return TokenType::Identifier_var;
+	else if (Lexer::isIdentifier(value))
+		return TokenType::Variable;
 
 	return TokenType::Unknown;
 }
 
-TokenTreeNode* Lexer::lexicalAnalize(std::vector<Token> tokens)
+std::vector<Token> Lexer::lexicalAnalize(std::string input)
 {
-	TokenTreeNode* root = new TokenTreeNode(TokenType::Unknown, "root", false);
-	TokenTreeNode* currentParent = root;
-
-	int blocksIndex = 0;
-	bool finishedParams = true;
-	bool goingOverArgs = false;
-
-	for (size_t i = 0; i < tokens.size(); i++)
-		tokens[i].type = Lexer::getTokenType(tokens[i].value);
+	std::vector<Token> tokens = Tokenizer::tokenize(input);
 
 	for (size_t i = 0; i < tokens.size(); i++)
 	{
-		if (currentParent == nullptr)
-			continue;
+		tokens[i].type = Lexer::getTokenType(tokens[i].value);
 
-		//	Checking for function definitions
-		if (i + 2 < tokens.size() && tokens[i].type == TokenType::Type && tokens[i + 1].type == TokenType::Identifier_var)
+		if (i + 1 < tokens.size() && tokens[i].value == "else" && tokens[i + 1].value == "if")
 		{
-			currentParent->addChild(new TokenTreeNode(tokens[i].type, tokens[i].value, false));
-			currentParent->addChild(new TokenTreeNode(tokens[i + 1].type, tokens[i + 1].value, false));
-
-			if (tokens[i + 2].type == TokenType::RParentheses) 
-			{
-				currentParent = currentParent->children[currentParent->children.size() - 1];
-				blocksIndex++;
-			}
-
-			i += 2;
-		}
-			
-		 if (tokens[i].type != TokenType::Unknown)
-		{
-			currentParent->addChild(new TokenTreeNode(tokens[i].type, tokens[i].value, goingOverArgs));
-
-			if (tokens[i].type == TokenType::RParentheses || tokens[i].type == TokenType::SBody || Helper::vectorFind({"if", "while", "for", "else"}, tokens[i].value))
-			{
-				currentParent = currentParent->children[currentParent->children.size() - 1];
-				blocksIndex++;
-			}
-
-			else if (tokens[i].type == TokenType::LParentheses || tokens[i].type == TokenType::EBody)
-			{
-				blocksIndex--;
-				currentParent = currentParent->parent;
-				goingOverArgs = false;
-			}
-
+			tokens[i].value += " " + tokens[i + 1].value;
+			tokens.erase(tokens.begin() + i + 1);
 		}
 	}
 
-	return root;
+	return tokens;
 }
+
+#pragma endregion

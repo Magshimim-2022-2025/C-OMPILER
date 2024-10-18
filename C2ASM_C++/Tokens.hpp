@@ -6,26 +6,24 @@
 
 // An enum which holds all possible token types as indexes.
 const enum TokenType {
-	Operator, Parenthesis, Brace, Bracket, Semicolon, Comma, Dot, Keyword,
-	Number, String, Char, Identifier_var, Identifier_func, Comment,
-	LogicalAnd, LogicalOr, LogicalNot, Equal, NotEqual, LessThan,
-	GreaterThan, LessThanOrEqual, GreaterThanOrEqual, Assignment,
-	BitwiseAnd, BitwiseOr, BitwiseXor, BitwiseNot, LeftShift,
-	RightShift, ENDOFFILE, Unknown, Body, Call, Type,
-	RParentheses, LParentheses, SBody, EBody
+	Operator, Bracket, Semicolon, Comma, Dot, Keyword,
+	Number, String, Char, Boolean, Variable_Definition, Variable, Function_Definition, Function_Call,
+	LogicalAnd, LogicalOr, LogicalNot,
+	Equal, NotEqual, LessThan, GreaterThan, EqualOrLessThan, EqualOrGreaterThan, Assignment,
+	BitwiseAnd, BitwiseOr, BitwiseXor, BitwiseNot, LeftShift, RightShift,
+	Unknown, Type, Line_End,
+	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body
 };
 
 // A vector which holds all possible token types as strings.
 static const std::vector<std::string> TokenTypeStr = {
-	"Operator", "Parenthesis", "Brace", "Bracket", "Semicolon",
-	"Comma", "Dot", "Keyword", "Number", "String", "Char",
-	"Identifier_var", "Identifier_func", "Comment", "LogicalAnd",
-	"LogicalOr", "LogicalNot", "Equal", "NotEqual", "LessThan",
-	"GreaterThan", "LessThanOrEqual", "GreaterThanOrEqual",
-	"Assignment", "BitwiseAnd", "BitwiseOr", "BitwiseXor",
-	"BitwiseNot", "LeftShift", "RightShift", "EOF",
-	"Unknown", "Body", "Call", "Type", 
-	"RParentheses", "LParentheses", "SBody", "EBody"
+	"Operator", "Bracket", "Semicolon", "Comma", "Dot", "Keyword",
+	"Number", "String", "Char", "Boolean", "Variable_Definition", "Variable", "Function_Definition", "Function_Call",
+	"LogicalAnd", "LogicalOr", "LogicalNot",
+	"Equal", "NotEqual", "LessThan", "GreaterThan", "EqualOrLessThan", "EqualOrGreaterThan", "Assignment",
+	"BitwiseAnd", "BitwiseOr", "BitwiseXor", "BitwiseNot", "LeftShift", "RightShift",
+	"Unknown", "Type", "Line_End",
+	"Right_Parentheses", "Left_Parentheses", "Begin_Body", "End_Body"
 };
 
 // A struct which represents the stracture of a token.
@@ -46,9 +44,9 @@ struct Token
 		This function returns the token as string.
 		@return The token as string.
 	*/
-	std::string toString(void) const
+	friend std::ostream& operator<<(std::ostream& os, const Token& t)
 	{
-		return "{" + std::to_string(this->type) + ", " + this->value + "}";
+		return os << "{" << TokenTypeStr[t.type] << ", " << t.value << "}";
 	}
 };
 
@@ -56,7 +54,7 @@ struct Token
 class TokenTreeNode
 {
 	public:
-		Token value;
+		Token token;
 		bool isArgument;
 		TokenTreeNode* parent;
 		std::vector<TokenTreeNode*> children;
@@ -67,7 +65,7 @@ class TokenTreeNode
 			@param value - The new node's token value.
 			@param isArgument - A flag which is true if is argument, else false.
 		*/
-		TokenTreeNode (TokenType type, std::string value, bool isArgument) : value(Token(value, type)), parent(nullptr), isArgument(isArgument) {}
+		TokenTreeNode (TokenType type, std::string value, bool isArgument) : token(Token(value, type)), parent(nullptr), isArgument(isArgument) {}
 
 		/*
 			This function is the constructor of the AST tree's node.
@@ -75,7 +73,7 @@ class TokenTreeNode
 		*/
 		TokenTreeNode (TokenTreeNode* ttn)
 		{
-			this->value = Token(ttn->value.value, ttn->value.type);
+			this->token = Token(ttn->token.value, ttn->token.type);
 			this->isArgument = ttn->isArgument;
 			this->parent = nullptr;
 		}
@@ -111,7 +109,7 @@ class TokenTreeNode
 		*/
 		std::string ToString(void) const
 		{
-			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->value.type) + "(" + this->value.value + ")";
+			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->token.type) + "(" + this->token.value + ")";
 		}
 
 		// This function call to printTree function because of "this" limitations.
@@ -127,7 +125,7 @@ class TokenTreeNode
 			if (node == nullptr)
 				return;
 
-			std::cout << std::string(level, '\t') << TokenTypeStr[node->value.type] + ":" << node->value.value << std::endl;
+			std::cout << std::string(level, '\t') << TokenTypeStr[node->token.type] + ":" << node->token.value << std::endl;
 
 			for (TokenTreeNode* child : node->children)
 				this->printTree(child, level + 1);
