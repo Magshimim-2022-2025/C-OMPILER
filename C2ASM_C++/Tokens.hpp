@@ -11,7 +11,8 @@ const enum TokenType {
 	LogicalAnd, LogicalOr, LogicalNot, Equal, NotEqual, LessThan,
 	GreaterThan, LessThanOrEqual, GreaterThanOrEqual, Assignment,
 	BitwiseAnd, BitwiseOr, BitwiseXor, BitwiseNot, LeftShift,
-	RightShift, ENDOFFILE, Unknown, Body, Call
+	RightShift, ENDOFFILE, Unknown, Body, Call, Type,
+	RParentheses, LParentheses, SBody, EBody
 };
 
 // A vector which holds all possible token types as strings.
@@ -23,7 +24,8 @@ static const std::vector<std::string> TokenTypeStr = {
 	"GreaterThan", "LessThanOrEqual", "GreaterThanOrEqual",
 	"Assignment", "BitwiseAnd", "BitwiseOr", "BitwiseXor",
 	"BitwiseNot", "LeftShift", "RightShift", "EOF",
-	"Unknown", "Body", "Call"
+	"Unknown", "Body", "Call", "Type", 
+	"RParentheses", "LParentheses", "SBody", "EBody"
 };
 
 // A struct which represents the stracture of a token.

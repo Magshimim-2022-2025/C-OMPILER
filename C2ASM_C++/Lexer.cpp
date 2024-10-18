@@ -57,6 +57,11 @@ TokenType Lexer::getComparisonType(std::string value)
 		return TokenType::LessThanOrEqual;
 }
 
+bool TokenClassifier::isType(std::string value)
+{
+	return !value.empty() && Helper::vectorFind(types, value);
+}
+
 bool TokenClassifier::isKeyword(std::string value)
 {
 	return !value.empty() && Helper::vectorFind(keywords, value);
@@ -74,10 +79,25 @@ bool TokenClassifier::isNumeric(std::string value)
 	return true;
 }
 
-TokenType Lexer::getTokenType(const std::string& value, int index, bool finishedParams, bool goingOverArgs)
+TokenType Lexer::getTokenType(const std::string& value)
 {
-	if (Helper::vectorFind(assignmentOperators, value))
+	if (value == "(")
+		return TokenType::RParentheses;
+
+	else if (value == ")")
+		return TokenType::LParentheses;
+
+	else if (value == "{")
+		return TokenType::SBody;
+
+	else if (value == "}")
+		return TokenType::EBody;
+
+	else if (Helper::vectorFind(assignmentOperators, value))
 		return TokenType::Assignment;
+
+	else if (Helper::vectorFind(types, value))
+		return TokenType::Type;
 
 	else if (Helper::vectorFind(keywords, value))
 		return TokenType::Keyword;
@@ -100,93 +120,52 @@ TokenType Lexer::getTokenType(const std::string& value, int index, bool finished
 TokenTreeNode* Lexer::lexicalAnalize(std::vector<Token> tokens)
 {
 	TokenTreeNode* root = new TokenTreeNode(TokenType::Unknown, "root", false);
-	TokenTreeNode* currParent = root;
+	TokenTreeNode* currentParent = root;
 
 	int blocksIndex = 0;
 	bool finishedParams = true;
 	bool goingOverArgs = false;
 
+	for (size_t i = 0; i < tokens.size(); i++)
+		tokens[i].type = Lexer::getTokenType(tokens[i].value);
 
 	for (size_t i = 0; i < tokens.size(); i++)
 	{
-		if (currParent == nullptr)
+		if (currentParent == nullptr)
 			continue;
 
-		tokens[i].type = Lexer::getTokenType(tokens[i].value, blocksIndex, finishedParams, goingOverArgs);
-
-
-		if (tokens[i].type != TokenType::Unknown)
-			currParent->addChild(new TokenTreeNode(tokens[i].type, tokens[i].value, goingOverArgs));
-
-		if (tokens[i].type != TokenType::Unknown)
+		//	Checking for function definitions
+		if (i + 2 < tokens.size() && tokens[i].type == TokenType::Type && tokens[i + 1].type == TokenType::Identifier_var)
 		{
-			if (tokens[i].value == "{")
+			currentParent->addChild(new TokenTreeNode(tokens[i].type, tokens[i].value, false));
+			currentParent->addChild(new TokenTreeNode(tokens[i + 1].type, tokens[i + 1].value, false));
+
+			if (tokens[i + 2].type == TokenType::RParentheses) 
 			{
-				if (currParent->children[0]->value.type == TokenType::Identifier_func)
-					currParent = currParent->children[0];
-
-				else
-				{
-					TokenTreeNode* body = new TokenTreeNode(TokenType::Body, "", false);
-					currParent->addChild(body);
-					currParent = body;
-				}
-
+				currentParent = currentParent->children[currentParent->children.size() - 1];
 				blocksIndex++;
 			}
 
-			else if (tokens[i].value == "}")
+			i += 2;
+		}
+			
+		 if (tokens[i].type != TokenType::Unknown)
+		{
+			currentParent->addChild(new TokenTreeNode(tokens[i].type, tokens[i].value, goingOverArgs));
+
+			if (tokens[i].type == TokenType::RParentheses || tokens[i].type == TokenType::SBody || Helper::vectorFind({"if", "while", "for", "else"}, tokens[i].value))
+			{
+				currentParent = currentParent->children[currentParent->children.size() - 1];
+				blocksIndex++;
+			}
+
+			else if (tokens[i].type == TokenType::LParentheses || tokens[i].type == TokenType::EBody)
 			{
 				blocksIndex--;
-				currParent = currParent->parent;
-			}
-
-			else if (tokens[i].value == ")" && blocksIndex != 0)
+				currentParent = currentParent->parent;
 				goingOverArgs = false;
-
-			else if (blocksIndex == 0)
-			{
-				if (Helper::stringContains(tokens[i].value, '(')) {}
-				else if (Helper::stringContains(tokens[i].value, ')'))
-				{
-					finishedParams = true;
-
-					if (Helper::stringContains(tokens[i].value, '('))
-					{
-						for (size_t i = 0; i < 2; i++)
-							currParent->children.pop_back();
-
-						currParent->addChild(new TokenTreeNode(TokenType::Identifier_func, tokens[i - 2].value + " " + tokens[i - 1].value, goingOverArgs));
-						std::string funcParams = tokens[i].value.substr(tokens[i].value.find('(') + 1, tokens[i].value.find(')') - tokens[i].value.find('(') - 1);
-
-						if (funcParams.size() > 0)
-							currParent->addChild(new TokenTreeNode(TokenType::Identifier_var, funcParams, false));
-					}
-				}
-
-				else
-				{
-					currParent->children.pop_back();
-					currParent->children.pop_back();
-
-					currParent->addChild(new TokenTreeNode(TokenType::Identifier_func, tokens[i - 2].value + " " + tokens[i - 1].value, false));
-
-					finishedParams = false;
-				}
-					
 			}
 
-			else if (TokenClassifier::isComparison(tokens[i].value))
-			{
-				TokenType temp = Lexer::getComparisonType(tokens[i].value);
-				currParent->addChild(new TokenTreeNode(temp, tokens[i].value, false));
-			}
-
-			else if (Helper::stringContains(tokens[i].value, '(') && !TokenClassifier::isKeyword(tokens[i - 1].value))
-			{
-				currParent->addChild(new TokenTreeNode(TokenType::Call, tokens[i - 1].value, false));
-				goingOverArgs = true;
-			}
 		}
 	}
 

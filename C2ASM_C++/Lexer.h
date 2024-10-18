@@ -6,7 +6,10 @@
 #include <functional>
 #include <map>
 //	A vector which holds all supported keywords.
-static const std::vector<std::string> keywords = { "alignas", "alignof", "auto", "bool", "break", "case", "char", "const", "constexpr", "continue", "default", "do", "double", "else", "enum", "extern", "false", "float", "for", "goto", "if", "inline", "int", "long", "nullptr", "register", "restrict", "return", "short", "signed", "sizeof", "static", "static_assert", "struct", "switch", "thread_local", "true", "typedef", "typeof", "typeof_unqual", "union", "usigned", "void", "volatiole", "while" };
+static const std::vector<std::string> keywords = { "alignas", "alignof", "break", "case", "const", "constexpr", "continue", "default", "do", "else", "extern", "false", "for", "goto", "if", "inline", "nullptr", "register", "restrict", "return", "signed", "sizeof", "static", "static_assert", "struct", "switch", "thread_local", "true", "typedef", "typeof", "typeof_unqual", "union", "usigned", "volatiole", "while" };
+
+//	A vector which holds all supported types.
+static const std::vector<std::string> types = { "bool", "char", "int", "long", "short", "double", "float", "struct", "auto", "void", "enum" };
 
 //	A vector which holds all supported operators.
 static const std::vector<std::string> operators = { "+", "-", "*", "/", "%", "&&", "||", "!", "&", "|", "^", "~", "<<", ">>", "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=" };
@@ -35,31 +38,20 @@ static const std::vector<std::string> assignmentOperators = { "=", "+=", "-=", "
 // A class which is being used to classify tokens.
 class TokenClassifier
 {
-	private:
-		std::function<bool(const std::string&, int, bool, bool)> _expression;
-
 	public:
-		TokenType type;
-
-		/*
-			This function is the constructor of the TokenClassifier.
-			@param type - The token's type.
-			@param xpr - The expression to check if match.
-		*/
-		TokenClassifier(TokenType type = TokenType::Unknown, std::function<bool(const std::string&, int, bool, bool)> xpr = nullptr) : type(type), _expression(xpr ? xpr : [](const std::string&, int, bool, bool) { return true; }) {}
-
-
-		bool matches(const std::string& token, int level, bool finishedParams, bool goingOverArgs) const
-		{
-			return _expression(token, level, finishedParams, goingOverArgs) ? this->type : TokenType::Unknown;
-		}
-
 		/*
 			This function checks whether the value is an identifer.
 			@param value - The token's value.
 			@return true / false.
 		*/
 		static bool isIdentifier(std::string value);
+
+		/*
+			This function checks whether the value is a type.
+			@param value - The token's value.
+			@return true / false.
+		*/
+		static bool isType(std::string value);
 
 		/*
 			This function checks whether the value is a keyword.
@@ -102,7 +94,7 @@ class Lexer
 		*/
 		static TokenType getComparisonType(std::string value);
 
-		static TokenType getTokenType(const std::string& value, int index = 0, bool finishedParams = true, bool goingOverArgs = false);
+		static TokenType getTokenType(const std::string& value);
 
 		static TokenTreeNode* lexicalAnalize(std::vector<Token> tokens);
 };
