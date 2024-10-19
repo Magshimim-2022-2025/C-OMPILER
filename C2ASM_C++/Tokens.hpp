@@ -11,7 +11,7 @@ const enum TokenType {
 	LogicalAnd, LogicalOr, LogicalNot,
 	Equal, NotEqual, LessThan, GreaterThan, EqualOrLessThan, EqualOrGreaterThan, Assignment,
 	BitwiseAnd, BitwiseOr, BitwiseXor, BitwiseNot, LeftShift, RightShift,
-	Unknown, Type, Line_End,
+	Unknown, Type, Line_End, Arguments,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body
 };
 
@@ -22,7 +22,7 @@ static const std::vector<std::string> TokenTypeStr = {
 	"LogicalAnd", "LogicalOr", "LogicalNot",
 	"Equal", "NotEqual", "LessThan", "GreaterThan", "EqualOrLessThan", "EqualOrGreaterThan", "Assignment",
 	"BitwiseAnd", "BitwiseOr", "BitwiseXor", "BitwiseNot", "LeftShift", "RightShift",
-	"Unknown", "Type", "Line_End",
+	"Unknown", "Type", "Line_End", "Arguments",
 	"Right_Parentheses", "Left_Parentheses", "Begin_Body", "End_Body"
 };
 
@@ -84,8 +84,6 @@ class TokenTreeNode
 		*/
 		~TokenTreeNode(void)
 		{
-			this->parent = nullptr;
-
 			for (TokenTreeNode* child : this->children)
 				delete child;
 		}
