@@ -191,6 +191,9 @@ TokenType Lexer::getTokenType(const std::string& value)
 	else if (Helper::vectorFind(operators, value))
 		return TokenType::Operator;
 
+	else if (Helper::vectorFind(comparisonOperators, value))
+		return comparisonMap.at(value);
+
 	else if (Helper::stringContains(value, '"'))
 		return TokenType::String;
 

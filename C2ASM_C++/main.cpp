@@ -4,12 +4,11 @@
 
 #include "Helper.hpp"
 
-int main(int argc, char* argv[])
-{
-	if (argc < 1)
-		return 0;
+#include <filesystem>
 
-	std::string path = argv[1];
+int main(void)
+{
+	std::string path = "./Tests/entry.c";
 
 	std::string res = Preprocessor::preparse(path);
 
