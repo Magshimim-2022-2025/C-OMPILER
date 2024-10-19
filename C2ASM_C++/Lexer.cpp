@@ -117,29 +117,6 @@ bool Lexer::isComparison(std::string value)
 	return Helper::vectorFind(comparisonOperators, value);
 }
 
-TokenType Lexer::getComparisonType(std::string value)
-{
-	if (value == "==")
-		return TokenType::Equal;
-
-	if (value == "!=")
-		return TokenType::NotEqual;
-
-	if (value == ">")
-		return TokenType::GreaterThan;
-
-	if (value == ">=")
-		return TokenType::EqualOrGreaterThan;
-
-	if (value == "<")
-		return TokenType::LessThan;
-
-	if (value == "<=")
-		return TokenType::EqualOrLessThan;
-
-	return TokenType::Unknown;
-}
-
 bool Lexer::isType(std::string value)
 {
 	return !value.empty() && Helper::vectorFind(types, value);
@@ -192,7 +169,7 @@ TokenType Lexer::getTokenType(const std::string& value)
 		return TokenType::Operator;
 
 	else if (Helper::vectorFind(comparisonOperators, value))
-		return comparisonMap.at(value);
+		return TokenType::Comparison;
 
 	else if (Helper::stringContains(value, '"'))
 		return TokenType::String;

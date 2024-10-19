@@ -3,27 +3,59 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <map>
+
+const enum BasicTokenType {
+	Math, Assignments, Terms, Types, Comparisons, Logicals, Bitwises, Bodies, Other
+};
 
 // An enum which holds all possible token types as indexes.
 const enum TokenType {
-	Operator, Bracket, Semicolon, Comma, Dot, Keyword,
-	Number, String, Char, Boolean, Variable_Definition, Variable, Function_Definition, Function_Call,
+	Add, Sub, Mul, Div, Mod,
+	Assignment, AssignmentAdd, AssignmentSub, AssignmentMul, AssignmentDiv, AssignmentMod,
+	AssignmentAnd, AssignmentOr, AssignmentXor, AssignmentLeftShift, AssignmentRightShift,
+	And, Or,
+	Boolean, Character, String, Number, DNumber, Variable_Definition, Variable, Function_Definition, Function_Call,
+	Equal, NotEqual, LessThan, GreaterThan, EqualOrLessThan, EqualOrGreaterThan,
 	LogicalAnd, LogicalOr, LogicalNot,
-	Equal, NotEqual, LessThan, GreaterThan, EqualOrLessThan, EqualOrGreaterThan, Assignment,
 	BitwiseAnd, BitwiseOr, BitwiseXor, BitwiseNot, LeftShift, RightShift,
-	Unknown, Type, Line_End, Arguments,
-	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body
+	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
+	Unknown, Type, Line_End, Operator, Keyword, Argument, Comparison
 };
 
 // A vector which holds all possible token types as strings.
-static const std::vector<std::string> TokenTypeStr = {
-	"Operator", "Bracket", "Semicolon", "Comma", "Dot", "Keyword",
-	"Number", "String", "Char", "Boolean", "Variable_Definition", "Variable", "Function_Definition", "Function_Call",
+const std::vector<std::string> TokenTypeStr = {
+	"Add", "Sub", "Mul", "Div", "Mod",
+	"Assignment", "AssignmentAdd", "AssignmentSub", "AssignmentMul", "AssignmentDiv", "AssignmentMod",
+	"AssignmentAnd", "AssignmentOr", "AssignmentXor", "AssignmentLeftShift", "AssignmentRightShift",
+	"And", "Or",
+	"Boolean", "Character", "String", "Number", "DNumber", "Variable_Definition", "Variable", "Function_Definition", "Function_Call",
+	"Equal", "NotEqual", "LessThan", "GreaterThan", "EqualOrLessThan", "EqualOrGreaterThan",
 	"LogicalAnd", "LogicalOr", "LogicalNot",
-	"Equal", "NotEqual", "LessThan", "GreaterThan", "EqualOrLessThan", "EqualOrGreaterThan", "Assignment",
 	"BitwiseAnd", "BitwiseOr", "BitwiseXor", "BitwiseNot", "LeftShift", "RightShift",
-	"Unknown", "Type", "Line_End", "Arguments",
-	"Right_Parentheses", "Left_Parentheses", "Begin_Body", "End_Body"
+	"Open_Parentheses", "Close_Parentheses", "Open_Body", "Close_Body", "Arguments", "Open_Bracket", "Close_Bracket",
+	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Argument", "Assignment", "Comparison"
+};
+
+const std::map<std::string, TokenType> comparisonMap = {
+	{"==", TokenType::Equal}, {"!=", TokenType::NotEqual},
+	{"<", TokenType::LessThan}, {">", TokenType::GreaterThan},
+	{"<=", TokenType::EqualOrLessThan }, {">=", TokenType::EqualOrGreaterThan}
+};
+
+// Map for assignment operators
+const std::map<std::string, TokenType> assignmentMap = {
+	{"=", TokenType::Assignment}, {"+=", TokenType::AssignmentAdd}, {"-=", TokenType::AssignmentSub}, {"*=", TokenType::AssignmentMul},
+	{"/=", TokenType::AssignmentDiv}, {"%=", TokenType::AssignmentMod}, {"&=", TokenType::AssignmentAnd}, {"|=", TokenType::AssignmentOr},
+	{"^=", TokenType::AssignmentXor}, {"<<=", TokenType::AssignmentLeftShift}, {">>=", TokenType::AssignmentRightShift}
+};
+
+// Map for general operators
+const std::map<std::string, TokenType> operatorMap = {
+	{"+", TokenType::Add}, {"-", TokenType::Sub}, {"*", TokenType::Mul}, {"/", TokenType::Div}, {"%", TokenType::Mod},
+	{"&&", TokenType::LogicalAnd}, {"||", TokenType::LogicalOr}, {"!", TokenType::LogicalNot},
+	{"&", TokenType::BitwiseAnd}, {"|", TokenType::BitwiseOr}, {"^", TokenType::BitwiseXor}, {"~", TokenType::BitwiseNot},
+	{"<<", TokenType::LeftShift}, {">>", TokenType::RightShift}
 };
 
 // A struct which represents the stracture of a token.
@@ -97,6 +129,25 @@ class TokenTreeNode
 			if (child != nullptr)
 			{
 				child->parent = this;
+
+				switch (child->token.type)
+				{
+					case TokenType::Assignment:
+						child->token.type = assignmentMap.at(child->token.value);
+						break;
+
+					case TokenType::Comparison:
+						child->token.type = comparisonMap.at(child->token.value);
+						break;
+
+					case TokenType::Operator:
+						child->token.type = operatorMap.at(child->token.value);
+						break;
+
+					default:
+						break;
+				}
+
 				this->children.push_back(child);
 			}
 		}

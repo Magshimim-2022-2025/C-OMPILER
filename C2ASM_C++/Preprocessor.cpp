@@ -5,29 +5,14 @@
 #include <fstream>
 #include <regex>
 
-std::string Preprocessor::preparse(const std::string& path)
+std::string Preprocessor::preparse(std::vector<std::string> lines)
 {
-	std::ifstream file(path);
-	std::cout << path << std::endl;
-	if (!file.is_open())
-		throw std::runtime_error("Couldn't find file in " + path);
-
-	std::vector<std::string> lines, included;
+	std::vector<std::string> included;
 	std::string line;
-
-	while (std::getline(file, line))
-		lines.push_back(line);
-
-	file.close();
-
-	std::cout << "\033[36mThe source file:\033[0m" << std::endl;
-
-	for (auto& line : lines)
-		std::cout << line << std::endl;
 
 	for (size_t i = 0; i < lines.size(); ++i)
 	{
-		if (lines[i].find("#define") == 0)
+		if (lines[i].find("#define") != std::string::npos)
 		{
 			auto pos = lines[i].find(' ');
 			std::string key = lines[i].substr(pos + 1, lines[i].find(' ', pos + 1) - pos - 1);
@@ -39,7 +24,7 @@ std::string Preprocessor::preparse(const std::string& path)
 			lines.erase(lines.begin() + i--);
 		}
 
-		else if (lines[i].find("#include") == 0)
+		else if (lines[i].find("#include") != std::string::npos)
 		{
 			std::string filename = lines[i].substr(lines[i].find('<') + 1, lines[i].find('>') - lines[i].find('<') - 1);
 

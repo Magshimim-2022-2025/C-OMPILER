@@ -14,12 +14,6 @@ static const std::vector<std::string> types = { "bool", "char", "int", "long", "
 //	A vector which holds all supported operators.
 static const std::vector<std::string> operators = { "+", "-", "*", "/", "%", "&&", "||", "!", "&", "|", "^", "~", "<<", ">>", "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=" };
 
-static const std::map<std::string, TokenType> comparisonMap = {
-	{"==", TokenType::Equal}, {"!=", TokenType::NotEqual},
-	{"<", TokenType::LessThan}, {">", TokenType::GreaterThan},
-	{"<=", TokenType::EqualOrLessThan }, {">=", TokenType::EqualOrGreaterThan}
-};
-
 //	A vector which holds all supported arthimetic operators (mathematics operators).
 static const std::vector<std::string> arithmeticOperators = { "+", "-", "*", "/", "%" };
 
@@ -32,7 +26,7 @@ static const std::vector<std::string> logicalOperators = { "&&", "||", "!" };
 //	A vector which holds all supported bitwise operatos.
 static const std::vector<std::string> bitwiseOperators = { "&", "|", "^", "~", "<<", ">>" };
 
-//	A vector which holds all supported assigment operatos.
+//	A vector which holds all supported Assignment operatos.
 static const std::vector<std::string> assignmentOperators = { "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=" };
 #pragma endregion
 
@@ -112,13 +106,6 @@ class Lexer
 			@return true / false.
 		*/
 		static bool isComparison(std::string value);
-
-		/*
-			This function returns the type of comparison as string.
-			@param value - The token's value.
-			@ The type of comparison as string.
-		*/
-		static TokenType getComparisonType(std::string value);
 
 		/*
 			This function returns the type of the given token using its value.

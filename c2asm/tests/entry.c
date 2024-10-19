@@ -2,7 +2,7 @@
 #define B 15
 #define C 48
  
-int main(int f)
+int main()
 {
     int a = A;
     int b = B;
@@ -10,11 +10,6 @@ int main(int f)
     if(a != b)
     {
         return a;
-    }
-
-    else if (a == b)
-    {
-        return b;
     }
 
     return b;

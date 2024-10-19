@@ -10,22 +10,43 @@ int main(void)
 {
 	std::string path = "./Tests/entry.c";
 
-	std::string res = Preprocessor::preparse(path);
+	enum Stages { Input, PreProcessor, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
+	std::vector<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser };
 
-	std::cout << std::endl;
-	std::cout << "\033[36mThe Preprocessor has generated: \033[0m" << res << std::endl;
+	
 
-	std::cout << "\033[36mThe Lexer has generated: \033[0m" << std::endl;
+	if (Helper::vectorFind(options, Stages::Input))
+	{
+		std::cout << "\033[36mThe source file:\033[0m" << std::endl;
+		std::cout << Helper::fileReader(path) << std::endl << std::endl;
+	}
+
+	std::string res = Preprocessor::preparse(Helper::fileReaderLines(path));
+
+	if (Helper::vectorFind(options, Stages::PreProcessor))
+	{
+		std::cout << "\033[36mThe Preprocessor has generated: \033[0m" << std::endl;
+		std::cout << res << std::endl << std::endl;
+	}
+	
 	std::vector<Token> tokens = Lexer::lexicalAnalize(res);
 
-	Helper::vectorPrint(tokens);
-
-
-	std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
-
+	if (Helper::vectorFind(options, Stages::Lexer))
+	{
+		std::cout << "\033[36mThe Lexer has generated: \033[0m" << std::endl<< std::endl;
+		Helper::vectorPrint(tokens);
+		std::cout << std::endl;
+	}
+	
 	TokenTreeNode* root = Parser::Parse(tokens);
-	if (root != nullptr)
-		root->printTree();
 
-	std::cout << std::endl << std::endl;
+	if (Helper::vectorFind(options, Stages::Parser))
+	{
+		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
+
+		if (root != nullptr)
+			root->printTree();
+
+		std::cout << std::endl;
+	}
 }

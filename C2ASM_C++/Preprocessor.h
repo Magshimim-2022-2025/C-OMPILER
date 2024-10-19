@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 // A class which represents the Preprocessing stage in compilation process.
 class Preprocessor
@@ -11,6 +12,6 @@ class Preprocessor
 			@param path - The file's path.
 			@return The preprocessed file's content.
 		*/
-		static std::string preparse(const std::string& path);
+		static std::string preparse(std::vector<std::string> lines);
 };
 

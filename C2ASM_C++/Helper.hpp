@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <fstream>
 
 // A namespace to organize all usefull functions.
 namespace Helper
@@ -53,5 +54,41 @@ namespace Helper
 	static bool vectorFind(const std::vector<T> vec, T val)
 	{
 		return std::find(vec.begin(), vec.end(), val) != vec.end();
+	}
+
+	static std::string fileReader(const std::string& path)
+	{
+		std::ifstream file(path);
+
+		if (!file.is_open())
+			throw std::runtime_error("Couldn't find file in " + path);
+
+		
+		std::string lines = "", line = "";
+
+		while (std::getline(file, line))
+			lines += line + '\n';
+
+		file.close();
+
+		return lines;
+	}
+
+	static std::vector<std::string> fileReaderLines(const std::string& path)
+	{
+		std::ifstream file(path);
+
+		if (!file.is_open())
+			throw std::runtime_error("Couldn't find file in " + path);
+
+		std::vector<std::string> lines;
+		std::string line = "";
+
+		while (std::getline(file, line))
+			lines.push_back(line);
+
+		file.close();
+
+		return lines;
 	}
 }
