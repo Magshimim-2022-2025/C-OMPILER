@@ -28,6 +28,9 @@ std::string Preprocessor::preparse(std::vector<std::string> lines)
 		{
 			std::string filename = lines[i].substr(lines[i].find('<') + 1, lines[i].find('>') - lines[i].find('<') - 1);
 
+			if (filename.empty())
+				filename = lines[i].substr(lines[i].find('"') + 1, lines[i].find('>') - lines[i].find('"') - 1);
+
 			std::ifstream file(filename);
 			if (!file.is_open())
 				throw std::runtime_error("COULD NOT FIND FILE IN: " + filename);
