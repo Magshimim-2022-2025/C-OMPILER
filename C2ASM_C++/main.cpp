@@ -48,5 +48,8 @@ int main(void)
 			root->printTree();
 
 		std::cout << std::endl;
+
+		for (auto& it : Parser::variables)
+			std::cout << it.first << ", (" << typesStr.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
 	}
 }

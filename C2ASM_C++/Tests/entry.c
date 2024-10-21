@@ -9,7 +9,10 @@ int main()
     int c = C;
     if(a != b)
     {
-        return a;
+        if (a > b)
+        {
+            return a;
+        }
     }
 
     return b;

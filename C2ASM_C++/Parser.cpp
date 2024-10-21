@@ -3,6 +3,8 @@
 #include "Lexer.h"
 #include "Helper.hpp"
 
+std::map<std::string, std::pair<enum Types, bool>> Parser::variables;
+
 TokenTreeNode* Parser::Parse(std::vector<Token> tokens)
 {
 	TokenTreeNode* root = new TokenTreeNode(TokenType::Unknown, "root", false);
@@ -54,6 +56,8 @@ TokenTreeNode* Parser::Parse(std::vector<Token> tokens)
 
 			TokenTreeNode* child = new TokenTreeNode(type, value, isArgs);
 			currentParent->addChild(child);
+
+			Parser::variables.insert(std::make_pair(tokens[i + 1].value, std::make_pair(strTypes.at(tokens[i].value), type == TokenType::Function_Definition)));
 
 			if (type == TokenType::Function_Definition)
 				currentParent = child;

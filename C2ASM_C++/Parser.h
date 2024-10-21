@@ -3,12 +3,12 @@
 #include "Tokens.hpp"
 
 #include <map>
-#include <tuple>
+#include <utility>
 
 class Parser
 {
 	public:
-		static std::map<std::string, std::tuple<std::string, int>> symbols;
+		static std::map<std::string, std::pair<enum Types, bool>> variables;
 
 		static TokenTreeNode* Parse(std::vector<Token> tokens);
 };

@@ -5,6 +5,23 @@
 #include <vector>
 #include <map>
 
+const enum Types { Bool, Char, Int, Double, Float, Void, Struct };
+
+const std::map<std::string, enum Types> strTypes = {
+	{ "bool", Types::Bool }, { "char", Types::Char },
+	{ "int", Types::Int }, { "double", Types::Double },
+	{ "float", Types::Float }, { "void", Types::Void},
+	{ "struct", Types::Struct}
+};
+
+const std::map<enum Types, std::string> typesStr = {
+	{ Types::Bool, "bool" }, { Types::Char, "char" },
+	{ Types::Int, "int" }, { Types::Double, "double" },
+	{ Types::Float, "float" }, { Types::Void, "void" },
+	{ Types::Struct, "struct" }
+};
+
+
 const enum BasicTokenType {
 	Math, Assignments, Terms, Types, Comparisons, Logicals, Bitwises, Bodies, Other
 };
