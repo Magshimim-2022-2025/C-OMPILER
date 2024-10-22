@@ -4,6 +4,7 @@
 #include "Helper.hpp"
 
 std::map<std::string, std::pair<enum Types, bool>> Parser::variables;
+std::vector<std::string> Parser::errors;
 
 TokenTreeNode* Parser::Parse(std::vector<Token> tokens)
 {
@@ -80,10 +81,12 @@ TokenTreeNode* Parser::Parse(std::vector<Token> tokens)
 			child = new TokenTreeNode(tokens[i + 1].type, tokens[i + 1].value, isArgs);
 			currentParent->addChild(child);
 
+
 			wasKeyword = true;
 
 			if (currentParent->parent->token.type == TokenType::Open_Parentheses)
 				currentParent = currentParent->parent;
+
 			i++;
 			continue;
 		}
