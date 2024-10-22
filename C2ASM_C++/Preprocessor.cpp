@@ -4,6 +4,7 @@
 #include <vector>
 #include <fstream>
 #include <regex>
+#include <sstream>
 
 std::string Preprocessor::preparse(std::vector<std::string> lines)
 {
@@ -51,7 +52,8 @@ std::string Preprocessor::preparse(std::vector<std::string> lines)
 
 	std::string result;
 	for (const auto& line : lines)
-		result += line + "\n";
+		if (!line.empty())
+			result += line + "\n";
 
 	return result;
 }

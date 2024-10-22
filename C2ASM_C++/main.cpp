@@ -12,8 +12,8 @@ int main(void)
 
 	enum Stages { Input, PreProcessor, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
 	std::vector<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser };
-
 	
+
 
 	if (Helper::vectorFind(options, Stages::Input))
 	{
@@ -50,6 +50,8 @@ int main(void)
 		std::cout << std::endl;
 
 		for (auto& it : Parser::variables)
-			std::cout << it.first << ": (" << typesStr.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
+			std::cout << it.first << ": (" << TokenTypestr.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
+
+		Helper::vectorPrint(Parser::errors);
 	}
 }

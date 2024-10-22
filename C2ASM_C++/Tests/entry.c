@@ -4,6 +4,7 @@
  
 int main()
 {
+    1 == "@";
     int a = A;
     int b = B;
     int c = C;

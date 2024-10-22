@@ -86,11 +86,18 @@ class Lexer
 		static bool isKeyword(std::string value);
 
 		/*
-			This function checks whether the value is a number.
+			This function checks whether the value is an integer number.
 			@param value - The token's value.
 			@return true/ false.
 		*/
-		static bool isNumeric(std::string value);
+		static bool isInt(std::string value);
+
+		/*
+			This function checks whether the value is a float number.
+			@param value - The token's value.
+			@return true/ false.
+		*/
+		static bool isFloat(std::string value);
 
 		/*
 			This function checks whether the value is a arithmetic or bitwise operator.

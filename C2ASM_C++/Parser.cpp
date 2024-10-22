@@ -3,44 +3,67 @@
 #include "Lexer.h"
 #include "Helper.hpp"
 
-std::map<std::string, std::pair<enum Types, bool>> Parser::variables;
+std::map<std::string, std::pair<enum TokenType, bool>> Parser::variables;
 std::vector<std::string> Parser::errors;
 
-void Parser::FindErrors(TokenTreeNode* root)
+void Parser::FindErrors(TokenTreeNode* currentParent)
 {
-	TokenTreeNode* currentParent = root;
-
-	if (Helper::vectorFind(assignmentOperators, currentParent->token.value))
+	for (auto* child : currentParent->children)
 	{
-		if (currentParent->children[0]->token.type == TokenType::Variable)
-		{
-			
-		}
-		std::vector<std::string> functionDef = { root->token.value.substr(0, root->token.value.find(' ')), root->token.value.substr(root->token.value.find(' ') + 1) };
-		
-		for (size_t i = 0; i < currentParent->children.size(); i++)
-		{
-			if (currentParent->children[i]->token.value == "return")
-			{
-				switch (switch_on)
-				{
-				default:
-					break;
-				}
-			}
-		}
+		Parser::FindErrors(child);
+
+		if (Helper::vectorFind(arithmeticOperators, child->token.value) || Helper::vectorFind(assignmentOperators, child->token.value) || Helper::vectorFind(comparisonOperators, child->token.value))
+			Parser::FindAssignmentErrors(child, Parser::FindOprtatorType(child));
 	}
+}
+
+TokenType Parser::FindOprtatorType(TokenTreeNode* currentParent)
+{
+	if (currentParent->children[0]->token.type == TokenType::Variable_Definition)
+		return strTypes.at(currentParent->children[0]->token.value.substr(0, currentParent->children[0]->token.value.find(' ')));
+
+	if (!Helper::vectorFind({ TokenType::Bool, TokenType::Char, TokenType::Int, TokenType::Double, TokenType::Float, TokenType::Void, TokenType::Struct, TokenType::String }, currentParent->children[0]->token.type))
+	{
+		Parser::errors.push_back("Assignment or mathematical functions must start with a value or a variable! ( line " + std::to_string(currentParent->children[0]->line) + " )");
+		return TokenType::Unknown;
+	}
+
+	return currentParent->children[0]->token.type;
+}
+
+void Parser::FindAssignmentErrors(TokenTreeNode* currentParent, TokenType type)
+{
+	if (currentParent == nullptr)
+		return;
+
+	TokenTreeNode* first = currentParent->children[0];
+	TokenTreeNode* second = currentParent->children[1];
+
+	TokenType firstTp = first->token.type;
+
+	if (first->token.type == TokenType::Variable_Definition)
+		 firstTp = strTypes.at(first->token.value.substr(0, first->token.value.find(' ')));
+		
+	if (Helper::vectorFind(arithmeticOperators, second->token.value) || Helper::vectorFind(assignmentOperators, second->token.value) || Helper::vectorFind(comparisonOperators, second->token.value))
+		Parser::FindAssignmentErrors(second, type);
+
+	if (firstTp != type)
+		Parser::errors.push_back("Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(firstTp) + " ( line " + std::to_string(currentParent->children[0]->line) + ")");
+
+	if (second->token.type != type)
+		Parser::errors.push_back("Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(second->token.type) + " ( line " + std::to_string(currentParent->children[0]->line) + ")");
 
 }
 
 TokenTreeNode* Parser::Parse(std::vector<Token> tokens)
 {
-	TokenTreeNode* root = new TokenTreeNode(TokenType::Unknown, "root", false);
+	TokenTreeNode* root = new TokenTreeNode(TokenType::Unknown, "root", false, 0);
 	TokenTreeNode* currentParent = root;
 
 	bool isArgs = false;
 	bool wasKeyword = false;
 	int parentheses = 0, curledParentheses = 0, brakets = 0;
+	int line = 0;
 
 	for (size_t i = 0; i < tokens.size(); i++)
 	{
@@ -77,12 +100,15 @@ TokenTreeNode* Parser::Parse(std::vector<Token> tokens)
 				break;
 		}
 
+		if (tokens[i].value == "\\n")
+			line++;
+
 		if (i + 2 < tokens.size() && tokens[i].type == TokenType::Type && tokens[i + 1].type == TokenType::Variable)
 		{
 			std::string value = tokens[i].value + " " + tokens[i + 1].value;
 			TokenType type = tokens[i + 2].type == TokenType::Open_Parentheses ? TokenType::Function_Definition : TokenType::Variable_Definition;
 
-			TokenTreeNode* child = new TokenTreeNode(type, value, isArgs);
+			TokenTreeNode* child = new TokenTreeNode(type, value, isArgs, line);
 			currentParent->addChild(child);
 
 			Parser::variables.insert(std::make_pair(tokens[i + 1].value, std::make_pair(strTypes.at(tokens[i].value), type == TokenType::Function_Definition)));
@@ -99,13 +125,13 @@ TokenTreeNode* Parser::Parse(std::vector<Token> tokens)
 			TokenTreeNode* temp = currentParent->children.back();
 			currentParent->children.pop_back();
 
-			TokenTreeNode* child = new TokenTreeNode(tokens[i].type, tokens[i].value, isArgs);
+			TokenTreeNode* child = new TokenTreeNode(tokens[i].type, tokens[i].value, isArgs, line);
 			currentParent->addChild(child);
 			currentParent = child;
 
 			currentParent->addChild(temp);
 
-			child = new TokenTreeNode(tokens[i + 1].type, tokens[i + 1].value, isArgs);
+			child = new TokenTreeNode(tokens[i + 1].type, tokens[i + 1].value, isArgs, line);
 			currentParent->addChild(child);
 
 
@@ -126,7 +152,7 @@ TokenTreeNode* Parser::Parse(std::vector<Token> tokens)
 
 		else if (tokens[i].type != TokenType::Unknown)
 		{
-			TokenTreeNode* child = new TokenTreeNode(tokens[i].type, tokens[i].value, false);
+			TokenTreeNode* child = new TokenTreeNode(tokens[i].type, tokens[i].value, false, line);
 			currentParent->addChild(child);
 
 			if (Helper::vectorFind({ TokenType::Open_Parentheses, TokenType::Open_Body }, tokens[i].type) || Helper::vectorFind(keywords, tokens[i].value))
@@ -169,5 +195,6 @@ TokenTreeNode* Parser::Parse(std::vector<Token> tokens)
 	if (brakets != 0)
 		throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? "]" : "[") + " in your code!");
 
+	Parser::FindErrors(root);
 	return root;
 }

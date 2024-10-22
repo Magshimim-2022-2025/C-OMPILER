@@ -5,9 +5,8 @@
 #include <sstream>
 
 #pragma region Tokanization
-std::string Tokenizer::getNextToken(std::string input, int& pos)
-{
-	while (Tokenizer::hasNext(input, pos) && isspace(input[pos]))
+std::string Tokenizer::getNextToken(std::string input, int& pos) {
+	while (Tokenizer::hasNext(input, pos) && isspace(input[pos]) && input[pos] != '\n')
 		pos++;
 
 	if (!Tokenizer::hasNext(input, pos))
@@ -15,26 +14,31 @@ std::string Tokenizer::getNextToken(std::string input, int& pos)
 
 	int start = pos;
 
-	if (isalnum(input[pos]))
+	if (input[pos] == '\n') {
+		pos++;
+		return "\\n";
+	}
+
+	if (isalnum(input[pos])) {
 		while (Tokenizer::hasNext(input, pos) && (isalnum(input[pos]) || input[pos] == '_'))
 			pos++;
-
-	else if (input[pos] == '"')
-	{
+	}
+	else if (input[pos] == '"') {
 		pos++;
-
 		while (Tokenizer::hasNext(input, pos) && input[pos] != '"')
 			pos++;
-
 		if (Tokenizer::hasNext(input, pos))
 			pos++;
 	}
-
-	else
+	else {
 		pos++;
+	}
 
 	return input.substr(start, pos - start);
 }
+
+
+
 
 std::vector<Token> Tokenizer::tokenize(std::string input)
 {
@@ -66,7 +70,7 @@ std::vector<Token> Tokenizer::tokenize(std::string input)
 
 		if (i < tokens.size() - 1 && tokens[i + 1].value == "=")
 		{
-			if (std::find(conditions.begin(), conditions.end(), tokens[i].value) != conditions.end())
+			if (Helper::vectorFind(conditions, tokens[i].value))
 			{
 				++i;
 				curr.value += "=";
@@ -127,16 +131,14 @@ bool Lexer::isKeyword(std::string value)
 	return !value.empty() && Helper::vectorFind(keywords, value);
 }
 
-bool Lexer::isNumeric(std::string value)
+bool Lexer::isInt(std::string value)
 {
-	if (value.empty())
-		return false;
+	return !value.empty() && std::all_of(value.begin(), value.end(), ::isdigit);
+}
 
-	for (char c : value)
-		if (!isdigit(c))
-			return false;
-
-	return true;
+bool Lexer::isFloat(std::string value)
+{
+	return !value.empty() && value.find_first_not_of("0123456789.-") == std::string::npos && value.find('.') != std::string::npos;
 }
 
 TokenType Lexer::getTokenType(const std::string& value)
@@ -174,8 +176,11 @@ TokenType Lexer::getTokenType(const std::string& value)
 	else if (Helper::stringContains(value, '"'))
 		return TokenType::String;
 
-	else if (Lexer::isNumeric(value))
-		return TokenType::Number;
+	else if (Lexer::isInt(value))
+		return TokenType::Int;
+
+	else if (Lexer::isFloat(value))
+		return TokenType::Float;
 
 	else if (Lexer::isIdentifier(value))
 		return TokenType::Variable;

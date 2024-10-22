@@ -5,26 +5,7 @@
 #include <vector>
 #include <map>
 
-const enum Types { Bool, Char, Int, Double, Float, Void, Struct };
 
-const std::map<std::string, enum Types> strTypes = {
-	{ "bool", Types::Bool }, { "char", Types::Char },
-	{ "int", Types::Int }, { "double", Types::Double },
-	{ "float", Types::Float }, { "void", Types::Void},
-	{ "struct", Types::Struct}
-};
-
-const std::map<enum Types, std::string> typesStr = {
-	{ Types::Bool, "bool" }, { Types::Char, "char" },
-	{ Types::Int, "int" }, { Types::Double, "double" },
-	{ Types::Float, "float" }, { Types::Void, "void" },
-	{ Types::Struct, "struct" }
-};
-
-
-const enum BasicTokenType {
-	Math, Assignments, Terms, Types, Comparisons, Logicals, Bitwises, Bodies, Other
-};
 
 // An enum which holds all possible token types as indexes.
 const enum TokenType {
@@ -32,44 +13,54 @@ const enum TokenType {
 	Assignment, AssignmentAdd, AssignmentSub, AssignmentMul, AssignmentDiv, AssignmentMod,
 	AssignmentAnd, AssignmentOr, AssignmentXor, AssignmentLeftShift, AssignmentRightShift,
 	And, Or,
-	Boolean, Character, String, Number, DNumber, Variable_Definition, Variable, Function_Definition, Function_Call,
+	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Equal, NotEqual, LessThan, GreaterThan, EqualOrLessThan, EqualOrGreaterThan,
 	LogicalAnd, LogicalOr, LogicalNot,
 	BitwiseAnd, BitwiseOr, BitwiseXor, BitwiseNot, LeftShift, RightShift,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
-	Unknown, Type, Line_End, Operator, Keyword, Argument, Comparison
+	Unknown, Type, Line_End, Operator, Keyword, Argument, Comparison,
+	Bool, Char, Int, Double, Float, Void, Struct, String
 };
 
-// A vector which holds all possible token types as strings.
-const std::vector<std::string> TokenTypeStr = {
+const std::map<std::string, enum TokenType> strTypes = {
+	{ "bool", TokenType::Bool }, { "char", TokenType::Char },
+	{ "int", TokenType::Int }, { "double", TokenType::Double },
+	{ "float", TokenType::Float }, { "void", TokenType::Void},
+	{ "struct", TokenType::Struct}
+};
+
+
+// A vector which holds all possible token TokenType as strings.
+const std::vector<std::string> TokenTypestr = {
 	"Add", "Sub", "Mul", "Div", "Mod",
 	"Assignment", "AssignmentAdd", "AssignmentSub", "AssignmentMul", "AssignmentDiv", "AssignmentMod",
 	"AssignmentAnd", "AssignmentOr", "AssignmentXor", "AssignmentLeftShift", "AssignmentRightShift",
 	"And", "Or",
-	"Boolean", "Character", "String", "Number", "DNumber", "Variable_Definition", "Variable", "Function_Definition", "Function_Call",
+	"Variable_Definition", "Variable", "Function_Definition", "Function_Call",
 	"Equal", "NotEqual", "LessThan", "GreaterThan", "EqualOrLessThan", "EqualOrGreaterThan",
 	"LogicalAnd", "LogicalOr", "LogicalNot",
 	"BitwiseAnd", "BitwiseOr", "BitwiseXor", "BitwiseNot", "LeftShift", "RightShift",
 	"Open_Parentheses", "Close_Parentheses", "Open_Body", "Close_Body", "Arguments", "Open_Bracket", "Close_Bracket",
-	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Argument", "Comparison"
+	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Argument", "Comparison",
+	"Bool", "Char", "Int", "Double", "Float", "Void", "Struct", "String"
 };
 
 
-const std::map<std::string, TokenType> comparisonMap = {
+const std::map<std::string, enum TokenType> comparisonMap = {
 	{"==", TokenType::Equal}, {"!=", TokenType::NotEqual},
 	{"<", TokenType::LessThan}, {">", TokenType::GreaterThan},
 	{"<=", TokenType::EqualOrLessThan }, {">=", TokenType::EqualOrGreaterThan}
 };
 
 // Map for assignment operators
-const std::map<std::string, TokenType> assignmentMap = {
+const std::map<std::string, enum TokenType> assignmentMap = {
 	{"=", TokenType::Assignment}, {"+=", TokenType::AssignmentAdd}, {"-=", TokenType::AssignmentSub}, {"*=", TokenType::AssignmentMul},
 	{"/=", TokenType::AssignmentDiv}, {"%=", TokenType::AssignmentMod}, {"&=", TokenType::AssignmentAnd}, {"|=", TokenType::AssignmentOr},
 	{"^=", TokenType::AssignmentXor}, {"<<=", TokenType::AssignmentLeftShift}, {">>=", TokenType::AssignmentRightShift}
 };
 
 // Map for general operators
-const std::map<std::string, TokenType> operatorMap = {
+const std::map<std::string, enum TokenType> operatorMap = {
 	{"+", TokenType::Add}, {"-", TokenType::Sub}, {"*", TokenType::Mul}, {"/", TokenType::Div}, {"%", TokenType::Mod},
 	{"&&", TokenType::LogicalAnd}, {"||", TokenType::LogicalOr}, {"!", TokenType::LogicalNot},
 	{"&", TokenType::BitwiseAnd}, {"|", TokenType::BitwiseOr}, {"^", TokenType::BitwiseXor}, {"~", TokenType::BitwiseNot},
@@ -96,7 +87,7 @@ struct Token
 	*/
 	friend std::ostream& operator<<(std::ostream& os, const Token& t)
 	{
-		return os << "{" << TokenTypeStr[t.type] << ", " << t.value << "}";
+		return os << "{" << TokenTypestr[t.type] << ", " << t.value << "}";
 	}
 };
 
@@ -104,8 +95,9 @@ struct Token
 class TokenTreeNode
 {
 	public:
-		Token token;
+		int line;
 		bool isArgument;
+		Token token;
 		TokenTreeNode* parent;
 		std::vector<TokenTreeNode*> children;
 
@@ -115,7 +107,7 @@ class TokenTreeNode
 			@param value - The new node's token value.
 			@param isArgument - A flag which is true if is argument, else false.
 		*/
-		TokenTreeNode (TokenType type, std::string value, bool isArgument) : token(Token(value, type)), parent(nullptr), isArgument(isArgument) {}
+		TokenTreeNode (TokenType type, std::string value, bool isArgument, int line = 0) : token(Token(value, type)), parent(nullptr), isArgument(isArgument), line(line) {}
 
 		/*
 			This function is the constructor of the AST tree's node.
@@ -123,6 +115,7 @@ class TokenTreeNode
 		*/
 		TokenTreeNode (TokenTreeNode* ttn)
 		{
+			this->line = ttn->line;
 			this->token = Token(ttn->token.value, ttn->token.type);
 			this->isArgument = ttn->isArgument;
 			this->parent = nullptr;
@@ -192,7 +185,7 @@ class TokenTreeNode
 			if (node == nullptr)
 				return;
 
-			std::cout << std::string(level, '\t') << TokenTypeStr[node->token.type] + ":" << node->token.value << std::endl;
+			std::cout << std::string(level, '\t') << TokenTypestr[node->token.type] + ":" << node->token.value << std::endl;
 
 			for (TokenTreeNode* child : node->children)
 				this->printTree(child, level + 1);

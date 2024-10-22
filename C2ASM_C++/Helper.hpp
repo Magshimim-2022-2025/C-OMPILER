@@ -36,6 +36,12 @@ namespace Helper
 	template <typename T>
 	static void vectorPrint(const std::vector<T> vec)
 	{
+		if (vec.empty())
+		{
+			std::cout << "[ Empty ]" << std::endl;
+			return;
+		}
+
 		std::cout << "\033[0m[";
 
 		for (size_t i = 0; i < vec.size() - 1; i++)
