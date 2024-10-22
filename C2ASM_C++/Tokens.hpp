@@ -51,8 +51,9 @@ const std::vector<std::string> TokenTypeStr = {
 	"LogicalAnd", "LogicalOr", "LogicalNot",
 	"BitwiseAnd", "BitwiseOr", "BitwiseXor", "BitwiseNot", "LeftShift", "RightShift",
 	"Open_Parentheses", "Close_Parentheses", "Open_Body", "Close_Body", "Arguments", "Open_Bracket", "Close_Bracket",
-	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Argument", "Assignment", "Comparison"
+	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Argument", "Comparison"
 };
+
 
 const std::map<std::string, TokenType> comparisonMap = {
 	{"==", TokenType::Equal}, {"!=", TokenType::NotEqual},
