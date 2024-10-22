@@ -6,6 +6,33 @@
 std::map<std::string, std::pair<enum Types, bool>> Parser::variables;
 std::vector<std::string> Parser::errors;
 
+void Parser::FindErrors(TokenTreeNode* root)
+{
+	TokenTreeNode* currentParent = root;
+
+	if (Helper::vectorFind(assignmentOperators, currentParent->token.value))
+	{
+		if (currentParent->children[0]->token.type == TokenType::Variable)
+		{
+			
+		}
+		std::vector<std::string> functionDef = { root->token.value.substr(0, root->token.value.find(' ')), root->token.value.substr(root->token.value.find(' ') + 1) };
+		
+		for (size_t i = 0; i < currentParent->children.size(); i++)
+		{
+			if (currentParent->children[i]->token.value == "return")
+			{
+				switch (switch_on)
+				{
+				default:
+					break;
+				}
+			}
+		}
+	}
+
+}
+
 TokenTreeNode* Parser::Parse(std::vector<Token> tokens)
 {
 	TokenTreeNode* root = new TokenTreeNode(TokenType::Unknown, "root", false);
