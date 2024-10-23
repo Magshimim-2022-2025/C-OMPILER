@@ -112,6 +112,20 @@ namespace lInker
 
 			#endregion
 
+			#region extract string table
+			List<byte> chars = new();
+			int charSizeCount = 0;
+			foreach(COFFObjectFile file in input)
+			{
+				foreach(char ch in file.strings)
+				{
+					chars.Add((byte)ch);
+				}
+				charSizeCount += file.strings.Length;
+			}
+
+			#endregion
+
 			int dataStart = 0;
 
 			// write the msdos stub
@@ -137,7 +151,7 @@ namespace lInker
 			
 			// create the file header
 			long symtableptr = dataStart + Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
-			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, 0, 0, Constants.FILE_FLAGS);
+			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, (uint)symTree.Keys.Count, Constants.OPTIONAL_HEADER_SIZE, Constants.FILE_FLAGS);
 			dataStart += Constants.EXECUTABLE_FILE_HEADER_SIZE;
 
 
@@ -152,7 +166,11 @@ namespace lInker
 				Console.WriteLine(key.Length);
 			}
 			
-			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, sectionSizes, mergedSections[".text\0\0\0"].hdr.s_size, mergedSections[".rdata\0\0"].hdr.s_size, 0, 0);
+
+			uint sizeOfHeaders = (uint)(dataStart + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + Constants.OPTIONAL_HEADER_SIZE);
+			uint sizeOfImage = (uint)((sizeOfHeaders + sectionSizes + chars.Count));
+
+			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, mergedSections[".text\0\0\0"].hdr.s_size, mergedSections[".text\0\0\0"].hdr.s_size, mergedSections[".rdata\0\0"].hdr.s_size, 0, 0, 0, 1, 1, 4, 0, 1, 0, 4, 0, 0, sizeOfImage, sizeOfHeaders, 0, 3, 0, 0x200000, 0x1000, 0x100000, 0x1000, 0, 0);
 			writable = Helper.GetWritable(opthdr);
 			res.AddRange(writable);
 			dataStart += Constants.OPTIONAL_HEADER_SIZE;
@@ -172,7 +190,7 @@ namespace lInker
 				// then add it to the bytes
 				long scnptr = dataStart;
 
-				COFF_SECTION_HEADER nHdr = new(section.hdr.s_name, 0, 0, section.hdr.s_size, (uint)scnptr, 0, 0, 0, 0, section.hdr.s_flags);
+				COFF_SECTION_HEADER nHdr = new(section.hdr.s_name, section.hdr.s_size, (uint)scnptr, section.hdr.s_size, (uint)scnptr, 0, 0, 0, 0, section.hdr.s_flags);
 				res.AddRange(Helper.GetWritable(nHdr));
 				dataStart += (int)section.hdr.s_size;
 			}
@@ -198,17 +216,7 @@ namespace lInker
 			// parse shortnames properly - really not needed
 			// fix shortnames and string offsets changing due to linking and string tables moving - eventually would happen, also does not matter
 
-			List<byte> chars = new();
-			int charSizeCount = 0;
-			foreach(COFFObjectFile file in input)
-			{
-				foreach(char ch in file.strings)
-				{
-					chars.Add((byte)ch);
-				}
-				charSizeCount += file.strings.Length;
-			}
-
+			// write the string table
 			res.AddRange(BitConverter.IsLittleEndian ? BitConverter.GetBytes(charSizeCount) : BitConverter.GetBytes(charSizeCount).Reverse());
 			res.AddRange(chars);
 
