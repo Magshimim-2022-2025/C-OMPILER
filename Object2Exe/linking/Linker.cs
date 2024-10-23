@@ -136,7 +136,7 @@ namespace lInker
 			
 			
 			// create the file header
-			long symtableptr = dataStart + Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
+			long symtableptr = dataStart + Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
 			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, 0, 0, Constants.FILE_FLAGS);
 			dataStart += Constants.EXECUTABLE_FILE_HEADER_SIZE;
 
@@ -145,11 +145,18 @@ namespace lInker
 			byte[] writable = Helper.GetWritable(hdr);
 			res.AddRange(writable);
 
-			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, sectionSizes, mergedSections[".text"].hdr.s_size, mergedSections[".rdata$z"].hdr.s_size, 0, 0);
+
+			foreach(string key in mergedSections.Keys)
+			{
+				Console.WriteLine(key);
+				Console.WriteLine(key.Length);
+			}
+			
+			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, sectionSizes, mergedSections[".text\0\0\0"].hdr.s_size, mergedSections[".rdata\0\0"].hdr.s_size, 0, 0);
 			writable = Helper.GetWritable(opthdr);
 			res.AddRange(writable);
 			dataStart += Constants.OPTIONAL_HEADER_SIZE;
-
+			
 //			res.AddRange([0x0B, 0x01]);
 
 			// set the start of the data to be after the section headers

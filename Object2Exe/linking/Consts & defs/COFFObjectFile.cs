@@ -289,19 +289,34 @@ namespace lInker
 				#region dealing with shortnames
 
 				byte[] name_bytes = new byte[8];
+				Console.WriteLine(s_name);
 
 				foreach (char ch in s_name)
 				{
 					name_bytes[i] = (byte)ch;
 				}
 
-				int tmp = 0;
+				/*
 				uint headVal = Helper.extractInt(name_bytes, ref tmp);
-				bool allZeroes = (headVal == 0);
+				*/
+				uint tmp = 0;
+				bool allZeroes = false;
+
+				try
+				{
+					tmp = uint.Parse(s_name);
+					allZeroes = true;
+				}
+				catch(System.Exception ex)
+				{
+					if(globals.DEBUGGING)
+						Console.WriteLine("not a shortname!");
+				}
 
 				if(allZeroes)
 				{
-					uint relOffset = Helper.extractInt(name_bytes, ref tmp);
+					uint relOffset = tmp;
+					Console.WriteLine("offset into string table is " + relOffset);
 
 					for(int o = 0; o < 8; o++)
 					{
@@ -321,7 +336,7 @@ namespace lInker
 				else
 				{
 					Console.WriteLine("shortname was not found, section name is " + new string(s_name));
-					Console.WriteLine("the value of the first four bytes was " + headVal + "\n\n");
+					//Console.WriteLine("the value of the first four bytes was " + headVal + "\n\n");
 				}
 
 				#endregion
@@ -348,6 +363,16 @@ namespace lInker
     				int n = fsSource.Read(content, 0, (int)s_size); // read all section headers
 				}
 
+				if(globals.DEBUGGING)
+				{
+					Console.WriteLine("data is : ");
+					foreach(byte bite in content)
+					{
+						Console.Write(bite.ToString("X2"));
+					}
+					Console.WriteLine();
+				}
+				
 				res.Add(new(new(s_name, s_paddr, s_vaddr, s_size, s_scnptr, s_relptr, s_lnnoptr, s_nreloc, s_nlnno, s_flags), content));
 			}
 			return res;
