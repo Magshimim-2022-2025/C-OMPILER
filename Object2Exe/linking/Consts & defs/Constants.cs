@@ -9,6 +9,7 @@ namespace lInker
 		public const byte SECTION_HEADER_SIZE = 40;
 		public const byte EXECUTABLE_FILE_HEADER_SIZE = 20;
 		public const ushort FILE_FLAGS = 0x303;
+		public const byte OPTIONAL_HEADER_SIZE = 28;
 	}	
 
 }

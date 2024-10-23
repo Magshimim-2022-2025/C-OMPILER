@@ -140,12 +140,22 @@ namespace lInker
 			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, 0, 0, Constants.FILE_FLAGS);
 			dataStart += Constants.EXECUTABLE_FILE_HEADER_SIZE;
 
+
 			// write the file header to a table
 			byte[] writable = Helper.GetWritable(hdr);
 			res.AddRange(writable);
 
+			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, sectionSizes, mergedSections[".text"].hdr.s_size, mergedSections[".rdata$z"].hdr.s_size, 0, 0);
+			writable = Helper.GetWritable(opthdr);
+			res.AddRange(writable);
+			dataStart += Constants.OPTIONAL_HEADER_SIZE;
+
+//			res.AddRange([0x0B, 0x01]);
+
 			// set the start of the data to be after the section headers
 			dataStart += Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
+
+
 
 			// create and write all the section headers
 			foreach(COFF_SECTION section in mergedSections.Values.ToList())
