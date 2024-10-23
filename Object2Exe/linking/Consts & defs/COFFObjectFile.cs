@@ -2,9 +2,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-
-// for info on shortnames please see https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#symbol-name-representation
-
 namespace lInker
 {
 	class COFFObjectFile : IObjectFile
@@ -56,6 +53,9 @@ namespace lInker
 				fsSource.Seek(offset, SeekOrigin.Begin); // skip to the start of the first section header
     			int n = fsSource.Read(headers_bytes, 0, ((int)Constants.SECTION_HEADER_SIZE * (int)this.hdr.f_nscns)); // read all section headers
 			}
+
+			offset = 0;
+			this.sections = extractSections(headers_bytes, ref offset);
 			#endregion
 
 			long fileOffsetToStringTable =this.hdr.f_symptr + ((int)Constants.SYM_TABLE_ENTRY_SIZE * (int)this.hdr.f_nsyms);
@@ -74,9 +74,6 @@ namespace lInker
 			this.SymTree = extractSymTable(tableContent, this.hdr.f_nsyms, ref offset);
 			
 			#endregion
-
-			offset = 0;
-			this.sections = extractSections(headers_bytes, ref offset);
 		}
 
 		private char[] extractStrings(long startPtr)
@@ -195,9 +192,7 @@ namespace lInker
 				n_sclass = tableContent[offset++];
 				n_numaux = tableContent[offset++];
 
-				
-				#region shortname parsing
-
+				/*
 				List<byte> nameAsBytes = new();
 				foreach (char ch in n_name)
 				{
@@ -205,7 +200,7 @@ namespace lInker
 				}
 
 				int tmp = 0;
-				bool allZeroes = (Helper.extractInt(nameAsBytes.ToArray(), ref tmp) == 0);
+				bool allZeroes = Helper.extractInt(nameAsBytes.ToArray(), ref tmp) == 0;
 
 				// shortname!
 				if(allZeroes)
@@ -215,30 +210,24 @@ namespace lInker
 					{
 						try
 						{
-							if(globals.DEBUGGING)
-								Console.WriteLine(StringsOffset + o);
-							
+							Console.WriteLine(StringsOffset + o);
 							n_name[o] = this.strings[StringsOffset + o];
 						}
 						catch(System.Exception ex)
 						{
-							if(globals.DEBUGGING)
-								Console.WriteLine("oops, there was a problem parsing this short name... the original name was empty prolly");
+							Console.WriteLine("oops, there was a problem parsing this short name... the original name was empty prolly");
 						}
 					}
 					
-					if(globals.DEBUGGING)
+					foreach(char ch in n_name)
 					{
-						foreach(char ch in n_name)
-						{
-							Console.Write(ch);
-						}
+						Console.Write(ch);
 					}
-				}
-				#endregion
 
-				#region debugging output
-				
+				}
+				*/
+
+
 				// print vars
 				if(globals.DEBUGGING)
 				{
@@ -250,8 +239,6 @@ namespace lInker
 					Console.WriteLine("Number Of Auxilaries \t: " + n_numaux);
 					Console.WriteLine("\n\n");
 				}
-
-				#endregion
 
 				SYM_TREE_ENTRY currEntry = new (n_name, n_value, n_scnum, n_type, n_sclass, n_numaux);
 				res.Add(currEntry);
@@ -274,7 +261,7 @@ namespace lInker
 				ushort		s_nreloc;	/* Number of Relocation table entries */
 				ushort		s_nlnno;	/* Number of Line Number table entries */
 				uint		s_flags;	/* Flags for this section */
-
+			
 				s_name 		= Encoding.ASCII.GetString(headersBytes.Skip(offset).Take(8).ToArray()).ToCharArray(); offset += 8;
 				s_paddr 	= Helper.extractInt(headersBytes, ref offset);
 				s_vaddr 	= Helper.extractInt(headersBytes, ref offset);
@@ -285,46 +272,6 @@ namespace lInker
 				s_nreloc 	= Helper.extractUshort(headersBytes, ref offset);
 				s_nlnno	 	= Helper.extractUshort(headersBytes, ref offset);
 				s_flags	 	= Helper.extractInt(headersBytes, ref offset);
-
-				#region dealing with shortnames
-
-				byte[] name_bytes = new byte[8];
-
-				foreach (char ch in s_name)
-				{
-					name_bytes[i] = (byte)ch;
-				}
-
-				int tmp = 0;
-				uint headVal = Helper.extractInt(name_bytes, ref tmp);
-				bool allZeroes = (headVal == 0);
-
-				if(allZeroes)
-				{
-					uint relOffset = Helper.extractInt(name_bytes, ref tmp);
-
-					for(int o = 0; o < 8; o++)
-					{
-						try
-						{
-							s_name[o] = (char)this.strings[relOffset + o];
-						}
-						catch(System.Exception ex)
-						{
-							s_name[o] = (char)0;
-
-							if(globals.DEBUGGING)
-								Console.WriteLine(String.Format("error setting char {0} on section name, moving on...", o));
-						}
-					}
-				}
-				else
-				{
-					Console.WriteLine("shortname was not found, section name is " + new string(s_name));
-					Console.WriteLine("the value of the first four bytes was " + headVal + "\n\n");
-				}
-
-				#endregion
 
 				if(globals.DEBUGGING)
 				{
