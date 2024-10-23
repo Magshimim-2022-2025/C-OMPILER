@@ -34,7 +34,7 @@ namespace Helper
 		@param vec - The generic vector to print.
 	*/
 	template <typename T>
-	static void vectorPrint(const std::vector<T> vec)
+	static void vectorPrint(const std::vector<T> vec, bool newLine = false, std::string colour = "\033[0m")
 	{
 		if (vec.empty())
 		{
@@ -42,12 +42,25 @@ namespace Helper
 			return;
 		}
 
-		std::cout << "\033[0m[";
+		std::cout << colour << "[" << std::endl;
 
 		for (size_t i = 0; i < vec.size() - 1; i++)
-			std::cout << vec[i] << ", ";
+		{
+			
 
-		std::cout << vec[vec.size() - 1] << "]\033[0m" << std::endl;
+			if (newLine)
+				std::cout << "\t" << vec[i] << std::endl;
+
+			else
+				std::cout << vec[i] << ", ";
+		}
+			
+
+		if (newLine)
+			std::cout << "\t";
+
+		std::cout << vec[vec.size() - 1] << std::endl;
+		std::cout << "]\033[0m" << std::endl;
 	}
 
 	/*

@@ -60,6 +60,6 @@ int main(void)
 		for (auto& it : Parser::variables)
 			std::cout << it.first << ": (" << TokenTypestr.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
 
-		Helper::vectorPrint(Parser::errors);
+		Helper::vectorPrint(Parser::errors, true, "\033[31m");
 	}
 }

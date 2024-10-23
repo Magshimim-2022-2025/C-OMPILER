@@ -4,16 +4,23 @@
  
 int main()
 {
-    1 == "@";
-    int a = A;
+    int a = "Hello";
     int b = B;
     int c = C;
-    if(a != b)
+
+    if (a != b)
     {
         if (a > b)
         {
             return a;
         }
+
+        else
+        {
+            return b;
+        }
+
+        return c;
     }
 
     return b;

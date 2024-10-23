@@ -155,6 +155,9 @@ TokenType Lexer::getTokenType(const std::string& value)
 	else if (value == "}")
 		return TokenType::Close_Body;
 
+	else if (value == "true" || value == "false")
+		return TokenType::Bool;
+
 	else if (Helper::vectorFind(assignmentOperators, value))
 		return TokenType::Assignment;
 

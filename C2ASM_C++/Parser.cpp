@@ -27,7 +27,7 @@ TokenType Parser::FindOprtatorType(TokenTreeNode* currentParent)
 
 	if (!Helper::vectorFind({ TokenType::Bool, TokenType::Char, TokenType::Int, TokenType::Double, TokenType::Float, TokenType::Void, TokenType::Struct, TokenType::String }, currentParent->children[0]->token.type))
 	{
-		Parser::errors.push_back("Assignment or mathematical functions must start with a value or a variable! ( line " + std::to_string(currentParent->children[0]->line) + " )");
+		Parser::errors.push_back("line " + std::to_string(currentParent->children[0]->line) + ": Assignment or mathematical functions must start with a value or a variable!");
 		return TokenType::Unknown;
 	}
 
@@ -51,16 +51,16 @@ void Parser::FindAssignmentErrors(TokenTreeNode* currentParent, TokenType type)
 		firstTp = Parser::variables.at(first->token.value).first;
 
 	if (secondTp == TokenType::Variable)
-		secondTp = Parser::variables.at(first->token.value).first;
+		secondTp = Parser::variables.at(second->token.value).first;
 
 	if (Helper::vectorFind(arithmeticOperators, second->token.value) || Helper::vectorFind(assignmentOperators, second->token.value) || Helper::vectorFind(comparisonOperators, second->token.value))
 		Parser::FindAssignmentErrors(second, type);
 
 	if (firstTp != type)
-		Parser::errors.push_back("Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(firstTp) + " ( line " + std::to_string(currentParent->children[0]->line) + ")");
+		Parser::errors.push_back("line " + std::to_string(currentParent->children[0]->line) + ": Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(firstTp));
 
 	if (secondTp != type)
-		Parser::errors.push_back("Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(secondTp) + " ( line " + std::to_string(currentParent->children[0]->line) + ")");
+		Parser::errors.push_back("line " + std::to_string(currentParent->children[0]->line) + ": Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(secondTp));
 
 }
 
