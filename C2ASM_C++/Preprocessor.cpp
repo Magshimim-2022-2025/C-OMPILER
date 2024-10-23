@@ -6,7 +6,7 @@
 #include <regex>
 #include <sstream>
 
-std::string Preprocessor::preparse(std::vector<std::string> lines)
+std::vector<std::string> Preprocessor::preparse(std::vector<std::string> lines)
 {
 	std::vector<std::string> included;
 	std::string line;
@@ -22,7 +22,7 @@ std::string Preprocessor::preparse(std::vector<std::string> lines)
 			for (auto& l : lines)
 				l = std::regex_replace(l, std::regex(key), value);
 
-			lines.erase(lines.begin() + i--);
+			lines[i] = "";
 		}
 
 		else if (lines[i].find("#include") != std::string::npos)
@@ -50,10 +50,5 @@ std::string Preprocessor::preparse(std::vector<std::string> lines)
 		}
 	}
 
-	std::string result;
-	for (const auto& line : lines)
-		if (!line.empty())
-			result += line + "\n";
-
-	return result;
+	return lines;
 }

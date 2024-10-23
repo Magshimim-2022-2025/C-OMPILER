@@ -21,15 +21,23 @@ int main(void)
 		std::cout << Helper::fileReader(path) << std::endl << std::endl;
 	}
 
-	std::string res = Preprocessor::preparse(Helper::fileReaderLines(path));
+	std::vector<std::string> res = Preprocessor::preparse(Helper::fileReaderLines(path));
 
 	if (Helper::vectorFind(options, Stages::PreProcessor))
 	{
 		std::cout << "\033[36mThe Preprocessor has generated: \033[0m" << std::endl;
-		std::cout << res << std::endl << std::endl;
+
+		for (size_t i = 0; i < res.size(); i++)
+			std::cout << std::setfill('0') << std::setw(res.size() > 0 ? log10(res.size()) + 1 : 1) << i << "\t" << res[i] << std::endl;
+
+		std::cout << std::endl;
 	}
 	
-	std::vector<Token> tokens = Lexer::lexicalAnalize(res);
+	std::string resStr = "";
+	for (auto& line : res)
+		resStr += line + "\n";
+
+	std::vector<Token> tokens = Lexer::lexicalAnalize(resStr);
 
 	if (Helper::vectorFind(options, Stages::Lexer))
 	{

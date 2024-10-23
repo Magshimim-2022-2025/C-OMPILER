@@ -12,6 +12,6 @@ class Preprocessor
 			@param path - The file's path.
 			@return The preprocessed file's content.
 		*/
-		static std::string preparse(std::vector<std::string> lines);
+		static std::vector<std::string> preparse(std::vector<std::string> lines);
 };
 

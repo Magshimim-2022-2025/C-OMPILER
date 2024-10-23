@@ -37,9 +37,6 @@ std::string Tokenizer::getNextToken(std::string input, int& pos) {
 	return input.substr(start, pos - start);
 }
 
-
-
-
 std::vector<Token> Tokenizer::tokenize(std::string input)
 {
 	int pos = 0;
