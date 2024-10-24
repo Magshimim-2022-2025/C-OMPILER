@@ -13,8 +13,8 @@ namespace lInker
 			// TODO: 
 			// merge mergable sections - done
 			// throw errors for undefined stuff - done
-			// create the output file - doing
-			// return it's content as bytes - doing
+			// create the output file - done
+			// return it's content as bytes - done
 
 			if(input.Length == 0)
 			{
@@ -170,7 +170,12 @@ namespace lInker
 			uint sizeOfHeaders = (uint)(dataStart + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + Constants.OPTIONAL_HEADER_SIZE);
 			uint sizeOfImage = (uint)((sizeOfHeaders + sectionSizes + chars.Count));
 
-			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, mergedSections[".text\0\0\0"].hdr.s_size, mergedSections[".text\0\0\0"].hdr.s_size, mergedSections[".rdata\0\0"].hdr.s_size, 0, 0, 0, 1, 1, 4, 0, 1, 0, 4, 0, 0, sizeOfImage, sizeOfHeaders, 0, 3, 0, 0x200000, 0x1000, 0x100000, 0x1000, 0, 0);
+			uint codeSize = mergedSections[".text\0\0\0"].hdr.s_size;
+			uint dataSize = mergedSections[".rdata\0\0"].hdr.s_size;
+
+			uint dataSectionStartLocation = (uint)(dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count);
+
+			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, codeSize, codeSize, dataSize, dataSectionStartLocation, dataSectionStartLocation, 0, 0, 1, 1, 4, 0, 1, 0, 4, 0, 0, sizeOfImage, sizeOfHeaders, 0, 3, 0, 0x200000, 0x1000, 0x100000, 0x1000, 0, 0);
 			writable = Helper.GetWritable(opthdr);
 			res.AddRange(writable);
 			dataStart += Constants.OPTIONAL_HEADER_SIZE;

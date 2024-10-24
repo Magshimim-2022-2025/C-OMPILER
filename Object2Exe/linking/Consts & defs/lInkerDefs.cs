@@ -29,7 +29,8 @@ namespace lInker
 	struct COFF_OPT_HEADER
 	{
 		public readonly ushort 		magic;          	/* Magic Number                    */
-		public readonly ushort 		vstamp;         	/* Version stamp                   */
+		public readonly byte 		majorLinker;		/* the major linker version */
+		public readonly byte 		minorLinker;		/* the minor linker version */
 		public readonly uint 		tsize;          	/* Text size in bytes              */
 		public readonly uint 		dsize;          	/* Initialised data size           */
 		public readonly uint 		bsize;          	/* Uninitialised data size         */
@@ -59,10 +60,11 @@ namespace lInker
 		public readonly uint 		RVANumAndSizes; 	/* leave blank */
 
 
-		public COFF_OPT_HEADER(ushort magic, ushort vstamp, uint tsize, uint dsize, uint bsize, uint entry, uint text___main, uint data___main, uint ImageBase, uint SectionAlignment, uint FileAlignment, ushort MajorOSVersion, ushort MinorOSVersion, ushort MajorImageVersion, ushort MinorImageVersion, ushort MajorSubsystemVer, ushort MinorSubsystemVer, uint Win32Version, uint ImageSize, uint HeadersSize, uint checksum, ushort subsytem, ushort DLLChars, uint StackRsrvSize, uint StackCommitSize, uint HeapRsrvSize, uint HeapCommitSize, uint LoaderFlags, uint RVANumAndSizes)
+		public COFF_OPT_HEADER(ushort magic, byte majorLinker, byte minorLinker, uint tsize, uint dsize, uint bsize, uint entry, uint text___main, uint data___main, uint ImageBase, uint SectionAlignment, uint FileAlignment, ushort MajorOSVersion, ushort MinorOSVersion, ushort MajorImageVersion, ushort MinorImageVersion, ushort MajorSubsystemVer, ushort MinorSubsystemVer, uint Win32Version, uint ImageSize, uint HeadersSize, uint checksum, ushort subsytem, ushort DLLChars, uint StackRsrvSize, uint StackCommitSize, uint HeapRsrvSize, uint HeapCommitSize, uint LoaderFlags, uint RVANumAndSizes)
 		{
 			this.magic	 			= magic;      
-			this.vstamp	 			= vstamp;     
+			this.majorLinker 		= majorLinker;
+			this.minorLinker 		= minorLinker;
 			this.tsize				= tsize;      
 			this.dsize				= dsize;      
 			this.bsize				= bsize;      
