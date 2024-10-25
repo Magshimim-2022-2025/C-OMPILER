@@ -4,24 +4,15 @@
  
 int main()
 {
-    int a = "Hello";
+    int a = A;
     int b = B;
     int c = C;
 
-    if (a != b)
+    if ((a != b && a != c) && (c != b || c != 5))
     {
-        if (a > b)
-        {
-            return a;
-        }
-
-        else
-        {
-            return b;
-        }
-
-        return c;
+        return a;
     }
+
 
     return b;
 }

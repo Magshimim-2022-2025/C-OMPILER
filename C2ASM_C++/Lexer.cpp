@@ -5,7 +5,8 @@
 #include <sstream>
 
 #pragma region Tokanization
-std::string Tokenizer::getNextToken(std::string input, int& pos) {
+std::string Tokenizer::getNextToken(std::string input, int& pos)
+{
 	while (Tokenizer::hasNext(input, pos) && isspace(input[pos]) && input[pos] != '\n')
 		pos++;
 
@@ -19,23 +20,35 @@ std::string Tokenizer::getNextToken(std::string input, int& pos) {
 		return "\\n";
 	}
 
+	if (Helper::vectorFind( { "&&", "||" }, input.substr(pos, 2)))
+	{
+		std::string ret = input.substr(pos, 2);
+		pos += 2;
+		return ret;
+	}
+
 	if (isalnum(input[pos])) {
 		while (Tokenizer::hasNext(input, pos) && (isalnum(input[pos]) || input[pos] == '_'))
 			pos++;
 	}
-	else if (input[pos] == '"') {
+
+	else if (input[pos] == '"')
+	{
 		pos++;
+
 		while (Tokenizer::hasNext(input, pos) && input[pos] != '"')
 			pos++;
+
 		if (Tokenizer::hasNext(input, pos))
 			pos++;
 	}
-	else {
+
+	else
 		pos++;
-	}
 
 	return input.substr(start, pos - start);
 }
+
 
 std::vector<Token> Tokenizer::tokenize(std::string input)
 {

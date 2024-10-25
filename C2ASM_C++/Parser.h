@@ -8,9 +8,24 @@
 class Parser
 {
 	private:
-		static void FindErrors(TokenTreeNode* currentParent);
-		static TokenType FindOprtatorType(TokenTreeNode* currentParent);
-		static void FindAssignmentErrors(TokenTreeNode* currentParent, TokenType type);
+		static TokenTreeNode* root;
+		static TokenTreeNode* currentParent;
+
+		static bool isArgs;
+		static bool wasKeyword;
+		static int parentheses, curledParentheses, brakets;
+		static int line;
+
+		static std::vector<Token> tokens;
+
+		static void FindErrors(TokenTreeNode* tempParent);
+		static TokenType FindOprtatorType(TokenTreeNode* tempParent);
+		static void FindAssignmentErrors(TokenTreeNode* tempParent, TokenType type);
+
+		static void DefinitionsHander(int i);
+		static void OperatorsHandler(int i);
+		static void BodiesHandler(int i);
+		static void OperandsHandler(int i);
 		
 
 	public:
