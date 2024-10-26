@@ -55,7 +55,7 @@ void Parser::OperatorsHandler(int i)
 
 void Parser::BodiesHandler(int i)
 {
-	TokenTreeNode* child = currentParent->children.back();
+	TokenTreeNode* child = Parser::currentParent->children.back();
 
 	if (Helper::vectorFind({ TokenType::Open_Parentheses, TokenType::Open_Body }, Parser::tokens[i].type) || Helper::vectorFind(keywords, Parser::tokens[i].value))
 	{
@@ -175,42 +175,58 @@ void Parser::FindAssignmentErrors(TokenTreeNode* tempParent, TokenType type)
 
 TokenTreeNode* Parser::Parse(std::vector<Token> t)
 {
+	bool isFor = false;
+	int endPart = 0;
+	int tempParentheses = 0;
+
 	Parser::tokens = t;
+
+	for (auto& token : Parser::tokens)
+	{
+		switch (token.type)
+		{
+		case TokenType::Open_Body:
+			Parser::curledParentheses++;
+			break;
+
+		case TokenType::Close_Body:
+			Parser::curledParentheses--;
+			break;
+
+		case TokenType::Open_Parentheses:
+			Parser::parentheses++;
+			break;
+
+		case TokenType::Close_Parentheses:
+			Parser::parentheses--;
+			break;
+
+		case TokenType::Open_Bracket:
+			Parser::brakets++;
+			break;
+
+		case TokenType::Close_Bracket:
+			Parser::brakets--;
+			break;
+
+		default:
+			break;
+		}
+	}
+
+	if (Parser::parentheses != 0)
+		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? ")" : "(") + " in your code!");
+
+	if (Parser::curledParentheses != 0)
+		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? "}" : "{") + " in your code!");
+
+	if (Parser::brakets != 0)
+		throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? "]" : "[") + " in your code!");
 
 	for (int i = 0; i < Parser::tokens.size(); i++)
 	{
 		if (Parser::currentParent == nullptr)
 			continue;
-
-		switch (Parser::tokens[i].type)
-		{
-			case TokenType::Open_Body:
-				Parser::curledParentheses++;
-				break;
-
-			case TokenType::Close_Body:
-				Parser::curledParentheses--;
-				break;
-
-			case TokenType::Open_Parentheses:
-				Parser::parentheses++;
-				break;
-
-			case TokenType::Close_Parentheses:
-				Parser::parentheses--;
-				break;
-
-			case TokenType::Open_Bracket:
-				Parser::brakets++;
-				break;
-
-			case TokenType::Close_Bracket:
-				Parser::brakets--;
-				break;
-
-			default:
-				break;
-		}
 
 		if (Parser::tokens[i].value == "\\n")
 			Parser::line++;
@@ -223,12 +239,85 @@ TokenTreeNode* Parser::Parse(std::vector<Token> t)
 			continue;
 		}
 
-		else if (Helper::vectorFind({ "||", "&&" }, Parser::tokens[i].value))
+		else if (Parser::tokens[i].value == "for")
+		{
+			isFor = true;
+			TokenTreeNode* child = new TokenTreeNode(TokenType::Counter, "", false, line);
+			Parser::currentParent->addChild(child);
+			Parser::currentParent = child;
+			continue;
+		}
+
+		if (isFor)
+		{
+			endPart = 0;
+			tempParentheses = 0;
+
+			if (Parser::tokens[i].type == TokenType::Open_Parentheses)
+				tempParentheses++;
+
+			if (Parser::tokens[i].type == TokenType::Close_Parentheses)
+				tempParentheses--;
+
+			if (Parser::tokens[i].type == TokenType::Line_End)
+			{
+				endPart++;
+				TokenTreeNode* child = nullptr;
+
+				switch (endPart)
+				{
+					case 1:
+						while (Parser::currentParent->token.type != TokenType::Counter)
+							Parser::currentParent = Parser::currentParent->parent;
+
+						Parser::currentParent = Parser::currentParent->parent;
+
+						child = new TokenTreeNode(TokenType::Term, "", false, line);
+						Parser::currentParent->addChild(child);
+						Parser::currentParent = child;
+						break;
+
+					case 2:
+						while (Parser::currentParent->token.type != TokenType::Term)
+							Parser::currentParent = Parser::currentParent->parent;
+
+						Parser::currentParent = Parser::currentParent->parent;
+						child = new TokenTreeNode(TokenType::Action, "", false, line);
+						Parser::currentParent->addChild(child);
+						Parser::currentParent = child;
+						break;
+				}
+			}
+
+			if (tempParentheses < 0 && endPart != 2)
+			{
+				Parser::errors.push_back("line " + std::to_string(line) + " :There is some missing ';' in the loop.");
+
+				while (Parser::currentParent->token.type != TokenType::Action)
+					Parser::currentParent = Parser::currentParent->parent;
+
+				Parser::currentParent = Parser::currentParent->parent;
+				isFor = false;
+				break;
+			}
+
+			else if (tempParentheses <= 0 && endPart == 2)
+			{
+				while (Parser::currentParent->token.type != TokenType::Action)
+					Parser::currentParent = Parser::currentParent->parent;
+
+				Parser::currentParent = Parser::currentParent->parent;
+				isFor = false;
+				break;
+			}
+		}
+
+		if (Helper::vectorFind({ "||", "&&" }, Parser::tokens[i].value))
 		{
 			Parser::OperandsHandler(i);
 		}
 
-		else if (Helper::vectorFind({ TokenType::Assignment, TokenType::Comparison, TokenType::Operator }, Parser::tokens[i].type))
+		if (Helper::vectorFind({ TokenType::Assignment, TokenType::Comparison, TokenType::Operator }, Parser::tokens[i].type))
 		{
 			Parser::OperatorsHandler(i);
 
@@ -236,13 +325,13 @@ TokenTreeNode* Parser::Parse(std::vector<Token> t)
 			continue;
 		}
 
-		else if (Parser::tokens[i].type == TokenType::Line_End && Parser::wasKeyword)
+		if (Parser::tokens[i].type == TokenType::Line_End && Parser::wasKeyword)
 		{
 			Parser::wasKeyword = false;
 			Parser::currentParent = Parser::currentParent->parent;
 		}
 
-		else if (Parser::tokens[i].type != TokenType::Unknown)
+		if (Parser::tokens[i].type != TokenType::Unknown)
 		{
 			TokenTreeNode* child = new TokenTreeNode(Parser::tokens[i].type, Parser::tokens[i].value, false, Parser::line);
 			Parser::currentParent->addChild(child);
@@ -250,15 +339,6 @@ TokenTreeNode* Parser::Parse(std::vector<Token> t)
 			Parser::BodiesHandler(i);
 		}
 	}
-
-	if (Parser::parentheses != 0)
-		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? ")" : "(") + " in your code!");
-
-	if (Parser::curledParentheses != 0)
-		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? "}" : "{") + " in your code!");
-
-	if (Parser::brakets != 0)
-		throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? "]" : "[") + " in your code!");
 
 	Parser::FindErrors(Parser::root);
 	return Parser::root;

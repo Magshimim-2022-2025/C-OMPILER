@@ -8,9 +8,9 @@ int main()
     int b = B;
     int c = C;
 
-    if ((a != b && a != c) && (c != b || c != 5))
+    for (int i = 0; i < 10; i++)
     {
-        return a;
+        c += 1;
     }
 
 
