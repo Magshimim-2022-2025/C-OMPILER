@@ -12,10 +12,10 @@ static const std::vector<std::string> keywords = { "alignas", "alignof", "break"
 static const std::vector<std::string> types = { "bool", "char", "int", "long", "short", "double", "float", "struct", "auto", "void", "enum" };
 
 //	A vector which holds all supported operators.
-static const std::vector<std::string> operators = { "+", "-", "*", "/", "%", "!", "&", "|", "^", "~", "<<", ">>" };
+static const std::vector<std::string> operators = { "+", "-", "*", "/", "%", "!", "&", "|", "^", "~", "<<", ">>", "++", "--" };
 
 //	A vector which holds all supported arthimetic operators (mathematics operators).
-static const std::vector<std::string> arithmeticOperators = { "+", "-", "*", "/", "%" };
+static const std::vector<std::string> arithmeticOperators = { "+", "-", "*", "/", "%", "++", "--"};
 
 //	A vector which holds all supported comparison operators.
 static const std::vector<std::string> comparisonOperators = { "==", "!=", "<", ">", "<=", ">=" };

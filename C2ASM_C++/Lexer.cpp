@@ -20,7 +20,7 @@ std::string Tokenizer::getNextToken(std::string input, int& pos)
 		return "\\n";
 	}
 
-	if (Helper::vectorFind( { "&&", "||" }, input.substr(pos, 2)))
+	if (Helper::vectorFind( { "&&", "||", "++", "--"}, input.substr(pos, 2)))
 	{
 		std::string ret = input.substr(pos, 2);
 		pos += 2;
@@ -167,6 +167,9 @@ TokenType Lexer::getTokenType(const std::string& value)
 
 	else if (value == "}")
 		return TokenType::Close_Body;
+
+	else if (value == "for" || value == "while")
+		return TokenType::Loop;
 
 	else if (value == "true" || value == "false")
 		return TokenType::Bool;

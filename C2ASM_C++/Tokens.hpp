@@ -9,7 +9,7 @@
 
 // An enum which holds all possible token types as indexes.
 const enum TokenType {
-	Add, Sub, Mul, Div, Mod,
+	Add, Sub, Mul, Div, Mod, Inc, Dec,
 	Assignment, AssignmentAdd, AssignmentSub, AssignmentMul, AssignmentDiv, AssignmentMod,
 	AssignmentAnd, AssignmentOr, AssignmentXor, AssignmentLeftShift, AssignmentRightShift,
 	And, Or,
@@ -20,7 +20,7 @@ const enum TokenType {
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Operator, Keyword, Argument, Comparison,
 	Bool, Char, Int, Double, Float, Void, Struct, String,
-	Counter, Term, Action
+	Counter, Term, Action, Loop
 };
 
 const std::map<std::string, enum TokenType> strTypes = {
@@ -33,7 +33,7 @@ const std::map<std::string, enum TokenType> strTypes = {
 
 // A vector which holds all possible token TokenType as strings.
 const std::vector<std::string> TokenTypestr = {
-	"Add", "Sub", "Mul", "Div", "Mod",
+	"Add", "Sub", "Mul", "Div", "Mod", "Inc", "Dec",
 	"Assignment", "AssignmentAdd", "AssignmentSub", "AssignmentMul", "AssignmentDiv", "AssignmentMod",
 	"AssignmentAnd", "AssignmentOr", "AssignmentXor", "AssignmentLeftShift", "AssignmentRightShift",
 	"And", "Or",
@@ -44,7 +44,7 @@ const std::vector<std::string> TokenTypestr = {
 	"Open_Parentheses", "Close_Parentheses", "Open_Body", "Close_Body", "Arguments", "Open_Bracket", "Close_Bracket",
 	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Argument", "Comparison",
 	"Bool", "Char", "Int", "Double", "Float", "Void", "Struct", "String",
-	"Counter", "Term", "Action"
+	"Counter", "Term", "Action", "Loop"
 };
 
 
@@ -66,8 +66,9 @@ const std::map<std::string, enum TokenType> operatorMap = {
 	{"+", TokenType::Add}, {"-", TokenType::Sub}, {"*", TokenType::Mul}, {"/", TokenType::Div}, {"%", TokenType::Mod},
 	{"&&", TokenType::LogicalAnd}, {"||", TokenType::LogicalOr}, {"!", TokenType::LogicalNot},
 	{"&", TokenType::BitwiseAnd}, {"|", TokenType::BitwiseOr}, {"^", TokenType::BitwiseXor}, {"~", TokenType::BitwiseNot},
-	{"<<", TokenType::LeftShift}, {">>", TokenType::RightShift}
+	{"<<", TokenType::LeftShift}, {">>", TokenType::RightShift}, {"++", TokenType::Inc}, {"--", TokenType::Dec}
 };
+
 
 // A struct which represents the stracture of a token.
 struct Token
@@ -156,6 +157,9 @@ class TokenTreeNode
 					case TokenType::Operator:
 						child->token.type = operatorMap.at(child->token.value);
 						break;
+
+					case TokenType::Line_End:
+						return;
 
 					default:
 						break;
