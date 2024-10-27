@@ -60,6 +60,7 @@ void Parser::OperatorsHandler(int i)
 
 void Parser::BodiesHandler(int i)
 {
+
 	TokenTreeNode* child = Parser::currentParent->children.back();
 
 	if (Helper::vectorFind({ TokenType::Open_Parentheses, TokenType::Open_Body }, Parser::tokens[i].type) || Helper::vectorFind(keywords, Parser::tokens[i].value))
@@ -76,7 +77,7 @@ void Parser::BodiesHandler(int i)
 		}
 	}
 
-	else if (Helper::vectorFind({ TokenType::Close_Parentheses, TokenType::Close_Body }, Parser::tokens[i].type))
+	if (Helper::vectorFind({ TokenType::Close_Parentheses, TokenType::Close_Body }, Parser::tokens[i].type))
 	{
 		if (Parser::tokens[i].type == TokenType::Close_Parentheses)
 		{
@@ -85,8 +86,16 @@ void Parser::BodiesHandler(int i)
 			Parser::isArgs = false;
 		}
 
-		if (!Helper::vectorFind({ TokenType::Open_Body, TokenType::Open_Parentheses, TokenType::Function_Definition, TokenType::Loop }, Parser::currentParent->token.type))
+		if (!Helper::vectorFind({ TokenType::Open_Body, TokenType::Open_Parentheses, TokenType::Function_Definition, TokenType::Loop, TokenType::Arguments }, Parser::currentParent->token.type))
 			Parser::currentParent = Parser::currentParent->parent;
+
+		if (Parser::currentParent->token.type == TokenType::Arguments && Parser::currentParent->children.empty())
+		{
+			Parser::currentParent = Parser::currentParent->parent;
+			delete Parser::currentParent->children.back();
+			Parser::currentParent->children.pop_back();
+		}
+
 		Parser::currentParent = Parser::currentParent->parent;
 	}
 }

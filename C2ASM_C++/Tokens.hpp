@@ -18,7 +18,7 @@ const enum TokenType {
 	LogicalAnd, LogicalOr, LogicalNot,
 	BitwiseAnd, BitwiseOr, BitwiseXor, BitwiseNot, LeftShift, RightShift,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
-	Unknown, Type, Line_End, Operator, Keyword, Argument, Comparison,
+	Unknown, Type, Line_End, Operator, Keyword, Comparison,
 	Bool, Char, Int, Double, Float, Void, Struct, String,
 	Counter, Term, Action, Loop
 };
@@ -42,7 +42,7 @@ const std::vector<std::string> TokenTypestr = {
 	"LogicalAnd", "LogicalOr", "LogicalNot",
 	"BitwiseAnd", "BitwiseOr", "BitwiseXor", "BitwiseNot", "LeftShift", "RightShift",
 	"Open_Parentheses", "Close_Parentheses", "Open_Body", "Close_Body", "Arguments", "Open_Bracket", "Close_Bracket",
-	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Argument", "Comparison",
+	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Comparison",
 	"Bool", "Char", "Int", "Double", "Float", "Void", "Struct", "String",
 	"Counter", "Term", "Action", "Loop"
 };
@@ -159,6 +159,7 @@ class TokenTreeNode
 						break;
 
 					case TokenType::Line_End:
+					case TokenType::Close_Body:
 						return;
 
 					default:
