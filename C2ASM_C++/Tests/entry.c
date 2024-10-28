@@ -8,9 +8,9 @@ int main()
     int b = B;
     int c = C;
 
-    for (int i = 0; i < 10; i++)
+    (if a == b)
     {
-        return 1;
+        return a;
     }
 
 

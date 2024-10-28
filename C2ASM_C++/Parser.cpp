@@ -312,10 +312,17 @@ TokenTreeNode* Parser::Parse(std::vector<Token> t)
 				switch (endPart)
 				{
 					case 1:
-						while (Parser::currentParent->token.type != TokenType::Counter)
+						while (!Helper::vectorFind({ TokenType::Counter, TokenType::Loop }, Parser::currentParent->token.type))
 							Parser::currentParent = Parser::currentParent->parent;
 
-						Parser::currentParent = Parser::currentParent->parent;
+						if (Parser::currentParent->children.back()->children.empty())
+						{
+							delete Parser::currentParent->children.back();
+							Parser::currentParent->children.pop_back();
+						}
+
+						if (Parser::currentParent->token.type != TokenType::Loop)
+							Parser::currentParent = Parser::currentParent->parent;
 
 						child = new TokenTreeNode(TokenType::Term, "", false, line);
 						Parser::currentParent->addChild(child);
