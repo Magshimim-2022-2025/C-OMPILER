@@ -160,6 +160,7 @@ class TokenTreeNode
 
 					case TokenType::Line_End:
 					case TokenType::Close_Body:
+					case TokenType::Close_Parentheses:
 						return;
 
 					default:

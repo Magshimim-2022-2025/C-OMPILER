@@ -20,7 +20,14 @@ std::string Tokenizer::getNextToken(std::string input, int& pos)
 		return "\\n";
 	}
 
-	if (Helper::vectorFind( { "&&", "||", "++", "--"}, input.substr(pos, 2)))
+	if (Helper::vectorFind({ "|=", "^=", "<<=", ">>=" }, input.substr(pos, 3)))
+	{
+		std::string ret = input.substr(pos, 3);
+		pos += 3;
+		return ret;
+	}
+
+	if (Helper::vectorFind( { "&&", "||", "<<", ">>", "++", "--", "==", "!=", "<", ">", "<=", ">=", "<<", ">>", "+=", "-=", "*=", "/=", "%=", "&=" }, input.substr(pos, 2)))
 	{
 		std::string ret = input.substr(pos, 2);
 		pos += 2;
