@@ -23,6 +23,9 @@ void Parser::DefinitionsHander(int i)
 	std::string value = Parser::tokens[i].value + " " + Parser::tokens[i + 1].value;
 	TokenType type = Parser::tokens[i + 2].type == TokenType::Open_Parentheses ? TokenType::Function_Definition : TokenType::Variable_Definition;
 
+	if (Parser::variables.find(Parser::tokens[i + 1].value) != Parser::variables.end())
+		Parser::errors.push_back("Line " + std::to_string(line) + ": Multiple variable or function definition for name: " + Parser::tokens[i + 1].value);
+
 	TokenTreeNode* child = new TokenTreeNode(type, value, Parser::isArgs, Parser::line);
 	Parser::currentParent->addChild(child);
 
@@ -169,7 +172,7 @@ TokenType Parser::FindOprtatorType(TokenTreeNode* tempParent)
 
 	if (!Helper::vectorFind({ TokenType::Bool, TokenType::Char, TokenType::Int, TokenType::Double, TokenType::Float, TokenType::Void, TokenType::Struct, TokenType::String }, tempParent->children[0]->token.type))
 	{
-		Parser::errors.push_back("line " + std::to_string(tempParent->children[0]->line) + ": Assignment or mathematical functions must start with a value or a variable!");
+		Parser::errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Assignment or mathematical functions must start with a value or a variable!");
 		return TokenType::Unknown;
 	}
 
@@ -202,10 +205,10 @@ void Parser::FindAssignmentErrors(TokenTreeNode* tempParent, TokenType type)
 		Parser::FindAssignmentErrors(second, type);
 
 	if (firstTp != type)
-		Parser::errors.push_back("line " + std::to_string(tempParent->children[0]->line) + ": Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(firstTp));
+		Parser::errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(firstTp));
 
 	if (secondTp != type)
-		Parser::errors.push_back("line " + std::to_string(tempParent->children[0]->line) + ": Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(secondTp));
+		Parser::errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(secondTp));
 
 }
 
@@ -384,7 +387,7 @@ TokenTreeNode* Parser::Parse(std::vector<Token> t)
 
 			if (tempParentheses < 0 && endPart != 2)
 			{
-				Parser::errors.push_back("line " + std::to_string(line) + " :There is some missing ';' in the loop.");
+				Parser::errors.push_back("Line " + std::to_string(line) + ": There is some missing ';' in the loop.");
 
 				while (Parser::currentParent->token.type != TokenType::Action)
 					Parser::currentParent = Parser::currentParent->parent;

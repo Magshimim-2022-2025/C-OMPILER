@@ -8,7 +8,7 @@ int main(int args)
     int b = B;
     int c = C;
 
-    
+    int c = 1;
     for (int i = 0; i < 10; i++)
     {
         b += 1;
