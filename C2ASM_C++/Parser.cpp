@@ -375,7 +375,6 @@ TokenTreeNode* Parser::Parse(std::vector<Token> t)
 							Parser::currentParent->children.pop_back();
 						}
 
-						Parser::currentParent = Parser::currentParent->parent;
 						child = new TokenTreeNode(TokenType::Action, "", false, line);
 						Parser::currentParent->addChild(child);
 						Parser::currentParent = child;

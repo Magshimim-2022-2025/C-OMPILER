@@ -9,7 +9,7 @@ int main(int args)
     int c = C;
 
     
-    for (; ; )
+    for (int i = 0; i < 10; i++)
     {
         b += 1;
     }
