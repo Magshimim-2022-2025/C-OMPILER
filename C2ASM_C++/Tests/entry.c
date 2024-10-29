@@ -2,13 +2,14 @@
 #define B 15
 #define C 48
  
-int main()
+int main(int args)
 {
     int a = A;
     int b = B;
     int c = C;
 
-    for (int i = 0; i < 10; i++)
+    
+    for (; ; )
     {
         b += 1;
     }
