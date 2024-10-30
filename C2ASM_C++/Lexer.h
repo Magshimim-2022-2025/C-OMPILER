@@ -2,33 +2,6 @@
 
 #include "Tokens.hpp"
 
-#include <map>
-
-#pragma region Lists&Dictionaries
-//	A vector which holds all supported keywords.
-static const std::vector<std::string> keywords = { "alignas", "alignof", "break", "case", "const", "constexpr", "continue", "default", "do", "else", "extern", "for", "goto", "if", "inline", "nullptr", "register", "restrict", "return", "signed", "sizeof", "static", "static_assert", "struct", "switch", "thread_local", "typedef", "typeof", "typeof_unqual", "union", "usigned", "volatiole", "while" };
-
-//	A vector which holds all supported types.
-static const std::vector<std::string> types = { "bool", "char", "int", "long", "short", "double", "float", "struct", "auto", "void", "enum" };
-
-//	A vector which holds all supported operators.
-static const std::vector<std::string> operators = { "+", "-", "*", "/", "%", "!", "&", "|", "^", "~", "<<", ">>", "++", "--" };
-
-//	A vector which holds all supported arthimetic operators (mathematics operators).
-static const std::vector<std::string> arithmeticOperators = { "+", "-", "*", "/", "%", "++", "--"};
-
-//	A vector which holds all supported comparison operators.
-static const std::vector<std::string> comparisonOperators = { "==", "!=", "<", ">", "<=", ">=" };
-
-//	A vector which holds all supported logical operators.
-static const std::vector<std::string> logicalOperators = { "&&", "||", "!" };
-
-//	A vector which holds all supported bitwise operatos.
-static const std::vector<std::string> bitwiseOperators = { "&", "|", "^", "~", "<<", ">>" };
-
-//	A vector which holds all supported Assignment operatos.
-static const std::vector<std::string> assignmentOperators = { "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=" };
-#pragma endregion
 
 // A class which represents the tokenization stage (Lexer's first operation) in colpilation process.
 class Tokenizer

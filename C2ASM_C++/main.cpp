@@ -1,8 +1,7 @@
 #include "Preprocessor.h"
 #include "Lexer.h"
 #include "Parser.h"
-
-#include "Helper.hpp"
+#include "Synthesizer.h"
 
 #include <filesystem>
 
@@ -11,7 +10,7 @@ int main(void)
 	std::string path = "./Tests/entry.c";
 
 	enum Stages { Input, PreProcessor, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
-	std::vector<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser };
+	std::vector<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser, Stages::Synthesizer };
 	
 
 
@@ -46,7 +45,7 @@ int main(void)
 		std::cout << std::endl;
 	}
 	
-	TokenTreeNode* root = Parser::Parse(tokens);
+	TokenTreeNode* root = Parser::parse(tokens);
 
 	if (Helper::vectorFind(options, Stages::Parser))
 	{
@@ -61,5 +60,10 @@ int main(void)
 			std::cout << it.first << ": (" << TokenTypestr.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
 
 		Helper::vectorPrint(Parser::errors, true, "\033[31m");
+	}
+
+	if (Helper::vectorFind(options, Stages::Synthesizer))
+	{
+		std::string output = Synthesizer::synthesize();
 	}
 }

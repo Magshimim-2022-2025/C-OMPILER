@@ -3,9 +3,6 @@
 #include "Lexer.h"
 #include "Helper.hpp"
 
-TokenTreeNode* Parser::root = new TokenTreeNode(TokenType::Unknown, "root", false, 0);
-TokenTreeNode* Parser::currentParent = Parser::root;
-
 bool Parser::isArgs = false;
 bool Parser::wasKeyword = false;
 int Parser::parentheses = 0;
@@ -15,10 +12,12 @@ int Parser::line = 0;
 
 std::vector<Token> Parser::tokens;
 
+TokenTreeNode* Parser::root = new TokenTreeNode(TokenType::Unknown, "root", false, 0);
+TokenTreeNode* Parser::currentParent = Parser::root;
 std::map<std::string, std::pair<enum TokenType, bool>> Parser::variables;
 std::vector<std::string> Parser::errors;
 
-void Parser::DefinitionsHander(int i)
+void Parser::definitionsHander(int i)
 {
 	std::string value = Parser::tokens[i].value + " " + Parser::tokens[i + 1].value;
 	TokenType type = Parser::tokens[i + 2].type == TokenType::Open_Parentheses ? TokenType::Function_Definition : TokenType::Variable_Definition;
@@ -35,7 +34,7 @@ void Parser::DefinitionsHander(int i)
 		Parser::currentParent = child;
 }
 
-void Parser::OperatorsHandler(int i)
+void Parser::operatorsHandler(int i)
 {
 	TokenTreeNode* temp = Parser::currentParent->children.back();
 	Parser::currentParent->children.pop_back();
@@ -61,7 +60,7 @@ void Parser::OperatorsHandler(int i)
 		Parser::currentParent = Parser::currentParent->parent;
 }
 
-void Parser::BodiesHandler(int i)
+void Parser::bodiesHandler(int i)
 {
 	if (Helper::vectorFind({ TokenType::Close_Parentheses, TokenType::Close_Body }, Parser::tokens[i].type))
 	{
@@ -112,7 +111,7 @@ void Parser::BodiesHandler(int i)
 	}
 }
 
-void Parser::OperandsHandler(int i)
+void Parser::operandsHandler(int i)
 {
 	TokenTreeNode* temp = new TokenTreeNode(TokenType::Operator, Parser::tokens[i].value, false, line);;
 	TokenTreeNode* back = nullptr;
@@ -138,24 +137,24 @@ void Parser::OperandsHandler(int i)
 	}
 }
 
-void Parser::FindErrors(TokenTreeNode* tempParent)
+void Parser::findErrors(TokenTreeNode* tempParent)
 {
 	for (auto* child : tempParent->children)
 	{
-		Parser::FindErrors(child);
+		Parser::findErrors(child);
 
 		if (Helper::vectorFind(arithmeticOperators, child->token.value) || Helper::vectorFind(assignmentOperators, child->token.value) || Helper::vectorFind(comparisonOperators, child->token.value))
 		{
-			TokenType type = Parser::FindOprtatorType(child);
+			TokenType type = Parser::findOprtatorType(child);
 
 			if (type != TokenType::Unknown)
-				Parser::FindAssignmentErrors(child, type);
+				Parser::findAssignmentErrors(child, type);
 		}
 			
 	}
 }
 
-TokenType Parser::FindOprtatorType(TokenTreeNode* tempParent)
+TokenType Parser::findOprtatorType(TokenTreeNode* tempParent)
 {
 	if (tempParent->children[0]->token.type == TokenType::Variable_Definition)
 		return strTypes.at(tempParent->children[0]->token.value.substr(0, tempParent->children[0]->token.value.find(' ')));
@@ -182,7 +181,7 @@ TokenType Parser::FindOprtatorType(TokenTreeNode* tempParent)
 	return tempParent->children[0]->token.type;
 }
 
-void Parser::FindAssignmentErrors(TokenTreeNode* tempParent, TokenType type)
+void Parser::findAssignmentErrors(TokenTreeNode* tempParent, TokenType type)
 {
 	if (tempParent == nullptr)
 		return;
@@ -205,7 +204,7 @@ void Parser::FindAssignmentErrors(TokenTreeNode* tempParent, TokenType type)
 		secondTp = Parser::variables.at(second->token.value).first;
 
 	if (Helper::vectorFind(arithmeticOperators, second->token.value) || Helper::vectorFind(assignmentOperators, second->token.value) || Helper::vectorFind(comparisonOperators, second->token.value))
-		Parser::FindAssignmentErrors(second, type);
+		Parser::findAssignmentErrors(second, type);
 
 	if (firstTp != type)
 		Parser::errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Illegal to operate on different types: " + TokenTypestr.at(type) + ", " + TokenTypestr.at(firstTp));
@@ -215,7 +214,7 @@ void Parser::FindAssignmentErrors(TokenTreeNode* tempParent, TokenType type)
 
 }
 
-TokenTreeNode* Parser::Parse(std::vector<Token> t)
+TokenTreeNode* Parser::parse(std::vector<Token> t)
 {
 	bool isFor = false;
 	int endPart = 0;
@@ -284,7 +283,7 @@ TokenTreeNode* Parser::Parse(std::vector<Token> t)
 
 		if (i + 2 < Parser::tokens.size() && Parser::tokens[i].type == TokenType::Type && Parser::tokens[i + 1].type == TokenType::Variable)
 		{
-			Parser::DefinitionsHander(i);
+			Parser::definitionsHander(i);
 
 			i++;
 			continue;
@@ -298,12 +297,12 @@ TokenTreeNode* Parser::Parse(std::vector<Token> t)
 
 		if (Helper::vectorFind({ "||", "&&" }, Parser::tokens[i].value))
 		{
-			Parser::OperandsHandler(i);
+			Parser::operandsHandler(i);
 		}
 
 		if (Helper::vectorFind({ TokenType::Assignment, TokenType::Comparison, TokenType::Operator }, Parser::tokens[i].type))
 		{
-			Parser::OperatorsHandler(i);
+			Parser::operatorsHandler(i);
 
 			if (isFor && Helper::vectorFind({ TokenType::Inc, TokenType::Dec }, Parser::currentParent->children.front()->token.type))
 				i--;
@@ -335,7 +334,7 @@ TokenTreeNode* Parser::Parse(std::vector<Token> t)
 			Parser::currentParent->addChild(child);
 
 			if (!isFor)
-				Parser::BodiesHandler(i);
+				Parser::bodiesHandler(i);
 		}
 
 		if (Parser::tokens[i].value == "for")
@@ -438,6 +437,6 @@ TokenTreeNode* Parser::Parse(std::vector<Token> t)
 		}
 	}
 
-	Parser::FindErrors(Parser::root);
+	Parser::findErrors(Parser::root);
 	return Parser::root;
 }

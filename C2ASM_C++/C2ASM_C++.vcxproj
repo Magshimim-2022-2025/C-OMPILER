@@ -132,6 +132,7 @@
     <ClInclude Include="Lexer.h" />
     <ClInclude Include="Parser.h" />
     <ClInclude Include="Preprocessor.h" />
+    <ClInclude Include="Synthesizer.h" />
     <ClInclude Include="Tokens.hpp" />
   </ItemGroup>
   <ItemGroup>
@@ -139,6 +140,10 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Parser.cpp" />
     <ClCompile Include="Preprocessor.cpp" />
+    <ClCompile Include="Synthesizer.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="cpp.hint" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

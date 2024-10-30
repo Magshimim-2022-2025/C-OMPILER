@@ -5,6 +5,31 @@
 #include <vector>
 #include <map>
 
+#pragma region Lists&Dictionaries
+//	A vector which holds all supported keywords.
+static const std::vector<std::string> keywords = { "alignas", "alignof", "break", "case", "const", "constexpr", "continue", "default", "do", "else", "extern", "for", "goto", "if", "inline", "nullptr", "register", "restrict", "return", "signed", "sizeof", "static", "static_assert", "struct", "switch", "thread_local", "typedef", "typeof", "typeof_unqual", "union", "usigned", "volatiole", "while" };
+
+//	A vector which holds all supported types.
+static const std::vector<std::string> types = { "bool", "char", "int", "long", "short", "double", "float", "struct", "auto", "void", "enum" };
+
+//	A vector which holds all supported operators.
+static const std::vector<std::string> operators = { "+", "-", "*", "/", "%", "!", "&", "|", "^", "~", "<<", ">>", "++", "--" };
+
+//	A vector which holds all supported arthimetic operators (mathematics operators).
+static const std::vector<std::string> arithmeticOperators = { "+", "-", "*", "/", "%", "++", "--" };
+
+//	A vector which holds all supported comparison operators.
+static const std::vector<std::string> comparisonOperators = { "==", "!=", "<", ">", "<=", ">=" };
+
+//	A vector which holds all supported logical operators.
+static const std::vector<std::string> logicalOperators = { "&&", "||", "!" };
+
+//	A vector which holds all supported bitwise operatos.
+static const std::vector<std::string> bitwiseOperators = { "&", "|", "^", "~", "<<", ">>" };
+
+//	A vector which holds all supported Assignment operatos.
+static const std::vector<std::string> assignmentOperators = { "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=" };
+#pragma endregion
 
 
 // An enum which holds all possible token types as indexes.
@@ -19,7 +44,7 @@ const enum TokenType {
 	BitwiseAnd, BitwiseOr, BitwiseXor, BitwiseNot, LeftShift, RightShift,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Operator, Keyword, Comparison,
-	Bool, Char, Int, Double, Float, Void, Struct, String,
+	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble,
 	Counter, Term, Action, Loop, Condition
 };
 
@@ -43,7 +68,7 @@ const std::vector<std::string> TokenTypestr = {
 	"BitwiseAnd", "BitwiseOr", "BitwiseXor", "BitwiseNot", "LeftShift", "RightShift",
 	"Open_Parentheses", "Close_Parentheses", "Open_Body", "Close_Body", "Arguments", "Open_Bracket", "Close_Bracket",
 	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Comparison",
-	"Bool", "Char", "Int", "Double", "Float", "Void", "Struct", "String",
+	"Bool", "Char", "Int", "Double", "Float", "Void", "Struct", "String", "Short", "Long", "LongLong", "LongDouble",
 	"Counter", "Term", "Action", "Loop", "Condition"
 };
 
