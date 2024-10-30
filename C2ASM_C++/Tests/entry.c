@@ -8,12 +8,16 @@ int main(int args)
     int b = B;
     int c = C;
 
-    int c = 1;
-    for (int i = 0; i < 10; i++)
+    if (a < c && c != 123)
     {
-        b += 1;
+        if (c == 1)
+        {
+            if (c != 2)
+            {
+                return a;
+            }
+        }
     }
-
 
     return b;
 }

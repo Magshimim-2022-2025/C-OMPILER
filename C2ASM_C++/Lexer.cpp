@@ -175,8 +175,11 @@ TokenType Lexer::getTokenType(const std::string& value)
 	else if (value == "}")
 		return TokenType::Close_Body;
 
-	else if (value == "for" || value == "while")
+	else if (Helper::vectorFind({ "while", "for" }, value))
 		return TokenType::Loop;
+
+	else if (Helper::vectorFind({ "if", "else if", "else" }, value))
+		return TokenType::Condition;
 
 	else if (value == "true" || value == "false")
 		return TokenType::Bool;

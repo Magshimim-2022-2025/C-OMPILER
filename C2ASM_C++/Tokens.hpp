@@ -20,7 +20,7 @@ const enum TokenType {
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Operator, Keyword, Comparison,
 	Bool, Char, Int, Double, Float, Void, Struct, String,
-	Counter, Term, Action, Loop
+	Counter, Term, Action, Loop, Condition
 };
 
 const std::map<std::string, enum TokenType> strTypes = {
@@ -44,7 +44,7 @@ const std::vector<std::string> TokenTypestr = {
 	"Open_Parentheses", "Close_Parentheses", "Open_Body", "Close_Body", "Arguments", "Open_Bracket", "Close_Bracket",
 	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Comparison",
 	"Bool", "Char", "Int", "Double", "Float", "Void", "Struct", "String",
-	"Counter", "Term", "Action", "Loop"
+	"Counter", "Term", "Action", "Loop", "Condition"
 };
 
 
