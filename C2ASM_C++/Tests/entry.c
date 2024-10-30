@@ -9,15 +9,10 @@ int main(int args)
     int c = C;
 
     if (a < c && c != 123)
-    {
-        if (c == 1)
-        {
-            if (c != 2)
-            {
-                return a;
-            }
-        }
-    }
+        if (1 != 5)
+            for (int i = 0; ; i++)
+                a += 1;
+
 
     return b;
 }

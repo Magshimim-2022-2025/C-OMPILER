@@ -218,6 +218,9 @@ std::vector<Token> Lexer::lexicalAnalize(std::string input)
 {
 	std::vector<Token> tokens = Tokenizer::tokenize(input);
 
+	bool isCondition = false, isShort = false;
+	int parentheses = 0, counter = 0;
+
 	for (size_t i = 0; i < tokens.size(); i++)
 	{
 		tokens[i].type = Lexer::getTokenType(tokens[i].value);
@@ -227,6 +230,38 @@ std::vector<Token> Lexer::lexicalAnalize(std::string input)
 			tokens[i].value += " " + tokens[i + 1].value;
 			tokens.erase(tokens.begin() + i + 1);
 		}
+
+		if (Helper::vectorFind({ "for", "while", "if", "else if", "else" }, tokens[i].value))
+		{
+			counter++;
+			isCondition = true;
+		}
+
+		if (counter && tokens[i].value == "(")
+			parentheses++;
+
+		if (counter && tokens[i].value == ")")
+			parentheses--;
+
+		if (counter && tokens[i].value == ")" && parentheses == 0)
+		{
+			isCondition = false;
+
+			if (i + 2 < tokens.size() && tokens[i + 1].value == "\\n" && tokens[i + 2].value != "{")
+				tokens.insert(tokens.begin() + i + 1, Token("{", TokenType::Open_Body));
+			
+			else if (i + 1 < tokens.size() && tokens[i + 1].value != "{")
+				tokens.insert(tokens.begin() + i + 1, Token("{", TokenType::Open_Body));
+
+			isShort = true;
+		}
+
+		if (isShort && tokens[i].value == ";" && !isCondition && !Helper::vectorFind({ "for", "while", "if", "else if", "else" }, tokens[i].value))
+		{
+			tokens.insert(tokens.begin() + i, counter, Token("}", TokenType::Close_Body));
+			counter = 0;
+		}
+
 	}
 
 	return tokens;
