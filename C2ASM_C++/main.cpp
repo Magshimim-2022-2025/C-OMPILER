@@ -60,10 +60,14 @@ int main(void)
 			std::cout << it.first << ": (" << TokenTypestr.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
 
 		Helper::vectorPrint(Parser::errors, true, "\033[31m");
+		std::cout << std::endl;
 	}
+
+	std::string output = Synthesizer::synthesize();
 
 	if (Helper::vectorFind(options, Stages::Synthesizer))
 	{
-		std::string output = Synthesizer::synthesize();
+		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
+		std::cout << output << std::endl;
 	}
 }
