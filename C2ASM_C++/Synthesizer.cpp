@@ -138,7 +138,11 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 
 		case TokenType::Open_Body:
 			if (ttn->parent->token.type != TokenType::Function_Definition)
-				return Synthesizer::getBodyName();
+			{ 
+				name = Synthesizer::getBodyName();
+				
+				return " " + name + "\n" + name + ":\n";
+			}
 	}
 	
 	return "";
@@ -180,10 +184,10 @@ std::string Synthesizer::generateOutput(TokenTreeNode* ttn)
 		}
 	}
 
-	if (Helper::vectorFind(comparisonOperators, ttn->token.value))
+	if (Helper::vectorFind(comparisonOperators, ttn->token.value) || (Helper::vectorFind(assignmentOperators, ttn->token.value) && ttn->token.value != "="))
 	{
-		str += Synthesizer::handleComparison(ttn);
-		str += " " + Synthesizer::generateOpCodes(ttn);
+		str += Synthesizer::handleMovl(ttn) + " ";
+		str += std::string(Synthesizer::tabs, '\t') + Synthesizer::generateOpCodes(ttn);
 	}
 
 	if (ttn->token.value == "return" && ttn->token.type == TokenType::Keyword)
@@ -203,7 +207,7 @@ std::string Synthesizer::generateOutput(TokenTreeNode* ttn)
 	return str;
 }
 
-std::string Synthesizer::handleComparison(TokenTreeNode* ttn)
+std::string Synthesizer::handleMovl(TokenTreeNode* ttn)
 {
 	TokenTreeNode* left = ttn->children[0];
 	TokenTreeNode* right = ttn->children[1];
@@ -217,18 +221,18 @@ std::string Synthesizer::handleComparison(TokenTreeNode* ttn)
 		{
 			rightOffset = Synthesizer::variables.at(right->token.value).second;
 
-			return std::string(Synthesizer::tabs, '\t') + "movl " + std::to_string(rightOffset) + "(%esp), %eax\ncmpl " + std::to_string(leftOffset) + "(%esp), %eax\n";
+			return std::string(Synthesizer::tabs, '\t') + "movl " + std::to_string(rightOffset) + "(%esp), %eax\n" + std::string(Synthesizer::tabs, '\t') +"cmpl " + std::to_string(leftOffset) + "(% esp), % eax\n";
 		}
 
 		else
-			return std::string(Synthesizer::tabs, '\t') + "movl " + right->token.value + "(%esp), %eax\ncmpl " + std::to_string(leftOffset) + "(%esp), %eax\n";
+			return std::string(Synthesizer::tabs, '\t') + "movl " + right->token.value + "(%esp), %eax\n" + std::string(Synthesizer::tabs, '\t') + "cmpl " + std::to_string(leftOffset) + "(%esp), %eax\n";
 	}
 
 	else if (Helper::vectorFind({ TokenType::Variable, TokenType::Variable_Definition }, right->token.type))
 	{
 		rightOffset = Synthesizer::variables.at(right->token.value).second;
 
-		return std::string(Synthesizer::tabs, '\t') + "movl " + std::to_string(rightOffset) + "(%esp), %eax\ncmpl " + left->token.value + "(%esp), %eax\n";
+		return std::string(Synthesizer::tabs, '\t') + "movl " + std::to_string(rightOffset) + "(%esp), %eax\n" + std::string(Synthesizer::tabs, '\t') + "cmpl " + left->token.value + "(%esp), %eax\n";
 	}
 
 	else
@@ -251,6 +255,5 @@ std::string Synthesizer::synthesize(void)
 
 	std::string output = Synthesizer::generateOutput(Synthesizer::root);
 
-	output += Synthesizer::addBodies(Synthesizer::root);
 	return output;
 }

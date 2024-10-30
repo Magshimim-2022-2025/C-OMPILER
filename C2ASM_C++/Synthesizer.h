@@ -21,7 +21,7 @@ static std::map<TokenType, int> bytes = {
 };
 
 static std::vector<std::string> commands = {
-	"movl", "cmpl"
+	"movl", "pushl", "popl", "leal", "xchgl", "addl", "subl", "imull", "idivl", "adcl", "sbbl", "andl", "orl", "xorl", "notl", "shll", "shrl", "cmpl", "testl", "jmpl", "je", "jne", "jgl", "jll", "call", "ret", "movsb", "movsw", "repe"
 };
 
 class Synthesizer
@@ -40,7 +40,7 @@ class Synthesizer
 		static std::string getBodyName(void);
 		static std::string addBodies(TokenTreeNode* ttn, bool inBody = false, std::string str = "", int count = 0);
 		static std::string generateOutput(TokenTreeNode* ttn);
-		static std::string handleComparison(TokenTreeNode* ttn);
+		static std::string handleMovl(TokenTreeNode* ttn);
 
 	public:
 		static std::string synthesize(void);

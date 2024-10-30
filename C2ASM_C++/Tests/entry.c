@@ -1,12 +1,11 @@
 #define A 4
-#define B 15
-#define C 48
  
 int main()
 {
     int a = A;
-    int b = B;
-    int c = C;
 
-    return b;
+    if (a == 5)
+        return a;
+
+    return 0;
 }
