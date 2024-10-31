@@ -34,16 +34,12 @@ static const std::vector<std::string> assignmentOperators = { "=", "+=", "-=", "
 
 // An enum which holds all possible token types as indexes.
 const enum TokenType {
-	Add, Sub, Mul, Div, Mod, Inc, Dec,
+	MathOp, BitOp, LogOP,
 	Assignment, AssignmentAdd, AssignmentSub, AssignmentMul, AssignmentDiv, AssignmentMod,
 	AssignmentAnd, AssignmentOr, AssignmentXor, AssignmentLeftShift, AssignmentRightShift,
-	And, Or,
 	Variable_Definition, Variable, Function_Definition, Function_Call,
-	Equal, NotEqual, LessThan, GreaterThan, EqualOrLessThan, EqualOrGreaterThan,
-	LogicalAnd, LogicalOr, LogicalNot,
-	BitwiseAnd, BitwiseOr, BitwiseXor, BitwiseNot, LeftShift, RightShift,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
-	Unknown, Type, Line_End, Operator, Keyword, Comparison,
+	Unknown, Type, Line_End, Keyword, Comparison,
 	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble,
 	Counter, Term, Action, Loop, Condition
 };
@@ -58,25 +54,14 @@ const std::map<std::string, enum TokenType> strTypes = {
 
 // A vector which holds all possible token TokenType as strings.
 const std::vector<std::string> TokenTypestr = {
-	"Add", "Sub", "Mul", "Div", "Mod", "Inc", "Dec",
+	"MathOp", "BitOp", "LogOP",
 	"Assignment", "AssignmentAdd", "AssignmentSub", "AssignmentMul", "AssignmentDiv", "AssignmentMod",
 	"AssignmentAnd", "AssignmentOr", "AssignmentXor", "AssignmentLeftShift", "AssignmentRightShift",
-	"And", "Or",
 	"Variable_Definition", "Variable", "Function_Definition", "Function_Call",
-	"Equal", "NotEqual", "LessThan", "GreaterThan", "EqualOrLessThan", "EqualOrGreaterThan",
-	"LogicalAnd", "LogicalOr", "LogicalNot",
-	"BitwiseAnd", "BitwiseOr", "BitwiseXor", "BitwiseNot", "LeftShift", "RightShift",
 	"Open_Parentheses", "Close_Parentheses", "Open_Body", "Close_Body", "Arguments", "Open_Bracket", "Close_Bracket",
-	"Unknown", "Type", "Line_End", "Operator", "Keyword", "Comparison",
+	"Unknown", "Type", "Line_End", "Keyword", "Comparison",
 	"Bool", "Char", "Int", "Double", "Float", "Void", "Struct", "String", "Short", "Long", "LongLong", "LongDouble",
 	"Counter", "Term", "Action", "Loop", "Condition"
-};
-
-
-const std::map<std::string, enum TokenType> comparisonMap = {
-	{"==", TokenType::Equal}, {"!=", TokenType::NotEqual},
-	{"<", TokenType::LessThan}, {">", TokenType::GreaterThan},
-	{"<=", TokenType::EqualOrLessThan }, {">=", TokenType::EqualOrGreaterThan}
 };
 
 // Map for assignment operators
@@ -84,14 +69,6 @@ const std::map<std::string, enum TokenType> assignmentMap = {
 	{"=", TokenType::Assignment}, {"+=", TokenType::AssignmentAdd}, {"-=", TokenType::AssignmentSub}, {"*=", TokenType::AssignmentMul},
 	{"/=", TokenType::AssignmentDiv}, {"%=", TokenType::AssignmentMod}, {"&=", TokenType::AssignmentAnd}, {"|=", TokenType::AssignmentOr},
 	{"^=", TokenType::AssignmentXor}, {"<<=", TokenType::AssignmentLeftShift}, {">>=", TokenType::AssignmentRightShift}
-};
-
-// Map for general operators
-const std::map<std::string, enum TokenType> operatorMap = {
-	{"+", TokenType::Add}, {"-", TokenType::Sub}, {"*", TokenType::Mul}, {"/", TokenType::Div}, {"%", TokenType::Mod},
-	{"&&", TokenType::LogicalAnd}, {"||", TokenType::LogicalOr}, {"!", TokenType::LogicalNot},
-	{"&", TokenType::BitwiseAnd}, {"|", TokenType::BitwiseOr}, {"^", TokenType::BitwiseXor}, {"~", TokenType::BitwiseNot},
-	{"<<", TokenType::LeftShift}, {">>", TokenType::RightShift}, {"++", TokenType::Inc}, {"--", TokenType::Dec}
 };
 
 
@@ -175,16 +152,8 @@ class TokenTreeNode
 						child->token.type = assignmentMap.at(child->token.value);
 						break;
 
-					case TokenType::Comparison:
-						child->token.type = comparisonMap.at(child->token.value);
-						break;
-
-					case TokenType::Operator:
-						child->token.type = operatorMap.at(child->token.value);
-						break;
-
 					case TokenType::Line_End:
-					case TokenType::Close_Body:
+					//case TokenType::Close_Body:
 					case TokenType::Close_Parentheses:
 						return;
 

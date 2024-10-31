@@ -29,6 +29,7 @@ class Synthesizer
 	private:
 		static int command;
 		static int tabs;
+		static bool isBody;
 
 		static TokenTreeNode* root;
 		static TokenTreeNode* currentParent;
@@ -40,7 +41,6 @@ class Synthesizer
 		static std::string getBodyName(void);
 		static std::string addBodies(TokenTreeNode* ttn, bool inBody = false, std::string str = "", int count = 0);
 		static std::string generateOutput(TokenTreeNode* ttn);
-		static std::string handleMovl(TokenTreeNode* ttn);
 
 	public:
 		static std::string synthesize(void);

@@ -193,8 +193,14 @@ TokenType Lexer::getTokenType(const std::string& value)
 	else if (Helper::vectorFind(keywords, value))
 		return TokenType::Keyword;
 
-	else if (Helper::vectorFind(operators, value))
-		return TokenType::Operator;
+	else if (Helper::vectorFind(arithmeticOperators, value))
+		return TokenType::MathOp;
+
+	else if (Helper::vectorFind(bitwiseOperators, value))
+		return TokenType::BitOp;
+
+	else if (Helper::vectorFind(logicalOperators, value))
+		return TokenType::LogOP;
 
 	else if (Helper::vectorFind(comparisonOperators, value))
 		return TokenType::Comparison;

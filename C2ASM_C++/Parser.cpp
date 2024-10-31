@@ -113,7 +113,7 @@ void Parser::bodiesHandler(int i)
 
 void Parser::operandsHandler(int i)
 {
-	TokenTreeNode* temp = new TokenTreeNode(TokenType::Operator, Parser::tokens[i].value, false, line);;
+	TokenTreeNode* temp = new TokenTreeNode(TokenType::LogOP, Parser::tokens[i].value, false, line);;
 	TokenTreeNode* back = nullptr;
 
 	if (Helper::vectorFind(comparisonOperators, Parser::currentParent->token.value))
@@ -300,11 +300,11 @@ TokenTreeNode* Parser::parse(std::vector<Token> t)
 			Parser::operandsHandler(i);
 		}
 
-		if (Helper::vectorFind({ TokenType::Assignment, TokenType::Comparison, TokenType::Operator }, Parser::tokens[i].type))
+		if (Helper::vectorFind({ TokenType::Assignment, TokenType::Comparison, TokenType::MathOp, TokenType::LogOP, TokenType::BitOp }, Parser::tokens[i].type))
 		{
 			Parser::operatorsHandler(i);
 
-			if (isFor && Helper::vectorFind({ TokenType::Inc, TokenType::Dec }, Parser::currentParent->children.front()->token.type))
+			if (isFor && Helper::vectorFind({ "++", "--"}, Parser::currentParent->children.front()->token.value))
 				i--;
 
 			i++;
