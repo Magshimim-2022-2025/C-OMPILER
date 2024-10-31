@@ -41,7 +41,7 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 			if (ret == "_main:")
 				ret = ".global " + ret;
 			
-			Synthesizer::tabs++;
+			Synthesizer::tabs = 1;
 			return ret + ":\n";
 
 		case TokenType::Void:
@@ -105,6 +105,8 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 
 		case TokenType::Close_Body:
 			Synthesizer::isBody = false;
+			Synthesizer::tabs = 0;
+
 			return "}";
 			break;
 
@@ -125,29 +127,55 @@ std::string Synthesizer::generateOutput(TokenTreeNode* ttn)
 	std::string str = "";
 
 	std::string first = "", second = "";
+	std::string res = "";
 
 	switch (ttn->token.type)
 	{
 		case TokenType::Function_Definition:
-			str += Synthesizer::generateOpCodes(ttn);
+			if (Synthesizer::isBody)
+				Synthesizer::bodies.back() += Synthesizer::generateOpCodes(ttn);
+
+			else
+				str += Synthesizer::generateOpCodes(ttn);
 			break;
 
 		case TokenType::Assignment:
 			first = Synthesizer::generateOpCodes(ttn->children[0]);
 			second = Synthesizer::generateOpCodes(ttn->children[1]);
+			res = std::string(Synthesizer::tabs, '\t') + "movl " + second + ", " + first + "\n";
+			if (Synthesizer::isBody)
+				Synthesizer::bodies.back() = res;
 
-			str = std::string(Synthesizer::tabs, '\t') + "movl " + second + ", " + first + "\n";
+			else
+				str = res;
+
 			break;
 
 		case TokenType::Comparison:
 			first = Synthesizer::generateOpCodes(ttn->children[0]);
 			second = Synthesizer::generateOpCodes(ttn->children[1]);
-			str = std::string(Synthesizer::tabs, '\t') + "movl " + second + ", %eax\n";
 
-			str += std::string(Synthesizer::tabs, '\t') + "cmpl " + first + ", " + "%eax\n";
+			res = std::string(Synthesizer::tabs, '\t') + "movl " + second + ", %eax\n";
+			res += std::string(Synthesizer::tabs, '\t') + "cmpl " + first + ", " + "%eax\n";
+			res += std::string(Synthesizer::tabs, '\t') + Synthesizer::generateOpCodes(ttn) + " " + Synthesizer::getBodyName() + "\n";
+			
+			if (Synthesizer::isBody)
+				Synthesizer::bodies.back() += res;
 
-			str += std::string(Synthesizer::tabs, '\t') + Synthesizer::generateOpCodes(ttn) + " " + Synthesizer::getBodyName() + "\n";
+			else
+				str += res;
+
 			break;
+
+		case TokenType::Open_Body:
+			if (Helper::vectorFind({ TokenType::Loop, TokenType::Condition }, ttn->parent->token.type))
+			{
+				
+			}
+			break;
+
+		case TokenType::Keyword:
+			if (ttn->token.value == "return")
 	}
 
 
@@ -173,7 +201,10 @@ std::string Synthesizer::synthesize(void)
 
 	std::string output = Synthesizer::generateOutput(Synthesizer::root);
 
+	output += "\n";
+
 	for (auto& var : Synthesizer::bodies)
 		output += var + "\n";
+
 	return output;
 }
