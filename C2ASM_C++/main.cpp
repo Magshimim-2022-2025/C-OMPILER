@@ -63,8 +63,16 @@ int main(void)
 		for (auto& it : Parser::variables)
 			std::cout << it.first << ": (" << TokenTypestr.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
 
-		Helper::vectorPrint(Parser::errors, true, "\033[31m");
 		std::cout << std::endl;
+	}
+
+
+
+	if (!Parser::errors.empty())
+	{
+		std::cout << "\033[33mCannot generate assembly code, please fix those issues and try again\033[0m" << std::endl;
+		Helper::vectorPrint(Parser::errors, true, "\033[31m");
+		return 0;
 	}
 
 	std::string output = Synthesizer::synthesize();

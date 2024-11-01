@@ -192,7 +192,16 @@ void Parser::findAssignmentErrors(TokenTreeNode* tempParent, TokenType type)
 	TokenType firstTp = first->token.type, secondTp = second->token.type;
 
 	if (firstTp == TokenType::Variable && Parser::variables.find(first->token.value) == Parser::variables.end())
+	{
+		Parser::errors.push_back("Variable \"" + first->token.value + "\" is not defined");
 		return;
+	}
+		
+	if (secondTp == TokenType::Variable && Parser::variables.find(second->token.value) == Parser::variables.end())
+	{
+		Parser::errors.push_back("Variable \"" + second->token.value + "\" is not defined");
+		return;
+	}
 
 	if (firstTp == TokenType::Variable_Definition)
 		 firstTp = strTypes.at(first->token.value.substr(0, first->token.value.find(' ')));
