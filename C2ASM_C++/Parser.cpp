@@ -193,13 +193,19 @@ void Parser::findAssignmentErrors(TokenTreeNode* tempParent, TokenType type)
 
 	if (firstTp == TokenType::Variable && Parser::variables.find(first->token.value) == Parser::variables.end())
 	{
-		Parser::errors.push_back("Variable \"" + first->token.value + "\" is not defined");
+		Parser::errors.push_back("Line " + std::to_string(first->line) + ": Variable \"" + first->token.value + "\" is not defined");
 		return;
 	}
 		
 	if (secondTp == TokenType::Variable && Parser::variables.find(second->token.value) == Parser::variables.end())
 	{
-		Parser::errors.push_back("Variable \"" + second->token.value + "\" is not defined");
+		Parser::errors.push_back("Line " + std::to_string(first->line) + ": Variable \"" + second->token.value + "\" is not defined");
+		return;
+	}
+
+	if (secondTp == TokenType::Variable_Definition)
+	{
+		Parser::errors.push_back("Line " + std::to_string(first->line) + ": Variable cannot be defined inside assignment");
 		return;
 	}
 
@@ -307,9 +313,10 @@ TokenTreeNode* Parser::parse(std::vector<Token> t)
 		if (Helper::vectorFind({ "||", "&&" }, Parser::tokens[i].value))
 		{
 			Parser::operandsHandler(i);
+			continue;
 		}
-
-		if (Helper::vectorFind({ TokenType::Assignment, TokenType::Comparison, TokenType::MathOp, TokenType::LogOP, TokenType::BitOp }, Parser::tokens[i].type))
+		
+		if (Helper::vectorFind({ TokenType::Assignment, TokenType::Comparison, TokenType::MathOp, TokenType::BitOp }, Parser::tokens[i].type))
 		{
 			Parser::operatorsHandler(i);
 
@@ -317,6 +324,8 @@ TokenTreeNode* Parser::parse(std::vector<Token> t)
 				i--;
 
 			i++;
+
+
 			continue;
 		}
 

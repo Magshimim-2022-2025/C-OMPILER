@@ -34,9 +34,7 @@ static const std::vector<std::string> assignmentOperators = { "=", "+=", "-=", "
 
 // An enum which holds all possible token types as indexes.
 const enum TokenType {
-	MathOp, BitOp, LogOP,
-	Assignment, AssignmentAdd, AssignmentSub, AssignmentMul, AssignmentDiv, AssignmentMod,
-	AssignmentAnd, AssignmentOr, AssignmentXor, AssignmentLeftShift, AssignmentRightShift,
+	MathOp, BitOp, LogOP, Assignment,
 	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
@@ -54,23 +52,13 @@ const std::map<std::string, enum TokenType> strTypes = {
 
 // A vector which holds all possible token TokenType as strings.
 const std::vector<std::string> TokenTypestr = {
-	"MathOp", "BitOp", "LogOP",
-	"Assignment", "AssignmentAdd", "AssignmentSub", "AssignmentMul", "AssignmentDiv", "AssignmentMod",
-	"AssignmentAnd", "AssignmentOr", "AssignmentXor", "AssignmentLeftShift", "AssignmentRightShift",
+	"MathOp", "BitOp", "LogOP", "Assignment",
 	"Variable_Definition", "Variable", "Function_Definition", "Function_Call",
 	"Open_Parentheses", "Close_Parentheses", "Open_Body", "Close_Body", "Arguments", "Open_Bracket", "Close_Bracket",
 	"Unknown", "Type", "Line_End", "Keyword", "Comparison",
 	"Bool", "Char", "Int", "Double", "Float", "Void", "Struct", "String", "Short", "Long", "LongLong", "LongDouble",
 	"Counter", "Term", "Action", "Loop", "Condition"
 };
-
-// Map for assignment operators
-const std::map<std::string, enum TokenType> assignmentMap = {
-	{"=", TokenType::Assignment}, {"+=", TokenType::AssignmentAdd}, {"-=", TokenType::AssignmentSub}, {"*=", TokenType::AssignmentMul},
-	{"/=", TokenType::AssignmentDiv}, {"%=", TokenType::AssignmentMod}, {"&=", TokenType::AssignmentAnd}, {"|=", TokenType::AssignmentOr},
-	{"^=", TokenType::AssignmentXor}, {"<<=", TokenType::AssignmentLeftShift}, {">>=", TokenType::AssignmentRightShift}
-};
-
 
 // A struct which represents the stracture of a token.
 struct Token
@@ -148,12 +136,7 @@ class TokenTreeNode
 
 				switch (child->token.type)
 				{
-					case TokenType::Assignment:
-						child->token.type = assignmentMap.at(child->token.value);
-						break;
-
 					case TokenType::Line_End:
-					//case TokenType::Close_Body:
 					case TokenType::Close_Parentheses:
 						return;
 
