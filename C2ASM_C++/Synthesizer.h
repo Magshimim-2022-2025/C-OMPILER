@@ -6,7 +6,7 @@
 
 #include <string>
 #include <vector>
-#include <map>
+#include <unordered_map>
 
 static std::map<TokenType, int> bytes = {
 	{ TokenType::Int, 4 },
@@ -29,18 +29,20 @@ class Synthesizer
 	private:
 		static int command;
 		static int tabs;
-		static bool isBody;
+		static int offset;
+		static int bodyCount;
 
 		static TokenTreeNode* root;
 		static TokenTreeNode* currentParent;
 
+		static std::vector<std::string> currentBody;
 		static std::vector<std::string> bodies;
-		static std::map<std::string, std::pair<TokenType, int>> variables;
-		
+		static std::unordered_map<std::string, std::pair<TokenType, int>> variables;
+
+		static void addToCurrentBody(std::string name, std::string str);
 		static std::string generateOpCodes(TokenTreeNode* token);
 		static std::string getBodyName(void);
-		static std::string addBodies(TokenTreeNode* ttn, bool inBody = false, std::string str = "", int count = 0);
-		static std::string generateOutput(TokenTreeNode* ttn);
+		static void generateOutput(TokenTreeNode* ttn);
 
 	public:
 		static std::string synthesize(void);

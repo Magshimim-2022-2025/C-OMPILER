@@ -165,6 +165,22 @@ class TokenTreeNode
 			}
 		}
 
+		bool inBody(void)
+		{
+			return inBody(this);
+		}
+
+		static bool inBody(TokenTreeNode* ttn)
+		{
+			if (ttn == nullptr || ttn->parent == nullptr)
+				return false;
+
+			if (ttn->token.type == TokenType::Open_Body && (ttn->parent->token.type == TokenType::Loop || ttn->parent->token.type == TokenType::Condition))
+				return true;
+
+			return inBody(ttn->parent);
+		}
+
 		/*
 			This function returns the node as string.
 			@return The node as string.

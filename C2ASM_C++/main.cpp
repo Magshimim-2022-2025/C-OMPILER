@@ -3,7 +3,11 @@
 #include "Parser.h"
 #include "Synthesizer.h"
 
+#include <iostream>
+#include <fstream>
+#include <string>
 #include <filesystem>
+#include <cstdlib>
 
 int main(void)
 {
@@ -69,5 +73,12 @@ int main(void)
 	{
 		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
 		std::cout << output << std::endl;
+	}
+
+	std::ofstream file("Tests/output.S");
+	if (file.is_open())
+	{
+		file << output;
+		file.close();
 	}
 }
