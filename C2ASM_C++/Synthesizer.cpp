@@ -104,22 +104,22 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 		case TokenType::Comparison:
 			ret = ttn->token.value;
 			if (ret == "==")
-				return "je";
-
-			else if (ret == "!=")
 				return "jne";
 
+			else if (ret == "!=")
+				return "je";
+
 			else if (ret == ">=")
-				return "jge";
+				return "jl";
 
 			else if (ret == ">")
-				return "jg";
-
-			else if (ret == "<=")
 				return "jle";
 
+			else if (ret == "<=")
+				return "jg";
+
 			else if (ret == "<")
-				return "jl";
+				return "jge";
 
 			return "";
 
@@ -202,7 +202,6 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 			Synthesizer::addToCurrentBody(Synthesizer::currentBody.back(), res);
 
 			Synthesizer::currentBody.push_back(name);
-			Synthesizer::currentBody.push_back(Synthesizer::currentBody[Synthesizer::currentBody.size() - 2]);
 			break;
 
 		case TokenType::Open_Body:
@@ -219,13 +218,13 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 				res = "\tmovl " + Synthesizer::generateOpCodes(ttn->children[0]) + ", %eax\n\tjmp END\n\n";
 
 
-				if (ttn->inBody())
-					Synthesizer::addToCurrentBody(Synthesizer::currentBody[Synthesizer::currentBody.size() - 2], res);
+				if (!ttn->inBody())
+					Synthesizer::addToCurrentBody(Synthesizer::currentBody.back(), res);
+					
 
 				else
 				{
-					Synthesizer::addToCurrentBody(Synthesizer::currentBody.back(), res);
-					Synthesizer::currentBody.pop_back();
+					Synthesizer::addToCurrentBody(Synthesizer::currentBody[Synthesizer::currentBody.size() - 2], res);
 				}
 			}
 
