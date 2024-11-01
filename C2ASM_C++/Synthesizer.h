@@ -36,7 +36,7 @@ class Synthesizer
 		static TokenTreeNode* currentParent;
 
 		static std::vector<std::string> currentBody;
-		static std::vector<std::string> bodies;
+		static std::unordered_map<std::string, std::string> bodies;
 		static std::unordered_map<std::string, std::pair<TokenType, int>> variables;
 
 		static void addToCurrentBody(std::string name, std::string str);
