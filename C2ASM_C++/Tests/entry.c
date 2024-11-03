@@ -4,10 +4,8 @@ int main()
 {
     int a = A;
 
-    if (a < 5)
-        if (a < 10)
-            if (a < 15)
-                return 1;
+    if (a < 5 && a < 10 && a < 15)
+        return 5;
 
     return 0;
 }

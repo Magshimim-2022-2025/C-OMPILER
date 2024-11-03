@@ -176,7 +176,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 
 				name = Synthesizer::getBodyName(ttn->parent->parent->token.value);
 				res = std::string(tabs, '\t') + "movl " + second + ", %eax\n";
-				res += std::string(tabs, '\t') + "cmpl " + first + ", %eax\n";
+				res += std::string(tabs, '\t') + "cmpl %eax, " + first + "\n";
 				res += std::string(tabs, '\t') + Synthesizer::generateOpCodes(ttn) + " " + name + "\n\n";
 
 				conditionsList.push_back(name);
