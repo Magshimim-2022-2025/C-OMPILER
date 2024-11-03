@@ -196,7 +196,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 
 			name = Synthesizer::getBodyName();
 			res = std::string(Synthesizer::tabs, '\t') + "movl " + second + ", %eax\n";
-			res += std::string(Synthesizer::tabs, '\t') + "cmpl %eax, " + first + "\n";
+			res += std::string(Synthesizer::tabs, '\t') + "cmpl " + first + ", %eax\n";
 			res += std::string(Synthesizer::tabs, '\t') + Synthesizer::generateOpCodes(ttn) + " " + name + "\n\n";
 			
 			Synthesizer::addToCurrentBody(Synthesizer::currentBody.back(), res);
@@ -241,12 +241,11 @@ std::string Synthesizer::synthesize(void)
 
 	for (auto& var : Parser::variables)
 	{
-		if (!var.second.second)
-		{
-			Synthesizer::variables.insert(std::make_pair(var.first, std::make_pair(var.second.first, Synthesizer::offset)));
-			Synthesizer::offset += bytes.at(var.second.first);
-		}
+
+		Synthesizer::variables.insert(std::make_pair(var.first, std::make_pair(var.second, Synthesizer::offset)));
+		Synthesizer::offset += bytes.at(var.second);
 	}
+
 	Synthesizer::bodies["END"] = "\taddl $" + std::to_string(Synthesizer::offset) + ", %esp\n\tpopl %ebp\n\tret\n";
 	Synthesizer::generateOutput(Synthesizer::root);
 	std::string output = ".global _main\n";

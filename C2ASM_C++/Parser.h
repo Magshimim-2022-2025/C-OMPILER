@@ -5,6 +5,23 @@
 #include <map>
 #include <utility>
 
+struct FunctionInfo
+{
+	int stage = 1;
+	int line = 0;
+	std::vector<std::string> arguments;
+	TokenType rType = TokenType::Void;
+	TokenTreeNode* start;
+
+	FunctionInfo (int stage = 1, int line = 0, TokenType rType = TokenType::Void, TokenTreeNode* start = nullptr) : stage(stage), rType(rType), start(start) {}
+
+	friend std::ostream& operator<<(std::ostream& os, const FunctionInfo info)
+	{
+		os << "{ stage: " + std::to_string(info.stage) + "line: " + std::to_string(info.line) + ", rType: " + TokenTypestr.at(info.rType) + " }";
+		return os;
+	}
+};
+
 class Parser
 {
 	private:
@@ -28,7 +45,9 @@ class Parser
 	public:
 		static TokenTreeNode* root;
 		static TokenTreeNode* currentParent;
-		static std::map<std::string, std::pair<enum TokenType, bool>> variables;
+
+		static std::map<std::string, FunctionInfo> functions;
+		static std::map<std::string, TokenType> variables;
 		static std::vector<std::string> errors;
 
 		static TokenTreeNode* parse(std::vector<Token> tokens);
