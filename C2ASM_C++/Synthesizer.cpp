@@ -176,7 +176,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 
 				name = Synthesizer::getBodyName(ttn->parent->parent->token.value);
 				res = std::string(tabs, '\t') + "movl " + second + ", %eax\n";
-				res += std::string(tabs, '\t') + "cmpl %eax, " + first + "\n";
+				res += std::string(tabs, '\t') + "cmpl " + first + ", %eax\n";
 				res += std::string(tabs, '\t') + Synthesizer::generateOpCodes(ttn) + " " + name + "\n\n";
 
 				conditionsList.push_back(name);
@@ -195,13 +195,18 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 			break;
 
 		case TokenType::Close_Body:
-
 			break;
+
+		case TokenType::Condition:
+			if (ttn->token.value == "else if" && currentBody.size() > 1)
+				currentBody.pop_back();
+			break;
+
 		case TokenType::Keyword:
 			if (ttn->token.value == "return")
 			{
 
-				res = "\tmovl " + Synthesizer::generateOpCodes(ttn->children[0]) + ", %eax\n\tjmp END\n\n";
+				res = "\tmovl " + Synthesizer::generateOpCodes(ttn->children[0]) + ", %eax\n\tjmp END";
 
 
 				if (!ttn->inBody())

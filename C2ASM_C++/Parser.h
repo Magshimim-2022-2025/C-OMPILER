@@ -32,11 +32,11 @@ class Parser
 		static void definitionsHander(int i);
 		static void operatorsHandler(int i);
 		static void bodiesHandler(int i);
-		static void operandsHandler(int i);
+		static void operandsHandler(int& i);
 		
 
 	public:
-		static TokenTreeNode* parse(std::vector<Token> tokens);
+		static TokenTreeNode* parse(std::vector<Token> tokens, int from = 0, int to = -1);
 		static std::map<std::string, FunctionInfo> getFunctions(void);
 		static std::map<std::string, TokenType> getVariables(void);
 		static std::vector<std::string> getErrors(void);

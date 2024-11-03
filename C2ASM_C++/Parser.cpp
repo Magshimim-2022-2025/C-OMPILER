@@ -161,12 +161,11 @@ void Parser::bodiesHandler(int i)
 	}
 }
 
-void Parser::operandsHandler(int i)
+void Parser::operandsHandler(int& i)
 {
 	if (tokens[i].value == "&&")
 	{
 		currentParent = currentParent->parent;
-
 
 		TokenTreeNode* newTerm = new TokenTreeNode(TokenType::Open_Body, "{", false, currentParent->line);
 		currentParent->addChild(newTerm);
@@ -188,6 +187,46 @@ void Parser::operandsHandler(int i)
 				break;
 			}
 		}
+	}
+
+	else if (tokens[i].value == "||")
+	{
+		TokenTreeNode* temp = currentParent;
+
+		currentParent = currentParent->parent->parent;
+		
+		TokenTreeNode* newTerm = new TokenTreeNode(TokenType::Condition, "else if", false, currentParent->line);
+		currentParent->addChild(newTerm);
+		currentParent = newTerm;
+
+		newTerm = new TokenTreeNode(TokenType::Open_Parentheses, "(", false, currentParent->line);
+		currentParent->addChild(newTerm);
+		currentParent = newTerm;
+
+		int to = -1;
+
+		for (int j = i; j < tokens.size(); j++)
+		{
+			if (tokens[j].value == "}")
+			{
+				to = j + 1;
+				break;
+			}
+		}
+
+		Parser::parse(tokens, i + 1, to);
+
+		for (i += 1; i < tokens.size(); i++)
+		{
+			if (tokens[i].type == TokenType::Close_Parentheses || tokens[i].type == TokenType::LogOP)
+			{
+				if (tokens[i].type == TokenType::Close_Parentheses)
+					i--;
+				break;
+			}
+		}
+
+		currentParent = temp;
 	}
 }
 
@@ -283,7 +322,7 @@ void Parser::findAssignmentErrors(TokenTreeNode* tempParent, TokenType type)
 
 }
 
-TokenTreeNode* Parser::parse(std::vector<Token> t)
+TokenTreeNode* Parser::parse(std::vector<Token> t, int from, int to)
 {
 	bool isFor = false;
 	int endPart = 0;
@@ -333,12 +372,18 @@ TokenTreeNode* Parser::parse(std::vector<Token> t)
 	if (brakets != 0)
 		throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? "]" : "[") + " in your code!");
 
+	if (parentheses != 0 || curledParentheses != 0 || brakets != 0)
+		return currentParent;
+
 	std::vector<std::string> twoChildren = operators;
 	twoChildren.insert(twoChildren.end(), comparisonOperators.begin(), comparisonOperators.end());
 	twoChildren.insert(twoChildren.end(), logicalOperators.begin(), logicalOperators.end());
 	twoChildren.insert(twoChildren.end(), assignmentOperators.begin(), assignmentOperators.end());
 
-	for (int i = 0; i < tokens.size(); i++)
+	if (to == -1)
+		to = tokens.size();
+
+	for (int i = from; i < tokens.size() && i < to; i++)
 	{
 		if (currentParent == nullptr)
 			continue;
