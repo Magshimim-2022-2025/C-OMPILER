@@ -6,7 +6,8 @@ int main()
 
     if (a < 5)
         if (a < 10)
-            return 1;
+            if (a < 15)
+                return 1;
 
     return 0;
 }

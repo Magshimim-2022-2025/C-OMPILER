@@ -25,13 +25,6 @@ struct FunctionInfo
 class Parser
 {
 	private:
-		static bool isArgs;
-		static bool wasKeyword;
-		static int parentheses, curledParentheses, brakets;
-		static int line;
-
-		static std::vector<Token> tokens;
-
 		static void findErrors(TokenTreeNode* tempParent);
 		static TokenType findOprtatorType(TokenTreeNode* tempParent);
 		static void findAssignmentErrors(TokenTreeNode* tempParent, TokenType type);
@@ -43,13 +36,9 @@ class Parser
 		
 
 	public:
-		static TokenTreeNode* root;
-		static TokenTreeNode* currentParent;
-
-		static std::map<std::string, FunctionInfo> functions;
-		static std::map<std::string, TokenType> variables;
-		static std::vector<std::string> errors;
-
 		static TokenTreeNode* parse(std::vector<Token> tokens);
+		static std::map<std::string, FunctionInfo> getFunctions(void);
+		static std::map<std::string, TokenType> getVariables(void);
+		static std::vector<std::string> getErrors(void);
 };
 

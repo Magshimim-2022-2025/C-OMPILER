@@ -3,31 +3,36 @@
 #include <sstream>
 #include <algorithm>
 
-int Synthesizer::command = 0;
-int Synthesizer::tabs = 0;
-int Synthesizer::offset = 0;
-int Synthesizer::bodyCount = 0;
+static int command = 0;
+static int tabs = 0;
+static int offset = 0;
+static int bodyCount = 0;
 
-TokenTreeNode* Synthesizer::root = Parser::root;
-TokenTreeNode* Synthesizer::currentParent = Parser::root;
+static TokenTreeNode* root = nullptr;
+static TokenTreeNode* currentParent = nullptr;
 
-std::vector<std::string> Synthesizer::currentBody;
-std::unordered_map<std::string, std::string> Synthesizer::bodies;
+static std::vector<std::string> currentBody;
+static std::vector<std::string> conditionsList;
+static std::unordered_map<std::string, std::string> bodies;
 
-std::unordered_map<std::string, std::pair<TokenType, int>> Synthesizer::variables;
+static std::unordered_map<std::string, std::pair<TokenType, int>> variables;
 
-std::string Synthesizer::getBodyName(void)
+std::string Synthesizer::getBodyName(std::string type)
 {
-	std::string name = "L" + std::to_string(++Synthesizer::bodyCount);
-	Synthesizer::bodies[name] = "";
+	std::string name = "L" + std::to_string(++bodyCount);
+
+	if (type == "else")
+		name = "L" + std::to_string(--bodyCount);
+	
+	bodies[name] = "";
 
 	return name;
 }
 
 void Synthesizer::addToCurrentBody(std::string name, std::string str)
 {
-	if (Synthesizer::bodies.find(name) != Synthesizer::bodies.end())
-		Synthesizer::bodies[name] += str;
+	if (bodies.find(name) != bodies.end())
+		bodies[name] += str;
 }
 
 std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
@@ -41,48 +46,18 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 
 		case TokenType::Variable:
 		case TokenType::Variable_Definition:
-			/*
-			switch (Synthesizer::variables.at(ttn->token.value.substr(ttn->token.value.find(' ') + 1)).first)
-			{
-				case TokenType::Char:
-				case TokenType::Bool:
-					ret = "byte";
-					break;
-
-				case TokenType::Short:
-					ret = "word";
-					break;
-
-				case TokenType::Int:
-				case TokenType::Float:
-				case TokenType::Long:
-					ret = "dword";
-					break;
-
-				case TokenType::Double:
-				case TokenType::LongLong:
-				case TokenType::LongDouble:
-					ret = "qword";
-					break;
-
-				default:
-					ret = "";
-					break;
-			}
-			*/
-
-			ret = std::to_string(Synthesizer::variables.at(ttn->token.value.substr(ttn->token.value.find(' ') + 1)).second) + "(%esp)";
+			ret = std::to_string(variables.at(ttn->token.value.substr(ttn->token.value.find(' ') + 1)).second) + "(%esp)";
 			return ret;
 
 		case TokenType::Function_Definition:
 			ret = "_" + ttn->token.value.substr(ttn->token.value.find(' ') + 1);
-			Synthesizer::currentBody.push_back(ret);
+			currentBody.push_back(ret);
 
-			Synthesizer::bodies[ret] = "";
-			Synthesizer::tabs = 1;
+			bodies[ret] = "";
+			tabs = 1;
 
 			if (ret == "_main")
-				Synthesizer::addToCurrentBody(Synthesizer::currentBody.back(), "\tpushl %ebp\n\tmovl %esp, %ebp\n\tsubl $" + std::to_string(Synthesizer::offset) + ", %esp\n\n");
+				Synthesizer::addToCurrentBody(currentBody.back(), "\tpushl %ebp\n\tmovl %esp, %ebp\n\tsubl $" + std::to_string(offset) + ", %esp\n\n");
 
 			
 			return ret;
@@ -104,22 +79,22 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 		case TokenType::Comparison:
 			ret = ttn->token.value;
 			if (ret == "==")
-				return "jne";
-
-			else if (ret == "!=")
 				return "je";
 
+			else if (ret == "!=")
+				return "jne";
+
 			else if (ret == ">=")
-				return "jl";
+				return "jge";
 
 			else if (ret == ">")
-				return "jle";
-
-			else if (ret == "<=")
 				return "jg";
 
+			else if (ret == "<=")
+				return "jle";
+
 			else if (ret == "<")
-				return "jge";
+				return "jl";
 
 			return "";
 
@@ -147,7 +122,10 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 			break;
 
 		case TokenType::Close_Body:
-			Synthesizer::tabs = 0;
+			tabs = 0;
+
+			if (ttn->inBody())
+				currentBody.pop_back();
 
 			return "}";
 			break;
@@ -155,7 +133,7 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 		case TokenType::Open_Body:
 			if (Helper::vectorFind({ TokenType::Condition, TokenType::Loop }, ttn->parent->token.type))
 			{
-				ret = Synthesizer::getBodyName();
+				ret = Synthesizer::getBodyName(ttn->parent->token.value);
 				return ret;
 			}
 	}
@@ -163,7 +141,7 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 	return "";
 }
 
-void Synthesizer::generateOutput(TokenTreeNode* ttn)
+void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 {
 	std::string first = "", second = "";
 	std::string res = "";
@@ -184,24 +162,29 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 
 			first = Synthesizer::generateOpCodes(ttn->children[0]);
 			second = Synthesizer::generateOpCodes(ttn->children[1]);
-			res = std::string(Synthesizer::tabs, '\t') + "movl " + second + ", " + first + "\n";
+			res = std::string(tabs, '\t') + "movl " + second + ", " + first + "\n";
 
-			Synthesizer::addToCurrentBody(Synthesizer::currentBody.back(), res);
+			Synthesizer::addToCurrentBody(currentBody.back(), res);
 
 			break;
 
 		case TokenType::Comparison:
-			first = Synthesizer::generateOpCodes(ttn->children[0]);
-			second = Synthesizer::generateOpCodes(ttn->children[1]);
+			if (ttn->parent != nullptr && ttn->parent->parent != nullptr && ttn->parent->parent->token.type == TokenType::Condition)
+			{
+				first = Synthesizer::generateOpCodes(ttn->children[0]);
+				second = Synthesizer::generateOpCodes(ttn->children[1]);
 
-			name = Synthesizer::getBodyName();
-			res = std::string(Synthesizer::tabs, '\t') + "movl " + second + ", %eax\n";
-			res += std::string(Synthesizer::tabs, '\t') + "cmpl " + first + ", %eax\n";
-			res += std::string(Synthesizer::tabs, '\t') + Synthesizer::generateOpCodes(ttn) + " " + name + "\n\n";
-			
-			Synthesizer::addToCurrentBody(Synthesizer::currentBody.back(), res);
+				name = Synthesizer::getBodyName(ttn->parent->parent->token.value);
+				res = std::string(tabs, '\t') + "movl " + second + ", %eax\n";
+				res += std::string(tabs, '\t') + "cmpl " + first + ", %eax\n";
+				res += std::string(tabs, '\t') + Synthesizer::generateOpCodes(ttn) + " " + name + "\n\n";
 
-			Synthesizer::currentBody.push_back(name);
+				conditionsList.push_back(name);
+
+				Synthesizer::addToCurrentBody(currentBody.back(), res);
+
+				currentBody.push_back(name);
+			}
 			break;
 
 		case TokenType::Open_Body:
@@ -211,6 +194,9 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 			}
 			break;
 
+		case TokenType::Close_Body:
+
+			break;
 		case TokenType::Keyword:
 			if (ttn->token.value == "return")
 			{
@@ -219,51 +205,65 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 
 
 				if (!ttn->inBody())
-					Synthesizer::addToCurrentBody(Synthesizer::currentBody.back(), res);
-					
-
-				else
 				{
-					Synthesizer::addToCurrentBody(Synthesizer::currentBody[Synthesizer::currentBody.size() - 2], res);
+					for (int i = 2; i <= currentBody.size(); i++)
+					{
+						name = bodies[currentBody[currentBody.size() - i]];
+						name = name.substr(name.rfind(' ') + 1);
+
+						if (currentBody[currentBody.size() - i] == "END")
+							continue;
+
+						if (!name.starts_with("L"))
+							break;
+
+						Synthesizer::addToCurrentBody(currentBody[currentBody.size() - i], res);
+					}
 				}
+					
+				else
+					Synthesizer::addToCurrentBody(currentBody.back(), res);
+					
 			}
 
 			break;
 	}
 
-	for (auto& child : ttn->children)
-		Synthesizer::generateOutput(child);
+	for (int j = 0; j < ttn->children.size(); j++)
+		Synthesizer::generateOutput(ttn->children[j], j);
 
 }
 
-std::string Synthesizer::synthesize(void)
+std::string Synthesizer::synthesize(std::map<std::string, TokenType> parserVariables, TokenTreeNode* ttn)
 {
+	root = ttn;
+	currentParent = root;
 
-	for (auto& var : Parser::variables)
+	for (auto& var : parserVariables)
 	{
 
-		Synthesizer::variables.insert(std::make_pair(var.first, std::make_pair(var.second, Synthesizer::offset)));
-		Synthesizer::offset += bytes.at(var.second);
+		variables.insert(std::make_pair(var.first, std::make_pair(var.second, offset)));
+		offset += bytes.at(var.second);
 	}
 
-	Synthesizer::bodies["END"] = "\taddl $" + std::to_string(Synthesizer::offset) + ", %esp\n\tpopl %ebp\n\tret\n";
-	Synthesizer::generateOutput(Synthesizer::root);
+	bodies["END"] = "\taddl $" + std::to_string(offset) + ", %esp\n\tpopl %ebp\n\tret\n";
+	Synthesizer::generateOutput(root, 0);
 	std::string output = ".global _main\n";
 
 	output += "\n";
 
-	if (Synthesizer::bodies.begin()->first == "END")
+	if (bodies.begin()->first == "END")
 	{
-		auto first = Synthesizer::bodies.begin();
+		auto first = bodies.begin();
 
 		std::string key = first->first;
 		std::string value = first->second;
 
-		Synthesizer::bodies.erase(first);
-		Synthesizer::bodies[key] = value;
+		bodies.erase(first);
+		bodies[key] = value;
 	}
 
-	for (auto& var : Synthesizer::bodies)
+	for (auto& var : bodies)
 		output += var.first + ":\n" + var.second + "\n";
 
 	return output;

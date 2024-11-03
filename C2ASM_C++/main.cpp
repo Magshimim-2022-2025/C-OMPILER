@@ -50,6 +50,9 @@ int main(void)
 	}
 	
 	TokenTreeNode* root = Parser::parse(tokens);
+	std::map<std::string, FunctionInfo> functions = Parser::getFunctions();
+	std::map<std::string, TokenType> variables = Parser::getVariables();
+	std::vector<std::string> errors = Parser::getErrors();
 
 	if (Helper::vectorFind(options, Stages::Parser))
 	{
@@ -60,22 +63,20 @@ int main(void)
 
 		std::cout << std::endl;
 
-		for (auto& it : Parser::variables)
+		for (auto& it : variables)
 			std::cout << it.first << ": (" << TokenTypestr.at(it.second) << ", " << it.second << ")" << std::endl;
 
 		std::cout << std::endl;
 	}
 
-
-
-	if (!Parser::errors.empty())
+	if (!errors.empty())
 	{
 		std::cout << "\033[33mCannot generate assembly code, please fix those issues and try again\033[0m" << std::endl;
-		Helper::vectorPrint(Parser::errors, true, "\033[31m");
+		Helper::vectorPrint(errors, true, "\033[31m");
 		return 0;
 	}
 
-	std::string output = Synthesizer::synthesize();
+	std::string output = Synthesizer::synthesize(variables, root);
 
 	if (Helper::vectorFind(options, Stages::Synthesizer))
 	{

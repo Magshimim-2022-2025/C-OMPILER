@@ -27,25 +27,13 @@ static std::vector<std::string> commands = {
 class Synthesizer
 {
 	private:
-		static int command;
-		static int tabs;
-		static int offset;
-		static int bodyCount;
-
-		static TokenTreeNode* root;
-		static TokenTreeNode* currentParent;
-
-		static std::vector<std::string> currentBody;
-		static std::unordered_map<std::string, std::string> bodies;
-		static std::unordered_map<std::string, std::pair<TokenType, int>> variables;
-
 		static void addToCurrentBody(std::string name, std::string str);
 		static std::string generateOpCodes(TokenTreeNode* token);
-		static std::string getBodyName(void);
-		static void generateOutput(TokenTreeNode* ttn);
+		static std::string getBodyName(std::string type);
+		static void generateOutput(TokenTreeNode* ttn, int i);
 
 	public:
-		static std::string synthesize(void);
+		static std::string synthesize(std::map<std::string, TokenType> parserVariables, TokenTreeNode* ttn);
 		
 };
 
