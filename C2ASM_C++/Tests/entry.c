@@ -4,7 +4,7 @@ int main()
 {
     int a = A;
 
-    if (a < 5 && a < 10)
+    if ((a < 5) && (a < 10))
         return 5;
 
     return 0;

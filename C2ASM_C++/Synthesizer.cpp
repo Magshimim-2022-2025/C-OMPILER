@@ -232,6 +232,26 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 			}
 
 			break;
+
+		case TokenType::Open_Parentheses:
+			if (ttn->parent != nullptr && ttn->parent->token.type == TokenType::Term)
+			{
+				if (ttn->parent->parent != nullptr && ttn->parent->parent->token.type == TokenType::Condition)
+				{
+					int counter = 1, j = 0;
+					for (j = 0; j < ttn->children.size(); j++)
+					{
+						if (ttn->children[j]->token.type == TokenType::Open_Parentheses)
+							counter++;
+
+						if (ttn->children[j]->token.type == TokenType::Close_Parentheses)
+							counter--;
+
+						if (counter == 0)
+							break;
+					} 
+				}
+			}
 	}
 
 	for (int j = 0; j < ttn->children.size(); j++)
