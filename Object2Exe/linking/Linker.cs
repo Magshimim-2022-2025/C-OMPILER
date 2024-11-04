@@ -71,12 +71,14 @@ namespace lInker
 					string sectName = "";
 					int index = 0;
 					string entryName = new string(entry.n_name);
-					if(entry.n_scnum != 0 && entry.n_scnum != 65534)
+					if(entry.n_scnum != 0 && entry.n_scnum != 65534 && entry.n_scnum < file.sections.Count + 1)
 					{
 						// if theres a definition, change it from the local file to the global file defs
-						if(globals.DEBUGGING)
+						if(globals.DEBUGGING){
+							Console.WriteLine("running on section " + entryName);
 							Console.WriteLine(String.Format("attempting to get section in location {0}, max is {1}", entry.n_scnum, file.sections.Count));
-						
+						}
+		
 
 						sectName = new string(file.sections[entry.n_scnum - 1].hdr.s_name);
 						index = Helper.keyToIndex(mergedSections, sectName);
@@ -173,7 +175,7 @@ namespace lInker
 			uint sizeOfImage = (uint)((sizeOfHeaders + sectionSizes + chars.Count));
 
 			uint codeSize = mergedSections[".text\0\0\0"].hdr.s_size;
-			uint dataSize = mergedSections[".rdata\0\0"].hdr.s_size;
+			uint dataSize = mergedSections[".data\0\0\0"].hdr.s_size;
 
 			uint dataSectionStartLocation = (uint)(dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count);
 
