@@ -198,7 +198,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 			break;
 
 		case TokenType::Condition:
-			if (ttn->token.value == "else if" && currentBody.size() > 1)
+			if ((ttn->token.value == "else if" || ttn->token.value == "else") && currentBody.size() > 1)
 				currentBody.pop_back();
 			break;
 
