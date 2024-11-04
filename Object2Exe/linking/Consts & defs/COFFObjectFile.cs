@@ -14,6 +14,7 @@ namespace lInker
 		public List<COFF_SECTION> sections{get; set;}
 		public List<SYM_TREE_ENTRY> SymTree{get; set;}
 		public char[] strings;
+		public string filename;
 		
 		public COFFObjectFile(string path)
 		{
@@ -195,6 +196,13 @@ namespace lInker
 				n_sclass = tableContent[offset++];
 				n_numaux = tableContent[offset++];
 
+				// second symbol is always the name of the object file
+				if(i == 1)
+				{
+					this.filename = new string(n_name);
+					if(globals.DEBUGGING)
+						Console.WriteLine("SET FILENAME TO " + this.filename);
+				}
 				
 				#region shortname parsing
 

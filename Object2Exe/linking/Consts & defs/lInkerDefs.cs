@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+using System;
 
 namespace lInker
 {
@@ -166,7 +167,7 @@ namespace lInker
 			content = contentArr;
 		}
 
-		public COFF_SECTION Merge(COFF_SECTION other)
+		public Tuple<COFF_SECTION, int> Merge(COFF_SECTION other)
 		{
         	// Validate input
 			if (new string(hdr.s_name) != new string(other.hdr.s_name))
@@ -209,12 +210,12 @@ namespace lInker
 			COFF_SECTION_HEADER mergedHeader = hdr;
 			mergedHeader.s_size += other.hdr.s_size;
 
-			return new COFF_SECTION(mergedHeader, mergedContent);
+			return new (new COFF_SECTION(mergedHeader, mergedContent), other.content.Length + skip);
 		}
 
 		private bool IsMergeable(COFF_SECTION other)
 		{
-        	return !other.content.SequenceEqual(this.content); // Assuming sections are always mergeable for simplicity
+        	return !other.content.SequenceEqual(this.content);
         }
 
         public override string ToString()

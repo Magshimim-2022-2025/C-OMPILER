@@ -1,4 +1,5 @@
 using System.Linq;
+using System;
 
 namespace lInker
 {
@@ -10,6 +11,7 @@ namespace lInker
 			List<byte> res = new();
 
 			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
+			Dictionary<string, int> offsets = new();
 			// TODO: 
 			// merge mergable sections - done
 			// throw errors for undefined stuff - done
@@ -26,6 +28,7 @@ namespace lInker
 			Dictionary<string, COFF_SECTION> mergedSections = new();
 			foreach (COFFObjectFile file in input)
 			{
+
 				foreach (COFF_SECTION section in file.sections)
 				{
 					string sectionName = new(section.hdr.s_name);
@@ -36,8 +39,13 @@ namespace lInker
 						COFF_SECTION mergedSection = mergedSections[sectionName];
 						try
 						{
-							mergedSection = mergedSection.Merge(section);
+							Tuple<COFF_SECTION, int> n_sec = mergedSection.Merge(section);
+							mergedSection = n_sec.Item1;
 							mergedSections[sectionName] = mergedSection;
+
+							if(sectionName == ".text\0\0\0")							
+								offsets.Add(file.filename, n_sec.Item2);
+							
 							if(globals.DEBUGGING)
 							{
 								Console.WriteLine(String.Format("the two {0} sections have been merged! their content and values are now the following: \n", new string(mergedSection.hdr.s_name)));
@@ -64,6 +72,7 @@ namespace lInker
 
 			#region extract symtable		
 			
+			uint offset = 0;
 			foreach(COFFObjectFile file in input)
 			{
 				foreach(SYM_TREE_ENTRY entry in file.SymTree)
@@ -75,7 +84,7 @@ namespace lInker
 					{
 						// if theres a definition, change it from the local file to the global file defs
 						if(globals.DEBUGGING){
-							Console.WriteLine("running on section " + entryName);
+							Console.WriteLine("running on symbol " + entryName);
 							Console.WriteLine(String.Format("attempting to get section in location {0}, max is {1}", entry.n_scnum, file.sections.Count));
 						}
 		
@@ -83,10 +92,29 @@ namespace lInker
 						sectName = new string(file.sections[entry.n_scnum - 1].hdr.s_name);
 						index = Helper.keyToIndex(mergedSections, sectName);
 						
+						if(sectName == ".text\0\0\0")
+						{
+							try
+							{
+								offset += (uint) offsets[file.filename];
+							}
+							catch(Exception ex)
+							{
+								// we are in the first file, it was not chained to anything thus offset is zero and its not in the offsets table
+								offset = 0;
+								Console.WriteLine(ex);
+							}
+						}
+
 						if(globals.DEBUGGING)
 							Console.WriteLine("got new index, it's " + index);						
 
 					}
+
+					// TODO for symbol changing location due to file joining
+					// create a table for offset for file name
+					// update file name when encountered while looping over symbols
+					// update based on file name offset
 
 					if(symTree.ContainsKey(entryName))
 					{
@@ -95,7 +123,7 @@ namespace lInker
 						{
 							symTree[entryName] = new(
 								entry.n_name,
-								entry.n_value,
+								entry.n_value + offset,
 							 	(ushort)index,
 							 	entry.n_type,
 							 	entry.n_sclass,
@@ -107,7 +135,8 @@ namespace lInker
 					}
 					else
 					{
-						symTree.Add(entryName, entry);
+						if(entry.n_scnum != 65534 && entry.n_scnum != 0)
+							symTree.Add(entryName, entry);
 					}
 				}
 			}
@@ -211,12 +240,15 @@ namespace lInker
 			// write the symbol table
 			foreach(KeyValuePair<string, SYM_TREE_ENTRY> entry in symTree)
 			{
+				// this is extremely specific and I do not remember what the problem here is, it works though so do not touch
 				if(entry.Value.n_scnum == 0 && entry.Value.n_type == 32 && !new string(entry.Value.n_name).Equals("___main"))
 				{
 				 	/*throw new System.Exception*/ Console.WriteLine(String.Format("lInkErr3 - symbol is not defined for symbol {0}", new string(entry.Value.n_name)));
 					globals.COULD_NOT_FINISH = true;
 				}
 
+				if(globals.DEBUGGING)
+					Console.WriteLine("" + new string(entry.Value.n_name) + "\t\t-\t" + entry.Value.n_value + "\t\t-\t" + entry.Value.n_scnum);
 				res.AddRange(Helper.GetWritable(entry.Value));
 				dataStart += 18;
 			}
