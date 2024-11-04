@@ -135,7 +135,7 @@ namespace lInker
 					}
 					else
 					{
-						if(entry.n_scnum != 65534 && entry.n_scnum != 0)
+						if(entry.n_scnum != 65534 && entry.n_type != 0)
 							symTree.Add(entryName, entry);
 					}
 				}
