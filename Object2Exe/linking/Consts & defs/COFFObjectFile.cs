@@ -289,7 +289,8 @@ namespace lInker
 				#region dealing with shortnames
 
 				byte[] name_bytes = new byte[8];
-				Console.WriteLine(s_name);
+				if(globals.DEBUGGING)
+					Console.WriteLine(s_name);
 
 				foreach (char ch in s_name)
 				{
@@ -316,7 +317,8 @@ namespace lInker
 				if(allZeroes)
 				{
 					uint relOffset = tmp;
-					Console.WriteLine("offset into string table is " + relOffset);
+					if(globals.DEBUGGING)
+						Console.WriteLine("offset into string table is " + relOffset);
 
 					for(int o = 0; o < 8; o++)
 					{
@@ -335,7 +337,8 @@ namespace lInker
 				}
 				else
 				{
-					Console.WriteLine("shortname was not found, section name is " + new string(s_name));
+					if(globals.DEBUGGING)
+						Console.WriteLine("shortname was not found, section name is " + new string(s_name));
 					//Console.WriteLine("the value of the first four bytes was " + headVal + "\n\n");
 				}
 

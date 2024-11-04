@@ -160,12 +160,14 @@ namespace lInker
 			res.AddRange(writable);
 
 
-			foreach(string key in mergedSections.Keys)
+			if(globals.DEBUGGING)
 			{
-				Console.WriteLine(key);
-				Console.WriteLine(key.Length);
+				foreach(string key in mergedSections.Keys)
+				{
+					Console.WriteLine(key);
+					Console.WriteLine(key.Length);
+				}
 			}
-			
 
 			uint sizeOfHeaders = (uint)(dataStart + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + Constants.OPTIONAL_HEADER_SIZE);
 			uint sizeOfImage = (uint)((sizeOfHeaders + sectionSizes + chars.Count));
