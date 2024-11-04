@@ -65,7 +65,7 @@ void Parser::operatorsHandler(int i)
 
 	wasKeyword = true;
 
-	if (currentParent->parent->token.type == TokenType::Open_Parentheses || Helper::vectorFind( { "++", "--" }, currentParent->token.value))
+	if (Helper::vectorFind({ TokenType::Term, TokenType::Open_Parentheses }, currentParent->parent->token.type) || Helper::vectorFind({ "++", "--" }, currentParent->token.value))
 		currentParent = currentParent->parent;
 }
 
@@ -130,7 +130,7 @@ void Parser::bodiesHandler(int i)
 
 		}
 
-		while (!Helper::vectorFind({ TokenType::Open_Body, TokenType::Open_Parentheses, TokenType::Function_Definition, TokenType::Loop, TokenType::Condition, TokenType::Arguments }, currentParent->token.type))
+		while (!Helper::vectorFind({ TokenType::Open_Body, TokenType::Term, TokenType::Function_Definition, TokenType::Loop, TokenType::Condition, TokenType::Arguments }, currentParent->token.type))
 			currentParent = currentParent->parent;
 
 		currentParent = currentParent->parent;
@@ -146,7 +146,7 @@ void Parser::bodiesHandler(int i)
 	
 	TokenTreeNode* child = currentParent->children.back();
 
-	if (Helper::vectorFind({ TokenType::Open_Parentheses, TokenType::Open_Body }, tokens[i].type) || Helper::vectorFind(keywords, tokens[i].value))
+	if (Helper::vectorFind({ TokenType::Open_Parentheses, TokenType::Open_Body, TokenType::Term }, tokens[i].type) || Helper::vectorFind(keywords, tokens[i].value))
 	{
 		currentParent = child;
 
@@ -175,7 +175,7 @@ void Parser::operandsHandler(int& i)
 		currentParent->addChild(newTerm);
 		currentParent = newTerm;
 
-		newTerm = new TokenTreeNode(TokenType::Open_Parentheses, "(", false, currentParent->line);
+		newTerm = new TokenTreeNode(TokenType::Term, "(", false, currentParent->line);
 		currentParent->addChild(newTerm);
 		currentParent = newTerm;
 
@@ -199,7 +199,7 @@ void Parser::operandsHandler(int& i)
 		currentParent->addChild(newTerm);
 		currentParent = newTerm;
 
-		newTerm = new TokenTreeNode(TokenType::Open_Parentheses, "(", false, currentParent->line);
+		newTerm = new TokenTreeNode(TokenType::Term, "(", false, currentParent->line);
 		currentParent->addChild(newTerm);
 		currentParent = newTerm;
 
@@ -444,6 +444,9 @@ TokenTreeNode* Parser::parse(std::vector<Token> t, int from, int to)
 					currentParent = currentParent->parent;
 			}
 
+			if (tokens[i].type == TokenType::Open_Parentheses && i - 1 > 0 && tokens[i - 1].type == TokenType::Condition)
+				tokens[i].type = TokenType::Term;
+
 			TokenTreeNode* child = new TokenTreeNode(tokens[i].type, tokens[i].value, false, line);
 			currentParent->addChild(child);
 
@@ -467,7 +470,7 @@ TokenTreeNode* Parser::parse(std::vector<Token> t, int from, int to)
 
 		if (isFor)
 		{
-			if (tokens[i].type == TokenType::Open_Parentheses)
+			if (tokens[i].type == TokenType::Open_Parentheses || tokens[i].type == TokenType::Term)
 				tempParentheses++;
 
 			if (tokens[i].type == TokenType::Close_Parentheses)
