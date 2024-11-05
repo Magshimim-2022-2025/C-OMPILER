@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+using System;
 
 namespace lInker
 {
@@ -25,17 +26,76 @@ namespace lInker
 		}
 	}
 
-	// struct COFF_OPT_HEADER
-	// {
-	// 	public readonly ushort 		magic;          /* Magic Number                    */
-	// 	public readonly ushort 		vstamp;         /* Version stamp                   */
-	// 	public readonly ulong 		tsize;          /* Text size in bytes              */
-	// 	public readonly ulong 		dsize;          /* Initialised data size           */
-	// 	public readonly ulong 		bsize;          /* Uninitialised data size         */
-	// 	public readonly ulong 		entry;          /* Entry point                     */
-	// 	public readonly ulong 		text___main;     /* Base of Text used for this file */
-	// 	public readonly ulong 		data___main;     /* Base of Data used for this file */
-	// }
+
+	struct COFF_OPT_HEADER
+	{
+		public readonly ushort 		magic;          	/* Magic Number                    */
+		public readonly byte 		majorLinker;		/* the major linker version */
+		public readonly byte 		minorLinker;		/* the minor linker version */
+		public readonly uint 		tsize;          	/* Text size in bytes              */
+		public readonly uint 		dsize;          	/* Initialised data size           */
+		public readonly uint 		bsize;          	/* Uninitialised data size         */
+		public readonly uint 		entry;          	/* Entry point                     */
+		public readonly uint 		text___main;    	/* Base of Text used for this file */
+		public readonly uint 		data___main;    	/* Base of Data used for this file */
+		public readonly uint 		ImageBase;			/* Preferred address of first byte when loaded into memory */
+		public readonly uint 		SectionAlignment;	/* section padding */
+		public readonly uint 		FileAlignment;		/* file padding */
+		public readonly ushort 		MajorOSVersion;		/* major os version num */
+		public readonly ushort 		MinorOSVersion;		/* minor os version num */
+		public readonly ushort 		MajorImageVersion;	/* major version num of program */
+		public readonly ushort 		MinorImageVersion;	/* minor version num of program */
+		public readonly ushort 		MajorSubsystemVer;  /* major subsystem version */
+		public readonly ushort 		MinorSubsystemVer; 	/* minor subsystem version */
+		public readonly uint 		Win32Version;		/* must be zero */
+		public readonly uint		ImageSize;			/* size of the entire image */
+		public readonly uint 		HeadersSize;		/* size of the headers */
+		public readonly uint 		checksum;			/* not checked for regular programs, ignorable */
+		public readonly ushort 		subsytem;			/* see https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#windows-subsystem */
+		public readonly ushort 		DLLChars;			/* see https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#dll-characteristics */
+		public readonly uint 		StackRsrvSize;		/* the size of the stack to reserve */
+		public readonly uint 		StackCommitSize;	/* the size of the stack to commit */
+		public readonly uint 		HeapRsrvSize;		/* the size of the heap to reserve */
+		public readonly uint 		HeapCommitSize;		/* the size of the heap to commit */
+		public readonly uint 		LoaderFlags;		/* must be zero */
+		public readonly uint 		RVANumAndSizes; 	/* leave blank */
+
+
+		public COFF_OPT_HEADER(ushort magic, byte majorLinker, byte minorLinker, uint tsize, uint dsize, uint bsize, uint entry, uint text___main, uint data___main, uint ImageBase, uint SectionAlignment, uint FileAlignment, ushort MajorOSVersion, ushort MinorOSVersion, ushort MajorImageVersion, ushort MinorImageVersion, ushort MajorSubsystemVer, ushort MinorSubsystemVer, uint Win32Version, uint ImageSize, uint HeadersSize, uint checksum, ushort subsytem, ushort DLLChars, uint StackRsrvSize, uint StackCommitSize, uint HeapRsrvSize, uint HeapCommitSize, uint LoaderFlags, uint RVANumAndSizes)
+		{
+			this.magic	 			= magic;      
+			this.majorLinker 		= majorLinker;
+			this.minorLinker 		= minorLinker;
+			this.tsize				= tsize;      
+			this.dsize				= dsize;      
+			this.bsize				= bsize;      
+			this.entry				= entry;      
+			this.text___main		= text___main;
+			this.data___main		= data___main;
+			this.ImageBase 			= ImageBase;			
+			this.SectionAlignment 	= SectionAlignment;	
+			this.FileAlignment 		= FileAlignment;		
+			this.MajorOSVersion 	= MajorOSVersion;		
+			this.MinorOSVersion 	= MinorOSVersion;		
+			this.MajorImageVersion 	= MajorImageVersion;	
+			this.MinorImageVersion 	= MinorImageVersion;	
+			this.MajorSubsystemVer 	= MajorSubsystemVer;  
+			this.MinorSubsystemVer 	= MinorSubsystemVer; 	
+			this.Win32Version	 	= Win32Version;		
+			this.ImageSize 			= ImageSize;			
+			this.HeadersSize 		= HeadersSize;		
+			this.checksum 			= checksum;			
+			this.subsytem 			= subsytem;			
+			this.DLLChars 			= DLLChars;			
+			this.StackRsrvSize 		= StackRsrvSize;		
+			this.StackCommitSize 	= StackCommitSize;	
+			this.HeapRsrvSize 		= HeapRsrvSize;		
+			this.HeapCommitSize 	= HeapCommitSize;		
+			this.LoaderFlags 		= LoaderFlags;		
+			this.RVANumAndSizes 	= RVANumAndSizes; 	
+		}
+	}
+
 
 	// size : 30
 	struct COFF_SECTION_HEADER
@@ -107,7 +167,7 @@ namespace lInker
 			content = contentArr;
 		}
 
-		public COFF_SECTION Merge(COFF_SECTION other)
+		public Tuple<COFF_SECTION, int> Merge(COFF_SECTION other)
 		{
         	// Validate input
 			if (new string(hdr.s_name) != new string(other.hdr.s_name))
@@ -119,18 +179,6 @@ namespace lInker
 			if (!IsMergeable(other))
 			{
 				throw new ArgumentException("Sections cannot be merged.");
-			}
-
-			int skip = 0;
-			for(int i = 0; i < (hdr.s_size > other.hdr.s_size ? hdr.s_size : other.hdr.s_size); i++)
-			{
-				if(i < hdr.s_size && i < other.hdr.s_size)
-				{
-					if(content[i] == other.content[i])
-					{
-						skip++;
-					}
-				}
 			}
 
         	// Create a new section with merged content
@@ -150,12 +198,12 @@ namespace lInker
 			COFF_SECTION_HEADER mergedHeader = hdr;
 			mergedHeader.s_size += other.hdr.s_size;
 
-			return new COFF_SECTION(mergedHeader, mergedContent);
+			return new (new COFF_SECTION(mergedHeader, mergedContent), other.content.Length + skip);
 		}
 
 		private bool IsMergeable(COFF_SECTION other)
 		{
-        	return !other.content.SequenceEqual(this.content); // Assuming sections are always mergeable for simplicity
+        	return !other.content.SequenceEqual(this.content);
         }
 
         public override string ToString()

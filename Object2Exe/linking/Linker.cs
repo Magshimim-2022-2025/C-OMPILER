@@ -1,4 +1,5 @@
 using System.Linq;
+using System;
 
 namespace lInker
 {
@@ -10,11 +11,12 @@ namespace lInker
 			List<byte> res = new();
 
 			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
+			Dictionary<string, int> offsets = new();
 			// TODO: 
 			// merge mergable sections - done
 			// throw errors for undefined stuff - done
-			// create the output file - doing
-			// return it's content as bytes - doing
+			// create the output file - done
+			// return it's content as bytes - done
 
 			if(input.Length == 0)
 			{
@@ -26,6 +28,7 @@ namespace lInker
 			Dictionary<string, COFF_SECTION> mergedSections = new();
 			foreach (COFFObjectFile file in input)
 			{
+
 				foreach (COFF_SECTION section in file.sections)
 				{
 					string sectionName = new(section.hdr.s_name);
@@ -36,8 +39,13 @@ namespace lInker
 						COFF_SECTION mergedSection = mergedSections[sectionName];
 						try
 						{
-							mergedSection = mergedSection.Merge(section);
+							Tuple<COFF_SECTION, int> n_sec = mergedSection.Merge(section);
+							mergedSection = n_sec.Item1;
 							mergedSections[sectionName] = mergedSection;
+
+							if(sectionName == ".text\0\0\0")							
+								offsets.Add(file.filename, n_sec.Item2);
+							
 							if(globals.DEBUGGING)
 							{
 								Console.WriteLine(String.Format("the two {0} sections have been merged! their content and values are now the following: \n", new string(mergedSection.hdr.s_name)));
@@ -64,6 +72,7 @@ namespace lInker
 
 			#region extract symtable		
 			
+			uint offset = 0;
 			foreach(COFFObjectFile file in input)
 			{
 				foreach(SYM_TREE_ENTRY entry in file.SymTree)
@@ -71,20 +80,41 @@ namespace lInker
 					string sectName = "";
 					int index = 0;
 					string entryName = new string(entry.n_name);
-					if(entry.n_scnum != 0 && entry.n_scnum != 65534)
+					if(entry.n_scnum != 0 && entry.n_scnum != 65534 && entry.n_scnum < file.sections.Count + 1)
 					{
 						// if theres a definition, change it from the local file to the global file defs
-						if(globals.DEBUGGING)
+						if(globals.DEBUGGING){
+							Console.WriteLine("running on symbol " + entryName);
 							Console.WriteLine(String.Format("attempting to get section in location {0}, max is {1}", entry.n_scnum, file.sections.Count));
-						
+						}
+		
 
 						sectName = new string(file.sections[entry.n_scnum - 1].hdr.s_name);
 						index = Helper.keyToIndex(mergedSections, sectName);
 						
+						if(sectName == ".text\0\0\0")
+						{
+							try
+							{
+								offset += (uint) offsets[file.filename];
+							}
+							catch(Exception ex)
+							{
+								// we are in the first file, it was not chained to anything thus offset is zero and its not in the offsets table
+								offset = 0;
+								Console.WriteLine(ex);
+							}
+						}
+
 						if(globals.DEBUGGING)
 							Console.WriteLine("got new index, it's " + index);						
 
 					}
+
+					// TODO for symbol changing location due to file joining
+					// create a table for offset for file name
+					// update file name when encountered while looping over symbols
+					// update based on file name offset
 
 					if(symTree.ContainsKey(entryName))
 					{
@@ -93,7 +123,7 @@ namespace lInker
 						{
 							symTree[entryName] = new(
 								entry.n_name,
-								entry.n_value,
+								entry.n_value + offset,
 							 	(ushort)index,
 							 	entry.n_type,
 							 	entry.n_sclass,
@@ -105,9 +135,24 @@ namespace lInker
 					}
 					else
 					{
-						symTree.Add(entryName, entry);
+						if(entry.n_scnum != 65534 && entry.n_type != 0)
+							symTree.Add(entryName, entry);
 					}
 				}
+			}
+
+			#endregion
+
+			#region extract string table
+			List<byte> chars = new();
+			int charSizeCount = 0;
+			foreach(COFFObjectFile file in input)
+			{
+				foreach(char ch in file.strings)
+				{
+					chars.Add((byte)ch);
+				}
+				charSizeCount += file.strings.Length;
 			}
 
 			#endregion
@@ -136,16 +181,44 @@ namespace lInker
 			
 			
 			// create the file header
-			long symtableptr = dataStart + Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
-			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, 0, 0, Constants.FILE_FLAGS);
+			long symtableptr = dataStart + Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
+			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, (uint)symTree.Keys.Count, Constants.OPTIONAL_HEADER_SIZE, Constants.FILE_FLAGS);
 			dataStart += Constants.EXECUTABLE_FILE_HEADER_SIZE;
+
 
 			// write the file header to a table
 			byte[] writable = Helper.GetWritable(hdr);
 			res.AddRange(writable);
 
+
+			if(globals.DEBUGGING)
+			{
+				foreach(string key in mergedSections.Keys)
+				{
+					Console.WriteLine(key);
+					Console.WriteLine(key.Length);
+				}
+			}
+
+			uint sizeOfHeaders = (uint)(dataStart + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + Constants.OPTIONAL_HEADER_SIZE);
+			uint sizeOfImage = (uint)((sizeOfHeaders + sectionSizes + chars.Count));
+
+			uint codeSize = mergedSections[".text\0\0\0"].hdr.s_size;
+			uint dataSize = mergedSections[".data\0\0\0"].hdr.s_size;
+
+			uint dataSectionStartLocation = (uint)(dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count);
+
+			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, codeSize, dataSize, 0, dataSectionStartLocation, dataSectionStartLocation, 0, 0x400000, 1, 1, 4, 0, 1, 0, 4, 0, 0, sizeOfImage, sizeOfHeaders, 0, 3, 0, 0x200000, 0x1000, 0x100000, 0x1000, 0, 0);
+			writable = Helper.GetWritable(opthdr);
+			res.AddRange(writable);
+			dataStart += Constants.OPTIONAL_HEADER_SIZE;
+			
+//			res.AddRange([0x0B, 0x01]);
+
 			// set the start of the data to be after the section headers
 			dataStart += Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
+
+
 
 			// create and write all the section headers
 			foreach(COFF_SECTION section in mergedSections.Values.ToList())
@@ -155,7 +228,7 @@ namespace lInker
 				// then add it to the bytes
 				long scnptr = dataStart;
 
-				COFF_SECTION_HEADER nHdr = new(section.hdr.s_name, 0, 0, section.hdr.s_size, (uint)scnptr, 0, 0, 0, 0, section.hdr.s_flags);
+				COFF_SECTION_HEADER nHdr = new(section.hdr.s_name, section.hdr.s_size, (uint)scnptr, section.hdr.s_size, (uint)scnptr, 0, 0, 0, 0, section.hdr.s_flags);
 				res.AddRange(Helper.GetWritable(nHdr));
 				dataStart += (int)section.hdr.s_size;
 			}
@@ -167,12 +240,15 @@ namespace lInker
 			// write the symbol table
 			foreach(KeyValuePair<string, SYM_TREE_ENTRY> entry in symTree)
 			{
+				// this is extremely specific and I do not remember what the problem here is, it works though so do not touch
 				if(entry.Value.n_scnum == 0 && entry.Value.n_type == 32 && !new string(entry.Value.n_name).Equals("___main"))
 				{
 				 	/*throw new System.Exception*/ Console.WriteLine(String.Format("lInkErr3 - symbol is not defined for symbol {0}", new string(entry.Value.n_name)));
 					globals.COULD_NOT_FINISH = true;
 				}
 
+				if(globals.DEBUGGING)
+					Console.WriteLine("" + new string(entry.Value.n_name) + "\t\t-\t" + entry.Value.n_value + "\t\t-\t" + entry.Value.n_scnum);
 				res.AddRange(Helper.GetWritable(entry.Value));
 				dataStart += 18;
 			}
@@ -181,17 +257,7 @@ namespace lInker
 			// parse shortnames properly - really not needed
 			// fix shortnames and string offsets changing due to linking and string tables moving - eventually would happen, also does not matter
 
-			List<byte> chars = new();
-			int charSizeCount = 0;
-			foreach(COFFObjectFile file in input)
-			{
-				foreach(char ch in file.strings)
-				{
-					chars.Add((byte)ch);
-				}
-				charSizeCount += file.strings.Length;
-			}
-
+			// write the string table
 			res.AddRange(BitConverter.IsLittleEndian ? BitConverter.GetBytes(charSizeCount) : BitConverter.GetBytes(charSizeCount).Reverse());
 			res.AddRange(chars);
 
