@@ -182,23 +182,16 @@ namespace lInker
 			}
 
         	// Create a new section with merged content
-			byte[] mergedContent = new byte[hdr.s_size + other.hdr.s_size - skip + 1];
+			byte[] mergedContent = new byte[hdr.s_size + other.hdr.s_size + 1];
 			Buffer.BlockCopy(content, 0, mergedContent, 0, (int)hdr.s_size);
-			if(skip < other.content.Length)
-			{
-				Buffer.BlockCopy(other.content, skip, mergedContent, (int)hdr.s_size, (int)other.hdr.s_size - skip);				
-			}
-			else
-			{
-				Console.WriteLine("ok, something is seriously messed up, I am not continuing. this was written in merge - COFF_SECTION");
-				throw new System.Exception("we are not continuing this call.");
-			}
+			Buffer.BlockCopy(other.content, 0, mergedContent, (int)hdr.s_size, (int)other.hdr.s_size);				
+
 
         	// Update the header with the merged section's information
 			COFF_SECTION_HEADER mergedHeader = hdr;
 			mergedHeader.s_size += other.hdr.s_size;
 
-			return new (new COFF_SECTION(mergedHeader, mergedContent), other.content.Length + skip);
+			return new (new COFF_SECTION(mergedHeader, mergedContent), other.content.Length);
 		}
 
 		private bool IsMergeable(COFF_SECTION other)
