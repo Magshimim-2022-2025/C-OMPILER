@@ -10,8 +10,8 @@ namespace lInker
 		public const byte EXECUTABLE_FILE_HEADER_SIZE = 20;
 		public const ushort FILE_FLAGS = 0x303;
 		public const byte OPTIONAL_HEADER_SIZE = 96;
-		public const ushort HEADER_PADDING = 10; // the final size of headers in the file will be a multiple of HEADER_PADDING
-		public const ushort SECTION_PADDING = 100; // the final size of each section will be a multiple of SECTION_PADDING 
+		public const ushort FILE_PADDING = 1; // this should be set to PAGE SIZE
+		public const ushort SECTION_PADDING = 1; // the final size of each section will be a multiple of SECTION_PADDING 
 	}	
 
 }
