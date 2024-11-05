@@ -181,18 +181,6 @@ namespace lInker
 				throw new ArgumentException("Sections cannot be merged.");
 			}
 
-			int skip = 0;
-			for(int i = 0; i < (hdr.s_size > other.hdr.s_size ? hdr.s_size : other.hdr.s_size); i++)
-			{
-				if(i < hdr.s_size && i < other.hdr.s_size)
-				{
-					if(content[i] == other.content[i])
-					{
-						skip++;
-					}
-				}
-			}
-
         	// Create a new section with merged content
 			byte[] mergedContent = new byte[hdr.s_size + other.hdr.s_size - skip + 1];
 			Buffer.BlockCopy(content, 0, mergedContent, 0, (int)hdr.s_size);
