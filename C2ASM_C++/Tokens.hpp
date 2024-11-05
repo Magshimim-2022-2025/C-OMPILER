@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Helper.hpp"
+
 #include <iostream>
 #include <string>
 #include <vector>
@@ -157,7 +159,7 @@ class TokenTreeNode
 			if (ttn == nullptr || ttn->parent == nullptr)
 				return false;
 
-			if (ttn->token.type == TokenType::Open_Body && (ttn->parent->token.type == TokenType::Loop || ttn->parent->token.type == TokenType::Condition))
+			if (ttn->token.type == TokenType::Open_Body && Helper::vectorFind({ TokenType::Loop, TokenType::Condition },ttn->parent->token.type))
 				return true;
 
 			return inBody(ttn->parent);
