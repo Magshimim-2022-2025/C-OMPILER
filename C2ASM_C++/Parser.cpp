@@ -330,50 +330,53 @@ TokenTreeNode* Parser::parse(std::vector<Token> t, int from, int to)
 
 	tokens = t;
 
-	for (auto& token : tokens)
+	if (to == -1)
 	{
-		switch (token.type)
+		for (auto& token : tokens)
 		{
-		case TokenType::Open_Body:
-			curledParentheses++;
-			break;
+			switch (token.type)
+			{
+			case TokenType::Open_Body:
+				curledParentheses++;
+				break;
 
-		case TokenType::Close_Body:
-			curledParentheses--;
-			break;
+			case TokenType::Close_Body:
+				curledParentheses--;
+				break;
 
-		case TokenType::Open_Parentheses:
-			parentheses++;
-			break;
+			case TokenType::Open_Parentheses:
+				parentheses++;
+				break;
 
-		case TokenType::Close_Parentheses:
-			parentheses--;
-			break;
+			case TokenType::Close_Parentheses:
+				parentheses--;
+				break;
 
-		case TokenType::Open_Bracket:
-			brakets++;
-			break;
+			case TokenType::Open_Bracket:
+				brakets++;
+				break;
 
-		case TokenType::Close_Bracket:
-			brakets--;
-			break;
+			case TokenType::Close_Bracket:
+				brakets--;
+				break;
 
-		default:
-			break;
+			default:
+				break;
+			}
 		}
+
+		if (parentheses != 0)
+			throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? ")" : "(") + " in your code!");
+
+		if (curledParentheses != 0)
+			throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? "}" : "{") + " in your code!");
+
+		if (brakets != 0)
+			throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? "]" : "[") + " in your code!");
+
+		if (parentheses != 0 || curledParentheses != 0 || brakets != 0)
+			return currentParent;
 	}
-
-	if (parentheses != 0)
-		throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? ")" : "(") + " in your code!");
-
-	if (curledParentheses != 0)
-		throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? "}" : "{") + " in your code!");
-
-	if (brakets != 0)
-		throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? "]" : "[") + " in your code!");
-
-	if (parentheses != 0 || curledParentheses != 0 || brakets != 0)
-		return currentParent;
 
 	std::vector<std::string> twoChildren = operators;
 	twoChildren.insert(twoChildren.end(), comparisonOperators.begin(), comparisonOperators.end());
