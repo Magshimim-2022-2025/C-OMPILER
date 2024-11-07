@@ -30,6 +30,7 @@ class Parser
 		static void findAssignmentErrors(TokenTreeNode* tempParent, TokenType type);
 
 		static void definitionsHander(int i);
+		static void callingHandler(int i);
 		static void operatorsHandler(int i);
 		static void bodiesHandler(int i);
 		static void operandsHandler(int& i);

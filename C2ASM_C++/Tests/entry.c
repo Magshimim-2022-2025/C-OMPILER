@@ -4,7 +4,8 @@ int main()
 {
     int a = A;
 
-    if ((a < 15 || a < 10) && a == 0)
+    a();
+    if (a < 15 || a < 10)
         return 5;
 
     return 0;
