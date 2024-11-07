@@ -32,6 +32,11 @@ namespace lInker
 
 
 			new Linker().link(files.ToArray());
+
+			if(!globals.COULD_NOT_FINISH)
+			{
+				Console.WriteLine("your executable has been created!");
+			}
 		}
 	}
 }

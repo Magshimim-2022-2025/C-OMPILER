@@ -102,7 +102,8 @@ namespace lInker
 							{
 								// we are in the first file, it was not chained to anything thus offset is zero and its not in the offsets table
 								offset = 0;
-								Console.WriteLine(ex);
+								if(globals.DEBUGGING)
+									Console.WriteLine(ex);
 							}
 						}
 
@@ -206,7 +207,7 @@ namespace lInker
 			uint codeSize = mergedSections[".text\0\0\0"].hdr.s_size;
 			uint dataSize = mergedSections[".data\0\0\0"].hdr.s_size;
 
-			uint dataSectionStartLocation = (uint)(dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count);
+			uint dataSectionStartLocation = (uint)(dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count) + symTree["_main\0\0\0"].n_value;
 
 			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, codeSize, dataSize, 0, dataSectionStartLocation, dataSectionStartLocation, 0, 0x400000, Constants.FILE_PADDING, Constants.SECTION_PADDING, 4, 0, 1, 0, 4, 0, 0, sizeOfImage, sizeOfHeaders, 0, 3, 0, 0x200000, 0x1000, 0x100000, 0x1000, 0, 0);
 			writable = Helper.GetWritable(opthdr);

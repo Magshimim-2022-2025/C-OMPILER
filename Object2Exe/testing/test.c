@@ -3,12 +3,12 @@
 
 int printf (const char * any, ...)
 {
-	return 10;
+	return calc(15, 17);
 }
 
 int main(void)
 {
 	printf("hello, world!");
 	printf("%d", calc(15, 17));
-	return 10;
+	return calc(15, 17);
 }
