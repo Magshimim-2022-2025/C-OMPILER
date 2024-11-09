@@ -7,24 +7,16 @@ using System.Text;
 
 namespace lInker
 {
-	class COFFObjectFile : IObjectFile
+	class COFFObjectFile(string path) : IObjectFile
 	{
-		string path = "";
-		public COFF_FILE_HEADER hdr{get; set;}
-		public List<COFF_SECTION> sections{get; set;}
-		public List<SYM_TREE_ENTRY> SymTree{get; set;}
-		public char[] strings;
-		public string filename;
-		
-		public COFFObjectFile(string path)
-		{
-			this.hdr 	 	= new(0,0,0,0,0,0,0);
-			this.sections 	= new();
-			this.path 		= path;
-		}
+		string path = path;
+        public COFF_FILE_HEADER hdr { get; set; } = new(0, 0, 0, 0, 0, 0, 0);
+        public List<COFF_SECTION> sections { get; set; } = [];
+        public List<SYM_TREE_ENTRY> SymTree { get; set; } = [];
+        public char[] strings = [];
+		public string filename = "";
 
-
-		public void parse()
+        public void parse()
 		{
 			#region extract file header 
 
@@ -32,7 +24,7 @@ namespace lInker
 			int offset = 0;
 
     		// read the first 20 bytes of the file into file_header array
-			using (FileStream fsSource = new FileStream(this.path, FileMode.Open, FileAccess.Read))
+			using (FileStream fsSource = new(this.path, FileMode.Open, FileAccess.Read))
 			{
     			int n = fsSource.Read(file_header, 0, 20);
 			}
@@ -67,6 +59,7 @@ namespace lInker
 
 			// read bytes into the array
 			var tableContent = new byte[((int)Constants.SYM_TABLE_ENTRY_SIZE * (int)this.hdr.f_nsyms)];
+
 			using (FileStream fsSource = new FileStream(this.path, FileMode.Open, FileAccess.Read))
 			{
 				fsSource.Seek(this.hdr.f_symptr, SeekOrigin.Begin); // skip to the table
@@ -74,12 +67,6 @@ namespace lInker
 			}
 			// parse the items from said array
 			this.SymTree = extractSymTable(tableContent, this.hdr.f_nsyms, ref offset);
-			
-			#endregion
-
-			#region extract relocation table
-
-			
 			
 			#endregion
 
@@ -99,7 +86,7 @@ namespace lInker
 				byte[] length = new byte[4];
 				fsSource.Seek(startPtr, SeekOrigin.Begin); // skip to the table
     			int n = fsSource.Read(length, 0, 4); // read it
-				size = Helper.extractInt(length, ref tmp);
+				size = Helper.ExtractInt(length, ref tmp);
 			}
 
 			res = new byte[size];
@@ -116,13 +103,13 @@ namespace lInker
 			{
 				actualRes[i] = (char)letter;
 				
-				if(globals.DEBUGGING)
+				if(Globals.DEBUGGING)
 					Console.Write((char)letter);
 				
 				i++;
 			}
 
-			if(globals.DEBUGGING)
+			if(Globals.DEBUGGING)
 			{
 				Console.WriteLine();
 				Console.WriteLine("strings table size : " + size);
@@ -146,19 +133,19 @@ namespace lInker
 
 			#region file header info extraction
 			// extract info from the header, see https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#coff-file-header-object-and-image
-			f_magic = Helper.extractUshort(fileHeader, ref offset);
-			f_nscns = Helper.extractUshort(fileHeader, ref offset);
-			f_timdat = Helper.extractInt(fileHeader, ref offset);
-			f_symptr = Helper.extractInt(fileHeader, ref offset);
-			f_nsyms = Helper.extractInt(fileHeader, ref offset);
-			f_opthdr = Helper.extractUshort(fileHeader, ref offset);
-			f_flags = Helper.extractUshort(fileHeader, ref offset);
+			f_magic = Helper.ExtractUshort(fileHeader, ref offset);
+			f_nscns = Helper.ExtractUshort(fileHeader, ref offset);
+			f_timdat = Helper.ExtractInt(fileHeader, ref offset);
+			f_symptr = Helper.ExtractInt(fileHeader, ref offset);
+			f_nsyms = Helper.ExtractInt(fileHeader, ref offset);
+			f_opthdr = Helper.ExtractUshort(fileHeader, ref offset);
+			f_flags = Helper.ExtractUshort(fileHeader, ref offset);
 			#endregion
 
 			#region file header info debugging output
 			// print all the values we just extracte to the screen
 			
-			if(globals.DEBUGGING)
+			if(Globals.DEBUGGING)
 			{
 				Console.WriteLine("magic : " + f_magic);			
 				Console.WriteLine("number of sections : " + f_nscns);			
@@ -197,9 +184,9 @@ namespace lInker
 
 				// extract vars
 				n_name = Encoding.ASCII.GetString(tableContent.Skip(offset).Take(8).ToArray()).ToCharArray(); offset += 8;
-				n_value = Helper.extractInt(tableContent, ref offset);
-				n_scnum = Helper.extractUshort(tableContent, ref offset);
-				n_type = Helper.extractUshort(tableContent, ref offset);
+				n_value = Helper.ExtractInt(tableContent, ref offset);
+				n_scnum = Helper.ExtractUshort(tableContent, ref offset);
+				n_type = Helper.ExtractUshort(tableContent, ref offset);
 				n_sclass = tableContent[offset++];
 				n_numaux = tableContent[offset++];
 
@@ -207,7 +194,7 @@ namespace lInker
 				if(i == 1)
 				{
 					this.filename = new string(n_name);
-					if(globals.DEBUGGING)
+					if(Globals.DEBUGGING)
 						Console.WriteLine("SET FILENAME TO " + this.filename);
 				}
 				
@@ -220,29 +207,29 @@ namespace lInker
 				}
 
 				int tmp = 0;
-				bool allZeroes = (Helper.extractInt(nameAsBytes.ToArray(), ref tmp) == 0);
+				bool allZeroes = (Helper.ExtractInt(nameAsBytes.ToArray(), ref tmp) == 0);
 
 				// shortname!
 				if(allZeroes)
 				{
-					uint StringsOffset = Helper.extractInt(nameAsBytes.ToArray(), ref tmp);
+					uint StringsOffset = Helper.ExtractInt(nameAsBytes.ToArray(), ref tmp);
 					for(int o = 0; o < 8; o++)
 					{
 						try
 						{
-							if(globals.DEBUGGING)
+							if(Globals.DEBUGGING)
 								Console.WriteLine(StringsOffset + o);
 							
 							n_name[o] = this.strings[StringsOffset + o];
 						}
-						catch(System.Exception ex)
+						catch(System.Exception)
 						{
-							if(globals.DEBUGGING)
+							if(Globals.DEBUGGING)
 								Console.WriteLine("oops, there was a problem parsing this short name... the original name was empty prolly");
 						}
 					}
 					
-					if(globals.DEBUGGING)
+					if(Globals.DEBUGGING)
 					{
 						foreach(char ch in n_name)
 						{
@@ -255,7 +242,7 @@ namespace lInker
 				#region debugging output
 				
 				// print vars
-				if(globals.DEBUGGING)
+				if(Globals.DEBUGGING)
 				{
 					Console.WriteLine("Symbol Name \t\t: " + new string(n_name));
 					Console.WriteLine("Symbol Value \t\t: " + n_value);
@@ -291,20 +278,20 @@ namespace lInker
 				uint		s_flags;	/* Flags for this section */
 
 				s_name 		= Encoding.ASCII.GetString(headersBytes.Skip(offset).Take(8).ToArray()).ToCharArray(); offset += 8;
-				s_paddr 	= Helper.extractInt(headersBytes, ref offset);
-				s_vaddr 	= Helper.extractInt(headersBytes, ref offset);
-				s_size 		= Helper.extractInt(headersBytes, ref offset);
-				s_scnptr 	= Helper.extractInt(headersBytes, ref offset);
-				s_relptr 	= Helper.extractInt(headersBytes, ref offset);
-				s_lnnoptr 	= Helper.extractInt(headersBytes, ref offset);
-				s_nreloc 	= Helper.extractUshort(headersBytes, ref offset);
-				s_nlnno	 	= Helper.extractUshort(headersBytes, ref offset);
-				s_flags	 	= Helper.extractInt(headersBytes, ref offset);
+				s_paddr 	= Helper.ExtractInt(headersBytes, ref offset);
+				s_vaddr 	= Helper.ExtractInt(headersBytes, ref offset);
+				s_size 		= Helper.ExtractInt(headersBytes, ref offset);
+				s_scnptr 	= Helper.ExtractInt(headersBytes, ref offset);
+				s_relptr 	= Helper.ExtractInt(headersBytes, ref offset);
+				s_lnnoptr 	= Helper.ExtractInt(headersBytes, ref offset);
+				s_nreloc 	= Helper.ExtractUshort(headersBytes, ref offset);
+				s_nlnno	 	= Helper.ExtractUshort(headersBytes, ref offset);
+				s_flags	 	= Helper.ExtractInt(headersBytes, ref offset);
 
 				#region dealing with shortnames
 
 				byte[] name_bytes = new byte[8];
-				if(globals.DEBUGGING)
+				if(Globals.DEBUGGING)
 					Console.WriteLine(s_name);
 
 				foreach (char ch in s_name)
@@ -323,16 +310,16 @@ namespace lInker
 					tmp = uint.Parse(s_name);
 					allZeroes = true;
 				}
-				catch(System.Exception ex)
+				catch(System.Exception)
 				{
-					if(globals.DEBUGGING)
+					if(Globals.DEBUGGING)
 						Console.WriteLine("not a shortname!");
 				}
 
 				if(allZeroes)
 				{
 					uint relOffset = tmp;
-					if(globals.DEBUGGING)
+					if(Globals.DEBUGGING)
 						Console.WriteLine("offset into string table is " + relOffset);
 
 					for(int o = 0; o < 8; o++)
@@ -341,25 +328,25 @@ namespace lInker
 						{
 							s_name[o] = (char)this.strings[relOffset + o];
 						}
-						catch(System.Exception ex)
+						catch(System.Exception)
 						{
 							s_name[o] = (char)0;
 
-							if(globals.DEBUGGING)
+							if(Globals.DEBUGGING)
 								Console.WriteLine(String.Format("error setting char {0} on section name, moving on...", o));
 						}
 					}
 				}
 				else
 				{
-					if(globals.DEBUGGING)
+					if(Globals.DEBUGGING)
 						Console.WriteLine("shortname was not found, section name is " + new string(s_name));
 					//Console.WriteLine("the value of the first four bytes was " + headVal + "\n\n");
 				}
 
 				#endregion
 
-				if(globals.DEBUGGING)
+				if(Globals.DEBUGGING)
 				{
 					Console.WriteLine("name  \t\t\t\t:" + new string(s_name));
 					Console.WriteLine("physical address \t\t: " + s_paddr);
@@ -381,7 +368,7 @@ namespace lInker
     				int n = fsSource.Read(content, 0, (int)s_size); // read all section headers
 				}
 
-				if(globals.DEBUGGING)
+				if(Globals.DEBUGGING)
 				{
 					Console.WriteLine("data is : ");
 					foreach(byte bite in content)
@@ -406,7 +393,6 @@ namespace lInker
 
 				foreach (var reloc in section.relocs)
 				{
-					
 					Console.WriteLine("r_vaddr: " + reloc.r_vaddr + "\tr_symndx: " + reloc.r_symndx + "\tr_type: " + reloc.r_type + "\tSymbol name: " + new string(SymTree[(int)reloc.r_symndx].n_name));
 				}
 				//
@@ -426,9 +412,9 @@ namespace lInker
 
 			for (int i = 0; i < s_nreloc; i++)
 			{
-				uint r_vaddr = Helper.extractInt(relocsBytes, ref offset);
-				uint r_symndx = Helper.extractInt(relocsBytes, ref offset);
-				ushort r_type = Helper.extractUshort(relocsBytes, ref offset);
+				uint r_vaddr = Helper.ExtractInt(relocsBytes, ref offset);
+				uint r_symndx = Helper.ExtractInt(relocsBytes, ref offset);
+				ushort r_type = Helper.ExtractUshort(relocsBytes, ref offset);
 
 				RELOCATION_ENTRY entry = new(r_vaddr, r_symndx, r_type);
 

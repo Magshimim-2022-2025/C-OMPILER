@@ -4,21 +4,21 @@ namespace lInker
 {
 	class Helper
 	{
-		public static uint extractInt(byte[] src, ref int offset)
+		public static uint ExtractInt(byte[] src, ref int offset)
 		{
 			uint temp = BitConverter.ToUInt32(src.Skip(offset).Take(Constants.LONG_SIZE).ToArray(), 0);
 			offset += Constants.INT_SIZE;
 			return temp;
 		}
 
-		public static ushort extractUshort(byte[] src, ref int offset)
+		public static ushort ExtractUshort(byte[] src, ref int offset)
 		{
 			ushort temp = BitConverter.ToUInt16(src.Skip(offset).Take(Constants.SHORT_SIZE).ToArray(), 0);
 			offset += Constants.SHORT_SIZE;
 			return temp;
 		}
 
-		public static int keyToIndex(Dictionary<string, COFF_SECTION> dict, string name)
+		public static int KeyToIndex(Dictionary<string, COFF_SECTION> dict, string name)
 		{
 			int counter = 1;
 
@@ -104,7 +104,7 @@ namespace lInker
 			
 			#region debugging output
 			
-			if(globals.DEBUGGING)
+			if(Globals.DEBUGGING)
 			{
 				Console.Write("your object as bytes : ");
 				foreach(byte bite in res)

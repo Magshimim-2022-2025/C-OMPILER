@@ -47,14 +47,14 @@ namespace lInker
 							if(sectionName == ".text\0\0\0")							
 								offsets.Add(file.filename, n_sec.Item2);
 							
-							if(globals.DEBUGGING)
+							if(Globals.DEBUGGING)
 							{
 								Console.WriteLine(String.Format("the two {0} sections have been merged! their content and values are now the following: \n", new string(mergedSection.hdr.s_name)));
 								Console.WriteLine(mergedSection);	
 								Console.WriteLine("\n\n");	
 							}
 						}
-						catch(System.Exception ex)
+						catch(System.Exception)
 						{
 							//Console.WriteLine("lInkErr4 - couldn't merge sections, probably because " + ex.Message);	
 							continue;
@@ -84,14 +84,14 @@ namespace lInker
 					if(entry.n_scnum != 0 && entry.n_scnum != 65534 && entry.n_scnum < file.sections.Count + 1)
 					{
 						// if theres a definition, change it from the local file to the global file defs
-						if(globals.DEBUGGING){
+						if(Globals.DEBUGGING){
 							Console.WriteLine("running on symbol " + entryName);
 							Console.WriteLine(String.Format("attempting to get section in location {0}, max is {1}", entry.n_scnum, file.sections.Count));
 						}
 		
 
 						sectName = new string(file.sections[entry.n_scnum - 1].hdr.s_name);
-						index = Helper.keyToIndex(mergedSections, sectName);
+						index = Helper.KeyToIndex(mergedSections, sectName);
 						
 						if(sectName == ".text\0\0\0")
 						{
@@ -103,12 +103,12 @@ namespace lInker
 							{
 								// we are in the first file, it was not chained to anything thus offset is zero and its not in the offsets table
 								offset = 0;
-								if(globals.DEBUGGING)
+								if(Globals.DEBUGGING)
 									Console.WriteLine(ex);
 							}
 						}
 
-						if(globals.DEBUGGING)
+						if(Globals.DEBUGGING)
 							Console.WriteLine("got new index, it's " + index);						
 
 					}
@@ -131,7 +131,7 @@ namespace lInker
 							 	entry.n_sclass,
 							 	(byte)((byte)entry.n_numaux + (byte)symTree[entryName].n_numaux)
 							);
-							if(globals.DEBUGGING)
+							if(Globals.DEBUGGING)
 								Console.WriteLine("old section index was " + entry.n_scnum + " and the new index is " + index); 
 						}
 					}
@@ -178,7 +178,7 @@ namespace lInker
 			// get the length of that list ( all content ) and print it to the screen
 			sectionSizes = (uint)values.Count;
 			
-			if(globals.DEBUGGING)
+			if(Globals.DEBUGGING)
 				Console.WriteLine("the bytes of the sections are sized " + sectionSizes);
 			
 			
@@ -193,7 +193,7 @@ namespace lInker
 			res.AddRange(writable);
 
 
-			if(globals.DEBUGGING)
+			if(Globals.DEBUGGING)
 			{
 				foreach(string key in mergedSections.Keys)
 				{
@@ -246,10 +246,10 @@ namespace lInker
 				if(entry.Value.n_scnum == 0 && entry.Value.n_type == 32 && !new string(entry.Value.n_name).Equals("___main"))
 				{
 				 	/*throw new System.Exception*/ Console.WriteLine(String.Format("lInkErr3 - symbol is not defined for symbol {0}", new string(entry.Value.n_name)));
-					globals.COULD_NOT_FINISH = true;
+					Globals.COULD_NOT_FINISH = true;
 				}
 
-				if(globals.DEBUGGING)
+				if(Globals.DEBUGGING)
 					Console.WriteLine("" + new string(entry.Value.n_name) + "\t\t-\t" + entry.Value.n_value + "\t\t-\t" + entry.Value.n_scnum);
 				res.AddRange(Helper.GetWritable(entry.Value));
 				dataStart += 18;
@@ -265,7 +265,7 @@ namespace lInker
 
 			#endregion
 
-			if(!globals.COULD_NOT_FINISH)
+			if(!Globals.COULD_NOT_FINISH)
 			{
 				using (var fs = new FileStream("output.exe", FileMode.Create, FileAccess.Write))
         		{

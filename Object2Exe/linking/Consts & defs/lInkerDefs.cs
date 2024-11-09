@@ -206,7 +206,7 @@ namespace lInker
 			COFF_SECTION_HEADER mergedHeader = hdr;
 			mergedHeader.s_size += other.hdr.s_size;
 
-			if(globals.DEBUGGING)
+			if(Globals.DEBUGGING)
 			{
 				Console.WriteLine("section name is " + new string(hdr.s_name));
 				Console.WriteLine("section size pre merge : " + (int)hdr.s_size);

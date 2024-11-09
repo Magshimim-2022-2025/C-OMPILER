@@ -13,7 +13,7 @@ namespace lInker
 					Console.WriteLine("please make sure you intended to enable verbose mode and you 100% understand what you are doing, there is going to be a lot of text in the screen soon, do your best to follow along and only read what you need. \n\npress any key to continue...");
 					Console.ReadKey();
 
-					globals.DEBUGGING = true;
+					Globals.DEBUGGING = true;
 				}
 			}
 
@@ -33,7 +33,7 @@ namespace lInker
 
 			new Linker().link(files.ToArray());
 
-			if(!globals.COULD_NOT_FINISH)
+			if(!Globals.COULD_NOT_FINISH)
 			{
 				Console.WriteLine("your executable has been created!");
 			}
