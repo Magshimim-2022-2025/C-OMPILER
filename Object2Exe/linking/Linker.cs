@@ -44,18 +44,17 @@ namespace lInker
 							mergedSection = n_sec.Item1;
 							mergedSections[sectionName] = mergedSection;
 
-							Console.WriteLine("Size: " + section.relocs.Count);
-
-							foreach (RELOCATION_ENTRY entry in section.relocs)
+							if (sectionName == ".text\0\0\0")
 							{
-								Console.WriteLine("STR: " + new string(file.SymTree[(int)entry.r_symndx].n_name));
-
-								if (!reloc.ContainsKey(new string(file.SymTree[(int)entry.r_symndx].n_name)))
+								foreach (RELOCATION_ENTRY entry in section.relocs)
 								{
-									reloc.Add(new string(file.SymTree[(int)entry.r_symndx].n_name), new());
+									if (!reloc.ContainsKey(new string(file.SymTree[(int)entry.r_symndx].n_name)))
+									{
+										reloc.Add(new string(file.SymTree[(int)entry.r_symndx].n_name), new());
+									}
+									
+									reloc[new string(file.SymTree[(int)entry.r_symndx].n_name)].Add((int)entry.r_vaddr + n_sec.Item2);
 								}
-								
-								reloc[new string(file.SymTree[(int)entry.r_symndx].n_name)].Add((int)entry.r_vaddr + n_sec.Item2);
 							}
 
 							if(sectionName == ".text\0\0\0")							
@@ -80,10 +79,10 @@ namespace lInker
 						// Add the section to the merged sections map
 						mergedSections.Add(sectionName, section);
 
-						foreach (RELOCATION_ENTRY entry in section.relocs)
+						if (sectionName == ".text\0\0\0")
+						{
+							foreach (RELOCATION_ENTRY entry in section.relocs)
 							{
-								Console.WriteLine("STR: " + new string(file.SymTree[(int)entry.r_symndx].n_name));
-
 								if (!reloc.ContainsKey(new string(file.SymTree[(int)entry.r_symndx].n_name)))
 								{
 									reloc.Add(new string(file.SymTree[(int)entry.r_symndx].n_name), new());
@@ -91,6 +90,7 @@ namespace lInker
 								
 								reloc[new string(file.SymTree[(int)entry.r_symndx].n_name)].Add((int)entry.r_vaddr);
 							}
+						}
 					}
 				}
 			}
@@ -204,8 +204,6 @@ namespace lInker
 			{
 				foreach (int num in pair.Value)
 				{
-					Console.WriteLine(pair.Key + ", " + pair.Value);
-
 					try
 					{
 						byte[] bytes = BitConverter.GetBytes(symTree[pair.Key].n_value - num);
@@ -224,7 +222,6 @@ namespace lInker
 			}
 
 			mergedSections[".text\0\0\0"] = new(mergedSections[".text\0\0\0"].hdr, content);
-			Console.WriteLine(content);
 
 			// merge all content bytes into a single list
 			uint sectionSizes = 0;
