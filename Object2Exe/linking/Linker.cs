@@ -12,7 +12,7 @@ namespace lInker
 
 			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
 			Dictionary<string, int> offsets = new();
-			Dictionary<string, int> reloc = new();
+			Dictionary<string, List<int>> reloc = new();
 
 			// TODO: 
 			// merge mergable sections - done
