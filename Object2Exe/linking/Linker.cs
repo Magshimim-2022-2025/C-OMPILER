@@ -12,6 +12,8 @@ namespace lInker
 
 			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
 			Dictionary<string, int> offsets = new();
+			Dictionary<string, int> reloc = new();
+
 			// TODO: 
 			// merge mergable sections - done
 			// throw errors for undefined stuff - done
@@ -28,7 +30,6 @@ namespace lInker
 			Dictionary<string, COFF_SECTION> mergedSections = new();
 			foreach (COFFObjectFile file in input)
 			{
-
 				foreach (COFF_SECTION section in file.sections)
 				{
 					string sectionName = new(section.hdr.s_name);
