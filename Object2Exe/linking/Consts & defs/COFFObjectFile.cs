@@ -57,6 +57,7 @@ namespace lInker
 				fsSource.Seek(offset, SeekOrigin.Begin); // skip to the start of the first section header
     			int n = fsSource.Read(headers_bytes, 0, ((int)Constants.SECTION_HEADER_SIZE * (int)this.hdr.f_nscns)); // read all section headers
 			}
+
 			#endregion
 
 			long fileOffsetToStringTable =this.hdr.f_symptr + ((int)Constants.SYM_TABLE_ENTRY_SIZE * (int)this.hdr.f_nsyms);
@@ -73,6 +74,12 @@ namespace lInker
 			}
 			// parse the items from said array
 			this.SymTree = extractSymTable(tableContent, this.hdr.f_nsyms, ref offset);
+			
+			#endregion
+
+			#region extract relocation table
+
+			
 			
 			#endregion
 
@@ -384,9 +391,51 @@ namespace lInker
 					Console.WriteLine();
 				}
 				
-				res.Add(new(new(s_name, s_paddr, s_vaddr, s_size, s_scnptr, s_relptr, s_lnnoptr, s_nreloc, s_nlnno, s_flags), content));
+				COFF_SECTION section = new(new(s_name, s_paddr, s_vaddr, s_size, s_scnptr, s_relptr, s_lnnoptr, s_nreloc, s_nlnno, s_flags), content);
+
+				//
+				var relocByte = new byte[Constants.RELOCATION_ENTRY_SIZE * s_nreloc];
+				
+				using (FileStream fsSource = new FileStream(this.path, FileMode.Open, FileAccess.Read))
+				{
+					fsSource.Seek(s_relptr, SeekOrigin.Begin); // skip to the table
+					int n = fsSource.Read(relocByte, 0, ((int)Constants.RELOCATION_ENTRY_SIZE * (int)s_nreloc)); // read it
+				}
+
+				section.relocs = extractRelocations(relocByte, s_nreloc);
+
+				foreach (var reloc in section.relocs)
+				{
+					
+					Console.WriteLine("r_vaddr: " + reloc.r_vaddr + "\tr_symndx: " + reloc.r_symndx + "\tr_type: " + reloc.r_type + "\tSymbol name: " + new string(SymTree[(int)reloc.r_symndx].n_name));
+				}
+				//
+
+				res.Add(section);
+
 			}
+
 			return res;
+		}
+
+		private List<RELOCATION_ENTRY> extractRelocations(byte[] relocsBytes, int s_nreloc)
+		{
+			int offset = 0;
+
+			List<RELOCATION_ENTRY> entries = new();
+
+			for (int i = 0; i < s_nreloc; i++)
+			{
+				uint r_vaddr = Helper.extractInt(relocsBytes, ref offset);
+				uint r_symndx = Helper.extractInt(relocsBytes, ref offset);
+				ushort r_type = Helper.extractUshort(relocsBytes, ref offset);
+
+				RELOCATION_ENTRY entry = new(r_vaddr, r_symndx, r_type);
+
+				entries.Add(entry);
+			}
+
+			return entries;
 		}
 	}
 }

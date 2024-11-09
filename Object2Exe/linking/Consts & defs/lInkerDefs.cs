@@ -16,13 +16,13 @@ namespace lInker
 
 		public COFF_FILE_HEADER(ushort magic, ushort nscns, uint timdat, uint symptr, uint nsyms, ushort opthdr, ushort flags)
 		{
-			f_magic 	= magic;
-			f_nscns 	= nscns;
-			f_timdat  	= timdat;
-			f_symptr 	= symptr;
-			f_nsyms 	= nsyms;
-			f_opthdr 	= opthdr;
-			f_flags 	= flags;
+			this.f_magic 	= magic;
+			this.f_nscns 	= nscns;
+			this.f_timdat  	= timdat;
+			this.f_symptr 	= symptr;
+			this.f_nsyms 	= nsyms;
+			this.f_opthdr 	= opthdr;
+			this.f_flags 	= flags;
 		}
 	}
 
@@ -113,21 +113,35 @@ namespace lInker
 
 		public COFF_SECTION_HEADER(char[] name, uint paddr, uint vaddr, uint size, uint scnptr, uint relptr, uint lnnoptr, ushort nreloc, ushort nlnno, uint flags)
 		{
-			s_name		= name;				
-			s_paddr		= paddr;		
-			s_vaddr		= vaddr;		
-			s_size		= size;				
-			s_scnptr	= scnptr;		
-			s_relptr	= relptr;		
-			s_lnnoptr 	= lnnoptr;		
-			s_nreloc 	= nreloc;		
-			s_nlnno 	= nlnno;		
-			s_flags 	= flags;
+			this.s_name		= name;				
+			this.s_paddr	= paddr;		
+			this.s_vaddr	= vaddr;		
+			this.s_size		= size;				
+			this.s_scnptr	= scnptr;		
+			this.s_relptr	= relptr;		
+			this.s_lnnoptr 	= lnnoptr;		
+			this.s_nreloc 	= nreloc;		
+			this.s_nlnno 	= nlnno;		
+			this.s_flags 	= flags;
 		}
 
 		public override string ToString()
 		{
 			return String.Format("name\t: {0}\npaddr\t: {1}\nvaddr\t: {2}\nsize\t: {3}\nscnptr\t: {4}\nrelptr\t: {5}\nlnnoptr\t: {6}\nnreloc\t: {7}\nnlnno\t: {8}\nflags\t: {9}\n", new string(s_name), s_paddr, s_vaddr, s_size, s_scnptr, s_relptr, s_lnnoptr, s_nreloc, s_nlnno, s_flags);
+		}
+	}
+
+	struct RELOCATION_ENTRY
+	{
+		public uint		r_vaddr;    /* Reference Address */
+		public uint		r_symndx;    /* Symbol index */
+		public ushort	r_type;        /* Type of relocation */
+
+		public RELOCATION_ENTRY (uint vaddr, uint symndx, ushort type)
+		{
+			this.r_vaddr  	= vaddr;
+			this.r_symndx 	= symndx;
+			this.r_type 	= type;
 		}
 	}
 
@@ -144,14 +158,14 @@ namespace lInker
 
 		public SYM_TREE_ENTRY(char[] name, uint Value, ushort scnum, ushort type, byte sclass, byte numaux)
 		{
-			n_name 		= new char[8];
-			n_value 	= Value; 
-			n_scnum 	= scnum;
-			n_type  	= type;
-			n_sclass 	= sclass;
-			n_numaux 	= numaux;
+			this.n_name		= new char[8];
+			this.n_value	= Value; 
+			this.n_scnum 	= scnum;
+			this.n_type  	= type;
+			this.n_sclass 	= sclass;
+			this.n_numaux 	= numaux;
 
-			name.CopyTo(n_name, 0);
+			name.CopyTo(this.n_name, 0);
 		}
 	}
 
@@ -160,11 +174,12 @@ namespace lInker
 	{
 		public readonly COFF_SECTION_HEADER hdr; 		/* The header containing all needed info for section parsing */
 		public readonly byte[]		 		content; 	/* the content of the section */
-
+		public List<RELOCATION_ENTRY> relocs;
 		public COFF_SECTION(COFF_SECTION_HEADER header, byte[] contentArr)
 		{
-			hdr = header;
-			content = contentArr;
+			this.hdr 		= header;
+			this.content 	= contentArr;
+			this.relocs 	= new();
 		}
 
 		public Tuple<COFF_SECTION, int> Merge(COFF_SECTION other)
