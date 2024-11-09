@@ -8,6 +8,6 @@ int printf (const char * any, ...)
 
 int main(void)
 {
-	printf("%d", calc(15, 17));
+	printf("%d");
 	return calc(15, 17);
 }

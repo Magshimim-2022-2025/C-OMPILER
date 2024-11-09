@@ -3,4 +3,5 @@
 .global ___main
 
 ___main:
-	call _main
+	leave
+	ret

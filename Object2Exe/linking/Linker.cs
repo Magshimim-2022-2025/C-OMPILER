@@ -206,12 +206,17 @@ namespace lInker
 				{
 					try
 					{
-						byte[] bytes = BitConverter.GetBytes(symTree[pair.Key].n_value - num);
+						// temp solution until we can properly implement this
+						if(pair.Key != "___main\0")
+						{
+							byte[] bytes = BitConverter.GetBytes(symTree[pair.Key].n_value - num - 4);
 						
-						content[num] = bytes[0];
-						content[num + 1] = bytes[1];
-						content[num + 2] = bytes[2];
-						content[num + 3] = bytes[3];
+							content[num] = bytes[0];
+							content[num + 1] = bytes[1];
+							content[num + 2] = bytes[2];
+							content[num + 3] = bytes[3];
+						}
+
 					}
 
 					catch (Exception ex)
