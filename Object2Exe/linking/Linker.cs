@@ -44,19 +44,18 @@ namespace lInker
 							mergedSection = n_sec.Item1;
 							mergedSections[sectionName] = mergedSection;
 
-							
+							Console.WriteLine("Size: " + section.relocs.Count);
 
 							foreach (RELOCATION_ENTRY entry in section.relocs)
 							{
+								Console.WriteLine("STR: " + new string(file.SymTree[(int)entry.r_symndx].n_name));
+
 								if (!reloc.ContainsKey(new string(file.SymTree[(int)entry.r_symndx].n_name)))
 								{
-									reloc.Add(new string(file.SymTree[(int)entry.r_symndx].n_name), new((int)entry.r_vaddr + n_sec.Item2));
+									reloc.Add(new string(file.SymTree[(int)entry.r_symndx].n_name), new());
 								}
 								
-								else
-								{
-									reloc[new string(file.SymTree[(int)entry.r_symndx].n_name)].Add((int)entry.r_vaddr + n_sec.Item2);
-								}
+								reloc[new string(file.SymTree[(int)entry.r_symndx].n_name)].Add((int)entry.r_vaddr + n_sec.Item2);
 							}
 
 							if(sectionName == ".text\0\0\0")							
@@ -80,6 +79,18 @@ namespace lInker
 					{
 						// Add the section to the merged sections map
 						mergedSections.Add(sectionName, section);
+
+						foreach (RELOCATION_ENTRY entry in section.relocs)
+							{
+								Console.WriteLine("STR: " + new string(file.SymTree[(int)entry.r_symndx].n_name));
+
+								if (!reloc.ContainsKey(new string(file.SymTree[(int)entry.r_symndx].n_name)))
+								{
+									reloc.Add(new string(file.SymTree[(int)entry.r_symndx].n_name), new());
+								}
+								
+								reloc[new string(file.SymTree[(int)entry.r_symndx].n_name)].Add((int)entry.r_vaddr);
+							}
 					}
 				}
 			}
@@ -186,6 +197,35 @@ namespace lInker
 
 			#region writing the actual file content to the file
 			dataStart += res.Count;
+
+			byte[] content = mergedSections[".text\0\0\0"].content;
+				
+			foreach (KeyValuePair<string, List<int>> pair in reloc)
+			{
+				foreach (int num in pair.Value)
+				{
+					Console.WriteLine(pair.Key + ", " + pair.Value);
+
+					try
+					{
+						byte[] bytes = BitConverter.GetBytes(symTree[pair.Key].n_value - num);
+						
+						content[num] = bytes[0];
+						content[num + 1] = bytes[1];
+						content[num + 2] = bytes[2];
+						content[num + 3] = bytes[3];
+					}
+
+					catch (Exception ex)
+					{
+						Console.WriteLine(ex.Data);
+					}
+				}
+			}
+
+			mergedSections[".text\0\0\0"] = new(mergedSections[".text\0\0\0"].hdr, content);
+			Console.WriteLine(content);
+
 			// merge all content bytes into a single list
 			uint sectionSizes = 0;
 			List<byte> values = mergedSections.Values.SelectMany(x=>x.content).ToList();
@@ -235,12 +275,9 @@ namespace lInker
 			// set the start of the data to be after the section headers
 			dataStart += Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
 
-
-
 			// create and write all the section headers
 			foreach(COFF_SECTION section in mergedSections.Values.ToList())
 			{
-
 				// create a new section header for every header in mergedSections
 				// then add it to the bytes
 				long scnptr = dataStart;
