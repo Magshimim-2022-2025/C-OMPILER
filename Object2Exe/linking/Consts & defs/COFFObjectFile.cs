@@ -398,7 +398,6 @@ namespace lInker
 				//
 
 				res.Add(section);
-
 			}
 
 			return res;

@@ -8,7 +8,7 @@ namespace lInker
 		public byte[] link(COFFObjectFile[] input)
 		{
 
-			List<byte> res = new();
+			List<byte> res = [];
 
 			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
 			Dictionary<string, int> offsets = new();
@@ -43,6 +43,21 @@ namespace lInker
 							Tuple<COFF_SECTION, int> n_sec = mergedSection.Merge(section);
 							mergedSection = n_sec.Item1;
 							mergedSections[sectionName] = mergedSection;
+
+							
+
+							foreach (RELOCATION_ENTRY entry in section.relocs)
+							{
+								if (!reloc.ContainsKey(new string(file.SymTree[(int)entry.r_symndx].n_name)))
+								{
+									reloc.Add(new string(file.SymTree[(int)entry.r_symndx].n_name), new((int)entry.r_vaddr + n_sec.Item2));
+								}
+								
+								else
+								{
+									reloc[new string(file.SymTree[(int)entry.r_symndx].n_name)].Add((int)entry.r_vaddr + n_sec.Item2);
+								}
+							}
 
 							if(sectionName == ".text\0\0\0")							
 								offsets.Add(file.filename, n_sec.Item2);
@@ -146,7 +161,7 @@ namespace lInker
 			#endregion
 
 			#region extract string table
-			List<byte> chars = new();
+			List<byte> chars = [];
 			int charSizeCount = 0;
 			foreach(COFFObjectFile file in input)
 			{

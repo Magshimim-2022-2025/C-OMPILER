@@ -179,7 +179,7 @@ namespace lInker
 		{
 			this.hdr 		= header;
 			this.content 	= contentArr;
-			this.relocs 	= new();
+			this.relocs 	= [];
 		}
 
 		public Tuple<COFF_SECTION, int> Merge(COFF_SECTION other)
