@@ -96,7 +96,7 @@ namespace lInker
 						{
 							try
 							{
-								offset += (uint) offsets[file.filename];
+								offset = (uint) offsets[file.filename];
 							}
 							catch(Exception ex)
 							{

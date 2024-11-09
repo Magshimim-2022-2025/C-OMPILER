@@ -191,7 +191,17 @@ namespace lInker
 			COFF_SECTION_HEADER mergedHeader = hdr;
 			mergedHeader.s_size += other.hdr.s_size;
 
-			return new (new COFF_SECTION(mergedHeader, mergedContent), other.content.Length);
+			if(globals.DEBUGGING)
+			{
+				Console.WriteLine("section name is " + new string(hdr.s_name));
+				Console.WriteLine("section size pre merge : " + (int)hdr.s_size);
+				Console.WriteLine("section size post merge : " + (int)mergedHeader.s_size);
+				Console.WriteLine("size of the content is "  + mergedContent.Length);
+				Console.WriteLine();	
+			}
+			
+			
+			return new (new COFF_SECTION(mergedHeader, mergedContent), (int) hdr.s_size);
 		}
 
 		private bool IsMergeable(COFF_SECTION other)
