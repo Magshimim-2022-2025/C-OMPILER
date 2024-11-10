@@ -1,3 +1,7 @@
+using System.IO;
+using System.Text.RegularExpressions;
+
+
 namespace lInker
 {
 	class Entry
@@ -17,17 +21,41 @@ namespace lInker
 				}
 			}
 
+			Func<string, int> addFile = filePath => 
+			{				
+				COFFObjectFile cof = new(filePath);		
+				cof.parse();
+
+				files.Add(cof);
+				return 0;
+			};
+
+
+			Regex fileNameRegex = new Regex(Constants.FILE_REGEX, RegexOptions.IgnoreCase);
 
 			foreach(string filePath in args)
 			{
 				if(filePath[0] != '-')
 				{
-					COFFObjectFile cof = new(filePath);
-					cof.parse();
+					// if a single file was passed process it, otherwise if a dir was passed parse all O files in the directory
+					if(!Directory.Exists(filePath))
+					{
+						addFile(filePath);
+					}	
+					else
+					{
+						string[] fileNames = Directory.GetFiles(filePath);
 
-					files.Add(cof);					
+						foreach(string file in fileNames)
+						{
+							Match hit = fileNameRegex.Match(file);
+							if(hit.Success)
+							{
+								addFile(file);
+							}
+						}
+					}		
 				}
-	
 			}
 
 

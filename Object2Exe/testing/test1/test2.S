@@ -3,5 +3,4 @@
 .global ___main
 
 ___main:
-	leave
-	ret
+

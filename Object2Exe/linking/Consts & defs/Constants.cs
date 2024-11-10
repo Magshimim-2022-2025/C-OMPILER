@@ -14,6 +14,8 @@ namespace lInker
 		public const ushort SECTION_PADDING = 1; // the final size of each section will be a multiple of SECTION_PADDING 
 
 		public const int RELOCATION_ENTRY_SIZE = 10;
+
+		public const string FILE_REGEX = @".*\.o$";
 	}	
 
 }
