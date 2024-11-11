@@ -1,0 +1,185 @@
+﻿using System.Runtime.InteropServices;
+
+namespace lInker
+{
+	// size : 20
+	struct COFF_FILE_HEADER
+	{
+		public readonly ushort 		f_magic;		/* Magic number */	
+		public readonly ushort 		f_nscns;		/* Number of Sections */
+		public readonly uint 		f_timdat;		/* Time & date stamp */
+		public readonly uint 		f_symptr;		/* File pointer to Symbol Table */
+		public readonly uint 		f_nsyms;		/* Number of Symbols */
+		public readonly ushort 		f_opthdr;		/* sizeof(Optional Header) */
+		public readonly ushort 		f_flags;		/* Flags */
+
+		public COFF_FILE_HEADER(ushort magic, ushort nscns, uint timdat, uint symptr, uint nsyms, ushort opthdr, ushort flags)
+		{
+			f_magic 	= magic;
+			f_nscns 	= nscns;
+			f_timdat  	= timdat;
+			f_symptr 	= symptr;
+			f_nsyms 	= nsyms;
+			f_opthdr 	= opthdr;
+			f_flags 	= flags;
+		}
+	}
+
+	struct COFF_OPT_HEADER
+	{
+		public readonly ushort 		magic;          /* Magic Number                    */
+		public readonly ushort 		vstamp;         /* Version stamp                   */
+		public readonly ulong 		tsize;          /* Text size in bytes              */
+		public readonly ulong 		dsize;          /* Initialised data size           */
+		public readonly ulong 		bsize;          /* Uninitialised data size         */
+		public readonly ulong 		entry;          /* Entry point                     */
+		public readonly ulong 		text___main;     /* Base of Text used for this file */
+		public readonly ulong 		data___main;     /* Base of Data used for this file */
+	}
+
+	// size : 30
+	struct COFF_SECTION_HEADER
+	{
+		public char[]		s_name;		/* Section Name */
+		public uint			s_paddr;	/* Physical Address */
+		public uint			s_vaddr;	/* Virtual Address */
+		public uint			s_size;		/* Section Size in Bytes */
+		public uint			s_scnptr;	/* File offset to the Section data */
+		public uint			s_relptr;	/* File offset to the Relocation table for this Section */
+		public uint			s_lnnoptr;	/* File offset to the Line Number table for this Section */
+		public ushort		s_nreloc;	/* Number of Relocation table entries */
+		public ushort		s_nlnno;	/* Number of Line Number table entries */
+		public uint			s_flags;	/* Flags for this section */
+
+		public COFF_SECTION_HEADER(char[] name, uint paddr, uint vaddr, uint size, uint scnptr, uint relptr, uint lnnoptr, ushort nreloc, ushort nlnno, uint flags)
+		{
+			s_name		= name;				
+			s_paddr		= paddr;		
+			s_vaddr		= vaddr;		
+			s_size		= size;				
+			s_scnptr	= scnptr;		
+			s_relptr	= relptr;		
+			s_lnnoptr 	= lnnoptr;		
+			s_nreloc 	= nreloc;		
+			s_nlnno 	= nlnno;		
+			s_flags 	= flags;
+		}
+
+		public override string ToString()
+		{
+			return String.Format("name\t: {0}\npaddr\t: {1}\nvaddr\t: {2}\nsize\t: {3}\nscnptr\t: {4}\nrelptr\t: {5}\nlnnoptr\t: {6}\nnreloc\t: {7}\nnlnno\t: {8}\nflags\t: {9}\n", new string(s_name), s_paddr, s_vaddr, s_size, s_scnptr, s_relptr, s_lnnoptr, s_nreloc, s_nlnno, s_flags);
+		}
+	}
+
+	// size : 18
+	[StructLayout(LayoutKind.Explicit, Pack = 1)] // remove padding, basically
+	struct SYM_TREE_ENTRY
+	{
+		[FieldOffset(0)]  	public readonly char[]		n_name;	    /* Symbol Name */
+		[FieldOffset(8)]  	public readonly uint		n_value;	/* Value of Symbol */
+		[FieldOffset(12)] 	public readonly ushort		n_scnum;	/* Section Number */
+		[FieldOffset(14)] 	public readonly ushort		n_type;		/* Symbol Type */
+		[FieldOffset(16)] 	public readonly byte		n_sclass;	/* Storage Class */
+		[FieldOffset(17)] 	public readonly byte		n_numaux;	/* Auxiliary Count */
+
+		public SYM_TREE_ENTRY(char[] name, uint Value, ushort scnum, ushort type, byte sclass, byte numaux)
+		{
+			n_name 		= new char[8];
+			n_value 	= Value; 
+			n_scnum 	= scnum;
+			n_type  	= type;
+			n_sclass 	= sclass;
+			n_numaux 	= numaux;
+
+			name.CopyTo(n_name, 0);
+		}
+	}
+
+
+	struct COFF_SECTION
+	{
+		public readonly COFF_SECTION_HEADER hdr; 		/* The header containing all needed info for section parsing */
+		public readonly byte[]		 		content; 	/* the content of the section */
+
+		public COFF_SECTION(COFF_SECTION_HEADER header, byte[] contentArr)
+		{
+			hdr = header;
+			content = contentArr;
+		}
+
+		public COFF_SECTION Merge(COFF_SECTION other)
+		{
+        	// Validate input
+			if (new string(hdr.s_name) != new string(other.hdr.s_name))
+			{
+				throw new ArgumentException("Sections must have the same name to be merged.");
+			}
+
+        	// Check if sections are mergeable
+			if (!IsMergeable(other))
+			{
+				throw new ArgumentException("Sections cannot be merged.");
+			}
+
+			int skip = 0;
+			for(int i = 0; i < (hdr.s_size > other.hdr.s_size ? hdr.s_size : other.hdr.s_size); i++)
+			{
+				if(i < hdr.s_size && i < other.hdr.s_size)
+				{
+					if(content[i] == other.content[i])
+					{
+						skip++;
+					}
+				}
+			}
+
+        	// Create a new section with merged content
+			byte[] mergedContent = new byte[hdr.s_size + other.hdr.s_size - skip + 1];
+			Buffer.BlockCopy(content, 0, mergedContent, 0, (int)hdr.s_size);
+			if(skip < other.content.Length)
+			{
+				Buffer.BlockCopy(other.content, skip, mergedContent, (int)hdr.s_size, (int)other.hdr.s_size - skip);				
+			}
+			else
+			{
+				Console.WriteLine("ok, something is seriously messed up, I am not continuing. this was written in merge - COFF_SECTION");
+				throw new System.Exception("we are not continuing this call.");
+			}
+
+        	// Update the header with the merged section's information
+			COFF_SECTION_HEADER mergedHeader = hdr;
+			mergedHeader.s_size += other.hdr.s_size;
+
+			return new COFF_SECTION(mergedHeader, mergedContent);
+		}
+
+		private bool IsMergeable(COFF_SECTION other)
+		{
+        	return !other.content.SequenceEqual(this.content); // Assuming sections are always mergeable for simplicity
+        }
+
+        public override string ToString()
+        {
+        	System.Text.StringBuilder hexString = new System.Text.StringBuilder(this.content.Length);
+    		
+    		foreach (byte b in this.content)
+    		{
+        		hexString.Append(b.ToString("X2"));
+    		}
+
+    		
+        	return hdr + hexString.ToString();
+        }
+    }
+
+    interface IObjectFile
+    {
+		// variables
+    	COFF_FILE_HEADER 	hdr{get; set;}
+    	List<COFF_SECTION> 	sections{get; set;}
+
+		// functions
+    	public abstract void parse();
+    	public abstract string ToString();
+    }
+}
