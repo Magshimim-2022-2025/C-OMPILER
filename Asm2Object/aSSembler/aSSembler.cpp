@@ -1,6 +1,43 @@
 #include <iostream>
+#include "context.h"
 
-int main()
+
+int main(int argc, char** argv)
 {
-    std::cout << "Hello World!\n";
+	// to do: 
+	// parse launch params
+	// open asm files
+	//  parse them
+		
+
+	for(int i = 1; i < argc; i++)
+	{
+		if (argv[i][0] != '-')
+			context::filenames.push_back(argv[i]);
+		else
+			parseArgument(argv[i]);
+	}
+
+
+	for(std::string str : context::filenames)
+	{
+		std::cout << "parsing " << str << std::endl;
+		
+		long fileLength = 0l;
+		char* content;
+
+		std::fstream file;
+		file.open(str);
+
+		file.seekg(0, std::ios::end);
+		fileLength = file.tellp();
+		file.seekg(0, std::ios::beg);
+
+		content = new char[fileLength];
+
+		file.read(content, fileLength);
+		std::cout << content;
+
+		context::fileContents[str] = content;
+	}
 }

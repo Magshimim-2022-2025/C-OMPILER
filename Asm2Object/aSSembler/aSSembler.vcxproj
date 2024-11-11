@@ -128,6 +128,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="aSSembler.cpp" />
+    <ClCompile Include="ContextManager.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="aSSembler.h" />
+    <ClInclude Include="context.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
