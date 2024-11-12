@@ -9,7 +9,7 @@ int main(int argc, char** argv)
 	// open asm files
 	//  parse them
 		
-
+	// arg parsing
 	for(int i = 1; i < argc; i++)
 	{
 		if (argv[i][0] != '-')
@@ -18,7 +18,7 @@ int main(int argc, char** argv)
 			parseArgument(argv[i]);
 	}
 
-
+	// file content parsing and saving
 	for(std::string str : context::filenames)
 	{
 		std::cout << "parsing " << str << std::endl;
@@ -36,7 +36,7 @@ int main(int argc, char** argv)
 		content = new char[fileLength];
 
 		file.read(content, fileLength);
-		std::cout << content;
+		std::cout << content << std::endl;
 
 		context::fileContents[str] = content;
 	}
