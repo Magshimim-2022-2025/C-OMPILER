@@ -38,6 +38,6 @@ int main(int argc, char** argv)
 		file.read(content, fileLength);
 		std::cout << content << std::endl;
 
-		context::fileContents[str] = content;
+		context::fileContents[str] = new asmFile(content);
 	}
 }

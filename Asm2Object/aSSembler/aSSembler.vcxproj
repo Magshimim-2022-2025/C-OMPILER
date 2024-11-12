@@ -127,10 +127,12 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AsmFile.cpp" />
     <ClCompile Include="aSSembler.cpp" />
     <ClCompile Include="ContextManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AsmFile.h" />
     <ClInclude Include="aSSembler.h" />
     <ClInclude Include="context.h" />
   </ItemGroup>

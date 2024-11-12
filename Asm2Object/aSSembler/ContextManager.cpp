@@ -2,7 +2,7 @@
 
 std::list<std::string> context::filenames;
 std::map<std::string, bool> context::params;
-std::map<std::string, char*> context::fileContents;
+std::map<std::string, asmFile*> context::fileContents;
 
 void initAssembler()
 {
