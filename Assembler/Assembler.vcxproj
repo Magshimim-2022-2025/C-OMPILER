@@ -21,8 +21,8 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{dc1e966d-65f4-408f-a546-ddda57498edf}</ProjectGuid>
-    <RootNamespace>aSSembler</RootNamespace>
+    <ProjectGuid>{4d58bef8-ab7c-4ac2-83cf-22e960772a9b}</ProjectGuid>
+    <RootNamespace>Assembler</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -128,12 +128,12 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AsmFile.cpp" />
-    <ClCompile Include="aSSembler.cpp" />
+    <ClCompile Include="Assembler.cpp" />
     <ClCompile Include="ContextManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AsmFile.h" />
-    <ClInclude Include="aSSembler.h" />
+    <ClInclude Include="Assembler.h" />
     <ClInclude Include="context.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

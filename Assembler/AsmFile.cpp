@@ -1,6 +1,6 @@
 #include "AsmFile.h"
 
-asmFile::asmFile(char* content)
+asmFile::asmFile(std::string content)
 {
 
 	this->content = content;
@@ -13,13 +13,12 @@ asmFile::asmFile(char* content)
 
 void asmFile::loadAsmFile()
 {
-	
-	string nextWord;
-	stringstream stream(this->content);
+	std::string nextWord;
+	std::stringstream stream(this->content);
 
-	map<string, string> sectionContents;
+	std::map<std::string, std::string> sectionContents;
 
-	string currSect;
+	std::string currSect;
 
 	bool parsingSymbolDef = false;
 
@@ -29,13 +28,13 @@ void asmFile::loadAsmFile()
 		// ToDo: find list of these and turn them to normal things
 		if(nextWord == ".text" || nextWord == ".data")
 		{
-			cout << "switching to text section" << std::endl;
+			std::cout << "switching to text section" << std::endl;
 			currSect = nextWord;
 		}
 		else if(nextWord == ".section")
 		{
 			stream >> nextWord;
-			cout << "switching section to " << nextWord << std::endl;
+			std::cout << "switching section to " << nextWord << std::endl;
 			currSect = nextWord;
 		}
 		else if(nextWord == ".def")
@@ -50,14 +49,15 @@ void asmFile::loadAsmFile()
 		{
 			if (!parsingSymbolDef)
 				sectionContents[currSect] += nextWord + " ";
+
 			else
-				cout << "part of symbol" << endl;
+				std::cout << "part of symbol" << std::endl;
 		}
 	}
 
 
-	for (pair<string, string> content : sectionContents)
+	for (std::pair<std::string, std::string> content : sectionContents)
 	{
-		cout << "section : " << content.first << "\t content : " << content.second << endl;
+		std::cout << "section : " << content.first << "\t content : " << content.second << std::endl;
 	}
 }
