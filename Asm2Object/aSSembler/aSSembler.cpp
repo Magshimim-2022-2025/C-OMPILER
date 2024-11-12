@@ -19,7 +19,7 @@ int main(int argc, char** argv)
 	}
 
 	// file content parsing and saving
-	for(std::string str : context::filenames)
+	for(string str : context::filenames)
 	{
 		std::cout << "parsing " << str << std::endl;
 		

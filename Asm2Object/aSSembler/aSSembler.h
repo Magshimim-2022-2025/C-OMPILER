@@ -7,20 +7,32 @@
 using namespace std;
 
 
-struct symbol
-{
+typedef unsigned int uint;
+typedef unsigned short ushort;
+typedef unsigned char byte;
 
+struct CoffSymbol
+{
+	char* symName;
+	uint	symValue;
+	ushort	sectNum;
+	ushort	symType;
+	byte	symClass;
+	byte	numAux;
 };
 
-struct relocation
-{
-	
+struct CoffRelocation
+{ 
+	uint	virtAddr;
+	uint	SymInx;
+	ushort 	type;
 };
 
-struct section
+struct AsmSection
 {
 	char* content;
-	map<string, relocation> relocations;
+	
+	// map<string, CoffRelocation> relocations;
 };
 
 
