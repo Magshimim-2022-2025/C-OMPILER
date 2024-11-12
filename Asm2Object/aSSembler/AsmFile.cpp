@@ -20,13 +20,17 @@ void asmFile::loadAsmFile()
 	map<string, string> sectionContents;
 
 	string currSect;
+
+	bool parsingSymbolDef = false;
+
 	// loop over every word in the document, looking for section directives
 	while(stream >> nextWord)
 	{
-		if(nextWord == ".text")
+		// ToDo: find list of these and turn them to normal things
+		if(nextWord == ".text" || nextWord == ".data")
 		{
 			cout << "switching to text section" << std::endl;
-			currSect = ".text";
+			currSect = nextWord;
 		}
 		else if(nextWord == ".section")
 		{
@@ -34,9 +38,20 @@ void asmFile::loadAsmFile()
 			cout << "switching section to " << nextWord << std::endl;
 			currSect = nextWord;
 		}
+		else if(nextWord == ".def")
+		{
+			parsingSymbolDef = true;
+		}
+		else if(nextWord == ".endef")
+		{
+			parsingSymbolDef = false;
+		}
 		else
 		{
-			sectionContents[currSect] += nextWord + " ";
+			if (!parsingSymbolDef)
+				sectionContents[currSect] += nextWord + " ";
+			else
+				cout << "part of symbol" << endl;
 		}
 	}
 
