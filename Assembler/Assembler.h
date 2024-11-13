@@ -6,6 +6,8 @@
 #include <fstream>
 #include <sstream>
 
+#define DEBUG 0
+
 typedef unsigned int uint;
 typedef unsigned short ushort;
 typedef unsigned char byte;
@@ -33,5 +35,6 @@ struct AsmSection
 	
 	// map<string, CoffRelocation> relocations;
 };
+
 
 

@@ -5,7 +5,8 @@ asmFile::asmFile(std::string content)
 
 	this->content = content;
 
-	std::cout << "the content of the file that was passed was " << this->content;
+	if (DEBUG)
+		std::cout << "the content of the file that was passed was " << this->content;
 
 	this->loadAsmFile();
 }
@@ -28,13 +29,18 @@ void asmFile::loadAsmFile()
 		// ToDo: find list of these and turn them to normal things
 		if(nextWord == ".text" || nextWord == ".data")
 		{
-			std::cout << "switching to text section" << std::endl;
+			if (DEBUG)
+				std::cout << "switching to text section" << std::endl;
+
 			currSect = nextWord;
 		}
 		else if(nextWord == ".section")
 		{
 			stream >> nextWord;
-			std::cout << "switching section to " << nextWord << std::endl;
+
+			if (DEBUG)
+				std::cout << "switching section to " << nextWord << std::endl;
+			
 			currSect = nextWord;
 		}
 		else if(nextWord == ".def")
@@ -51,7 +57,8 @@ void asmFile::loadAsmFile()
 				sectionContents[currSect] += nextWord + " ";
 
 			else
-				std::cout << "part of symbol" << std::endl;
+				if (DEBUG)
+					std::cout << "part of symbol" << std::endl;
 		}
 	}
 

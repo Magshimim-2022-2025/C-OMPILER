@@ -27,7 +27,6 @@ int main(int argc, char** argv)
 
 		std::ifstream file(str, std::ios::in | std::ios::binary);
 		std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-		std::cout << content;
 
 		context::fileContents[str] = new asmFile(content);
 	}
