@@ -11,6 +11,9 @@ typedef unsigned int uint;
 typedef unsigned short ushort;
 typedef unsigned char byte;
 
+/// <summary>
+/// A structure that holds symbol's data for COFF object file.
+/// </summary>
 struct CoffSymbol
 {
 	std::string	symName;
@@ -23,6 +26,9 @@ struct CoffSymbol
 	CoffSymbol(std::string name = "", uint value = 0, ushort num = 0, ushort type = 0, byte symclass = 0, byte aux = 0) : symName(name), symValue(value), sectNum(num), symType(type), symClass(symclass), numAux(aux) {}
 };
 
+/// <summary>
+/// A structure that holds relocation's data for COFF object file.
+/// </summary>
 struct CoffRelocation
 { 
 	uint	virtAddr;
@@ -30,6 +36,9 @@ struct CoffRelocation
 	ushort 	type;
 };
 
+/// <summary>
+/// A structure that holds the pure assembly code for COFF object file.
+/// </summary>
 struct AsmSection
 {
 	char* content;

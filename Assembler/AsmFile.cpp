@@ -76,7 +76,7 @@ void asmFile::addSymbol(std::string symInfo)
 	symbols[symName] = sym;
 }
 
-void asmFile::loadAsmFile()
+void asmFile::loadAsmFile(void)
 {
 	// ToDo: organize these definitions, make them look good, split this function
 	std::string nextWord = "";

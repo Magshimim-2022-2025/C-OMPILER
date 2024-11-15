@@ -15,5 +15,13 @@ class context
 		static std::map<std::string, asmFile*> fileContents;
 };
 
+/// <summary>
+/// This function initiates the assembler.
+/// </summary>
 void initAssembler();
-void parseArgument(std::string);
+
+/// <summary>
+/// This function parse the arguments which were passed to the main function.
+/// </summary>
+/// <param name="arg">:	The current argument</param>
+void parseArgument(std::string arg);
