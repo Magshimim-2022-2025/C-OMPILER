@@ -2,6 +2,11 @@
 #include "Assembler.h"
 #include "AsmFile.h"
 
+// trust me, bro
+class asmFile;
+
+#define DEBUG context::params["verbose"] == true
+
 class context
 {
 	public:

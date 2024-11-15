@@ -5,8 +5,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-
-#define DEBUG 0
+#include "helper.h"
 
 typedef unsigned int uint;
 typedef unsigned short ushort;
@@ -14,7 +13,7 @@ typedef unsigned char byte;
 
 struct CoffSymbol
 {
-	char* symName;
+	char*	symName;
 	uint	symValue;
 	ushort	sectNum;
 	ushort	symType;

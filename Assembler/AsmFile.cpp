@@ -11,9 +11,50 @@ asmFile::asmFile(std::string content)
 	this->loadAsmFile();
 }
 
+int parseSymPart(std::string part)
+{
+	int res;
+
+	// trim it, find only the number
+	trim(part);
+	part = part.substr(part.find(" "), part.length());
+
+	// turn the number to a into and store it
+	res = atoi(part.c_str());
+	return res;
+}
+
+void asmFile::addSymbol(std::string symInfo)
+{
+	std::string symName;
+	int storageClass;
+	int symType;
+
+	std::cout << "symbol inf0 : " << symInfo << std::endl;
+
+	symName = symInfo.substr(0, symInfo.find(";"));
+	symInfo = symInfo.substr(symInfo.find(";") + 1, symInfo.length());
+
+	std::cout << symName << std::endl;
+
+	// extract scl
+	std::string tmp;
+	tmp = symInfo.substr(0, symInfo.find(";"));
+	symInfo = symInfo.substr(symInfo.find(";") + 1, symInfo.length());
+
+	storageClass = parseSymPart(tmp);
+	std::cout << storageClass << std::endl;
+
+	// extract symType
+	tmp = symInfo.substr(0, symInfo.find(";"));
+	symType = parseSymPart(tmp);
+	std::cout << symType << std::endl;
+}
 
 void asmFile::loadAsmFile()
 {
+
+	// ToDo: organize these definitions, make them look good, split this function
 	std::string nextWord;
 	std::stringstream stream(this->content);
 
@@ -22,6 +63,8 @@ void asmFile::loadAsmFile()
 	std::string currSect;
 
 	bool parsingSymbolDef = false;
+
+	std::string currSym;
 
 	// loop over every word in the document, looking for section directives
 	while(stream >> nextWord)
@@ -38,6 +81,8 @@ void asmFile::loadAsmFile()
 		{
 			stream >> nextWord;
 
+			nextWord = nextWord.substr(0, nextWord.find(","));
+
 			if (DEBUG)
 				std::cout << "switching section to " << nextWord << std::endl;
 			
@@ -46,19 +91,24 @@ void asmFile::loadAsmFile()
 		else if(nextWord == ".def")
 		{
 			parsingSymbolDef = true;
+			currSym = "";
 		}
 		else if(nextWord == ".endef")
 		{
 			parsingSymbolDef = false;
+			this->addSymbol(currSym);
 		}
 		else
 		{
 			if (!parsingSymbolDef)
 				sectionContents[currSect] += nextWord + " ";
 
-			else
+			else 
+			{
 				if (DEBUG)
 					std::cout << "part of symbol" << std::endl;
+				currSym += nextWord + " ";
+			}
 		}
 	}
 

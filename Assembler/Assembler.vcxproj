@@ -130,6 +130,8 @@
     <ClCompile Include="AsmFile.cpp" />
     <ClCompile Include="Assembler.cpp" />
     <ClCompile Include="ContextManager.cpp" />
+    <ClCompile Include="helper.cpp" />
+    <ClCompile Include="helper.h" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AsmFile.h" />

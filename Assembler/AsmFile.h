@@ -1,5 +1,6 @@
 #pragma once
 #include "Assembler.h"
+#include "context.h"
 
 class asmFile
 {
@@ -13,5 +14,5 @@ public:
 private:
 	std::string content;
 	void loadAsmFile();	
-
+	void addSymbol(std::string symInfo);
 };
