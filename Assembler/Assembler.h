@@ -13,12 +13,14 @@ typedef unsigned char byte;
 
 struct CoffSymbol
 {
-	char*	symName;
+	std::string	symName;
 	uint	symValue;
 	ushort	sectNum;
 	ushort	symType;
 	byte	symClass;
 	byte	numAux;
+
+	CoffSymbol(std::string name = "", uint value = 0, ushort num = 0, ushort type = 0, byte symclass = 0, byte aux = 0) : symName(name), symValue(value), sectNum(num), symType(type), symClass(symclass), numAux(aux) {}
 };
 
 struct CoffRelocation

@@ -11,16 +11,14 @@ asmFile::asmFile(std::string content)
 	this->loadAsmFile();
 }
 
-int parseSymPart(std::string part)
+int asmFile::parseSymPart(std::string part)
 {
-	int res;
-
 	// trim it, find only the number
 	trim(part);
 	part = part.substr(part.find(" "), part.length());
 
 	// turn the number to a into and store it
-	res = atoi(part.c_str());
+	int res = atoi(part.c_str());
 	return res;
 }
 
@@ -30,25 +28,33 @@ void asmFile::addSymbol(std::string symInfo)
 	int storageClass;
 	int symType;
 
-	std::cout << "symbol inf0 : " << symInfo << std::endl;
+	std::cout << "symbol info : " << symInfo << std::endl;
 
 	symName = symInfo.substr(0, symInfo.find(";"));
 	symInfo = symInfo.substr(symInfo.find(";") + 1, symInfo.length());
 
-	std::cout << symName << std::endl;
+	if (DEBUG)
+		std::cout << symName << std::endl;
 
 	// extract scl
 	std::string tmp;
 	tmp = symInfo.substr(0, symInfo.find(";"));
 	symInfo = symInfo.substr(symInfo.find(";") + 1, symInfo.length());
 
-	storageClass = parseSymPart(tmp);
-	std::cout << storageClass << std::endl;
+	storageClass = asmFile::parseSymPart(tmp);
+
+	if (DEBUG)
+		std::cout << storageClass << std::endl;
 
 	// extract symType
 	tmp = symInfo.substr(0, symInfo.find(";"));
-	symType = parseSymPart(tmp);
-	std::cout << symType << std::endl;
+	symType = asmFile::parseSymPart(tmp);
+
+	if (DEBUG)
+		std::cout << symType << std::endl;
+
+	CoffSymbol sym(symName, 0, 0, symType, storageClass, 0);
+	symbols[symName] = sym;
 }
 
 void asmFile::loadAsmFile()

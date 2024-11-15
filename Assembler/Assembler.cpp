@@ -11,6 +11,11 @@ int main(int argc, char** argv)
 		
 	// arg parsing
 
+
+
+
+
+	//	Starting from the second argument because the first argument is the full or partitial part of the program's path.
 	for(int i = 1; i < argc; i++)
 	{
 		if (argv[i][0] != '-')
@@ -20,7 +25,7 @@ int main(int argc, char** argv)
 			parseArgument(argv[i]);
 	}
 
-	// file content parsing and saving
+	//	Parsing each file which where received as argument
 	for(std::string str : context::filenames)
 	{
 		std::cout << "parsing " << str << std::endl;

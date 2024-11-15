@@ -4,15 +4,17 @@
 
 class asmFile
 {
+	public:
+		std::map<std::string, AsmSection> sections;
+		std::map<std::string, CoffSymbol> symbols;
 
-public:
-	std::map<std::string, AsmSection> sections;
-	std::map<std::string, CoffSymbol> symbols;
+		asmFile(std::string content);
+		static int parseSymPart(std::string part);
 
-	asmFile(std::string content);
+	private:
+		std::string content;
 
-private:
-	std::string content;
-	void loadAsmFile();	
-	void addSymbol(std::string symInfo);
+	
+		void loadAsmFile();	
+		void addSymbol(std::string symInfo);
 };
