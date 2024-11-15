@@ -13,45 +13,64 @@ asmFile::asmFile(std::string content)
 
 int asmFile::parseSymPart(std::string part)
 {
+	int res = 0;
+
 	// trim it, find only the number
 	trim(part);
 	part = part.substr(part.find(" "), part.length());
 
 	// turn the number to a into and store it
-	int res = atoi(part.c_str());
+	res = atoi(part.c_str());
 	return res;
 }
 
-void asmFile::addSymbol(std::string symInfo)
+std::string asmFile::getSymbolName(std::string& symInfo)
 {
-	std::string symName;
-	int storageClass;
-	int symType;
-
-	std::cout << "symbol info : " << symInfo << std::endl;
-
-	symName = symInfo.substr(0, symInfo.find(";"));
+	std::string symName = symInfo.substr(0, symInfo.find(";"));
 	symInfo = symInfo.substr(symInfo.find(";") + 1, symInfo.length());
 
 	if (DEBUG)
 		std::cout << symName << std::endl;
 
-	// extract scl
-	std::string tmp;
-	tmp = symInfo.substr(0, symInfo.find(";"));
+	return symName;
+}
+
+int asmFile::getSymbolStorageClass(std::string& symInfo)
+{
+	std::string tmp = symInfo.substr(0, symInfo.find(";"));
 	symInfo = symInfo.substr(symInfo.find(";") + 1, symInfo.length());
 
-	storageClass = asmFile::parseSymPart(tmp);
+	int storageClass = asmFile::parseSymPart(tmp);
 
 	if (DEBUG)
 		std::cout << storageClass << std::endl;
 
-	// extract symType
-	tmp = symInfo.substr(0, symInfo.find(";"));
-	symType = asmFile::parseSymPart(tmp);
+	return storageClass;
+}
+
+int asmFile::getSymbolType(std::string& symInfo)
+{
+	std::string tmp = symInfo.substr(0, symInfo.find(";"));
+	int type = asmFile::parseSymPart(tmp);
 
 	if (DEBUG)
-		std::cout << symType << std::endl;
+		std::cout << type << std::endl;
+
+	return type;
+}
+
+void asmFile::addSymbol(std::string symInfo)
+{
+	std::cout << "symbol info : " << symInfo << std::endl;
+
+	//	Extracting the name of the current symbol
+	std::string symName	= asmFile::getSymbolName(symInfo);
+
+	//	Extracting the storage class of the current symbol
+	int storageClass	= asmFile::getSymbolStorageClass(symInfo);
+
+	//	Extracting the type if the current symbol
+	int symType			= asmFile::getSymbolType(symInfo);
 
 	CoffSymbol sym(symName, 0, 0, symType, storageClass, 0);
 	symbols[symName] = sym;
@@ -59,18 +78,17 @@ void asmFile::addSymbol(std::string symInfo)
 
 void asmFile::loadAsmFile()
 {
-
 	// ToDo: organize these definitions, make them look good, split this function
-	std::string nextWord;
+	std::string nextWord = "";
 	std::stringstream stream(this->content);
 
 	std::map<std::string, std::string> sectionContents;
 
-	std::string currSect;
+	std::string currSect = "";
 
 	bool parsingSymbolDef = false;
 
-	std::string currSym;
+	std::string currSym = "";
 
 	// loop over every word in the document, looking for section directives
 	while(stream >> nextWord)
@@ -120,7 +138,5 @@ void asmFile::loadAsmFile()
 
 
 	for (std::pair<std::string, std::string> content : sectionContents)
-	{
 		std::cout << "section : " << content.first << "\t content : " << content.second << std::endl;
-	}
 }
