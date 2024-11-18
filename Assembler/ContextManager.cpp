@@ -27,6 +27,7 @@ void initAssembler()
 		if(context::opcodes.find(command) == context::opcodes.end())
 		{
 			Opcode n_opcode((byte)stoi(opcode, nullptr, 16), stoi(operandCount));
+			context::opcodes[command] = n_opcode;
 			std::cout << "for the command " << command << " the matching opcode is " << opcode << " and it takes " << operandCount << std::endl;
 		}
 	}

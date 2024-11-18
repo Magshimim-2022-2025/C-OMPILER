@@ -106,13 +106,14 @@ void asmFile::hexify()
 		{
 
 			// find opcode, translate it
-			if(context::opcodes.find(ToUpper(word)) != context::opcodes.end())
+			if(context::opcodes.find(ToUpper(trim(word))) != context::opcodes.end())
 			{
 				bytes.push_back(context::opcodes[word].opcode);
 				for(int i = 0; i < context::opcodes[word].parameterCount; i++)
 				{
 					ss >> word;
 				}
+				std::cout << "turned asm command to its bits";
 			}
 			// find symbol start, update it
 			else if(this->symbols.find(word.substr(word.length() - 1)) != this->symbols.end())
