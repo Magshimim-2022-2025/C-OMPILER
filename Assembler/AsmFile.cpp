@@ -104,22 +104,27 @@ void asmFile::hexify()
 		
 		while(ss >> word)
 		{
+			std::string cutWord = word.substr(0, word.length() - 1);
 
 			// find opcode, translate it
 			if(context::opcodes.find(ToUpper(trim(word))) != context::opcodes.end())
 			{
 				bytes.push_back(context::opcodes[word].opcode);
+
 				for(int i = 0; i < context::opcodes[word].parameterCount; i++)
 				{
 					ss >> word;
 				}
-				std::cout << "turned asm command to its bits";
+				std::cout << "turned asm command to its bits" << std::endl;
 			}
 			// find symbol start, update it
-			else if(this->symbols.find(word.substr(word.length() - 1)) != this->symbols.end())
+			else if(this->symbols.find(cutWord) != this->symbols.end())
 			{
-				this->symbols[word].sectNum = sectNum;
-				this->symbols[word].symValue = bytes.size();
+				this->symbols[cutWord].sectNum = sectNum;
+				this->symbols[cutWord].symValue = bytes.size();
+
+				// Add debug check
+				std::cout << cutWord << std::endl;
 			}
 			// find .globl directives, ignore them
 			else if(word == ".global" || word == ".globl")
@@ -128,8 +133,11 @@ void asmFile::hexify()
 			}
 			
 			// help prints
-			std::cout << word << " | ";
-			std::cout << ToUpper(word) << std::endl;
+			if (DEBUG)
+			{
+				std::cout << word << " | ";
+				std::cout << ToUpper(word) << std::endl;
+			}
 
 		}
 		sectNum++;
@@ -144,8 +152,7 @@ void asmFile::hexify()
 	// more test prints
 	for(std::pair<std::string, CoffSymbol> sym : this->symbols)
 	{
-		std::cout << sym.second.symName << ", " <<
-			sym.second.symValue;
+		std::cout << "\033[36m" << sym.second.symName << ", " << sym.second.symValue << "\033[0m" << std::endl;
 	}
 
 }

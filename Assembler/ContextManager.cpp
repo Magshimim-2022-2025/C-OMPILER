@@ -9,7 +9,7 @@ void initAssembler()
 {
 	std::cout << "welcome to aSSembler!" << std::endl;
 
-	std::ifstream file("output.txt", std::ios::in | std::ios::binary);
+	std::ifstream file("opcodes.txt", std::ios::in | std::ios::binary);
 	std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 
 	std::string line;
@@ -28,7 +28,9 @@ void initAssembler()
 		{
 			Opcode n_opcode((byte)stoi(opcode, nullptr, 16), stoi(operandCount));
 			context::opcodes[command] = n_opcode;
-			std::cout << "for the command " << command << " the matching opcode is " << opcode << " and it takes " << operandCount << std::endl;
+
+			if (DEBUG)
+				std::cout << "for the command " << command << " the matching opcode is " << opcode << " and it takes " << operandCount << std::endl;
 		}
 	}
 }
