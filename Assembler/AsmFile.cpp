@@ -76,6 +76,79 @@ void asmFile::addSymbol(std::string symInfo)
 	symbols[symName] = sym;
 }
 
+std::string ToUpper(std::string input)
+{
+	std::string output;
+
+	for(char ch : input)
+	{
+		output += toupper(ch);
+	}
+	return output;
+}
+
+void asmFile::hexify()
+{
+
+	std::map<std::string, std::list<byte>> sectionBytes;
+
+	int sectNum = 0;
+
+	for (std::pair<std::string, AsmSection> section : this->sections)
+	{
+		std::list<byte> bytes;
+		std::string content = section.second.content;
+
+		std::stringstream ss(content);
+		std::string word;
+		
+		while(ss >> word)
+		{
+
+			// find opcode, translate it
+			if(context::opcodes.find(ToUpper(word)) != context::opcodes.end())
+			{
+				bytes.push_back(context::opcodes[word].opcode);
+				for(int i = 0; i < context::opcodes[word].parameterCount; i++)
+				{
+					ss >> word;
+				}
+			}
+			// find symbol start, update it
+			else if(this->symbols.find(word.substr(word.length() - 1)) != this->symbols.end())
+			{
+				this->symbols[word].sectNum = sectNum;
+				this->symbols[word].symValue = bytes.size();
+			}
+			// find .globl directives, ignore them
+			else if(word == ".global" || word == ".globl")
+			{
+				ss >> word;
+			}
+			
+			// help prints
+			std::cout << word << " | ";
+			std::cout << ToUpper(word) << std::endl;
+
+		}
+		sectNum++;
+
+		// test prints
+		for(byte bite : bytes)
+		{
+			std::cout << bite;
+		}
+	}
+
+	// more test prints
+	for(std::pair<std::string, CoffSymbol> sym : this->symbols)
+	{
+		std::cout << sym.second.symName << ", " <<
+			sym.second.symValue;
+	}
+
+}
+
 void asmFile::loadAsmFile(void)
 {
 	// ToDo: organize these definitions, make them look good, split this function
@@ -138,5 +211,10 @@ void asmFile::loadAsmFile(void)
 
 
 	for (std::pair<std::string, std::string> content : sectionContents)
+	{
 		std::cout << "section : " << content.first << "\t content : " << content.second << std::endl;
+		this->sections[content.first] = AsmSection(content.second);
+	}
+
+	this->hexify();
 }

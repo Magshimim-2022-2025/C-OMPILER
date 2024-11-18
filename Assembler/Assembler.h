@@ -7,6 +7,7 @@
 #include <sstream>
 #include "helper.h"
 
+
 typedef unsigned int uint;
 typedef unsigned short ushort;
 typedef unsigned char byte;
@@ -41,10 +42,15 @@ struct CoffRelocation
 /// </summary>
 struct AsmSection
 {
-	char* content;
+	std::string content;
 	
 	// map<string, CoffRelocation> relocations;
 };
 
 
+struct Opcode
+{
+	byte opcode;
+	int parameterCount;
+};
 

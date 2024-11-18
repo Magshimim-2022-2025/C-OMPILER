@@ -56,4 +56,6 @@ class asmFile
 		/// </summary>
 		/// <param name="symInfo">:	The entire info about the current symbol</param>
 		void addSymbol(std::string symInfo);
+
+		void hexify();
 };
