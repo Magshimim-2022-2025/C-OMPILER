@@ -178,7 +178,7 @@ void asmFile::hexify()
 								types.push_back("r" + x86Registers[temp]);
 						}
 					}
-					}
+					
 				}
 
 				size_t i = 0;
