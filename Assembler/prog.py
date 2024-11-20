@@ -18,19 +18,26 @@ column_indices = {col: headers.index(col) for col in required_columns}
 # Extract data from the rows in the table body
 rows = soup.find_all('tbody')  # Multiple `<tbody>` elements
 
+'''
+    'r64': 'Q',  # 64-bit register (x86-64)
+    'imm64': 'Q',# Immediate value for 64-bit operand
+    'r/m64': 'Q', # Memory or register of 64-bit size
+    'RAX': 'Q',   # RAX register (64-bit)
+'''
+
 operand_size_suffix = {
-    'r8': '',   # 8-bit register
+    'r8': 'B',   # 8-bit register
     'r16': 'W',  # 16-bit register
     'r32': 'L',  # 32-bit register
     'r64': 'Q',  # 64-bit register (x86-64)
-    'imm8': '', # Immediate value for 8-bit operand
+    'imm8': 'B', # Immediate value for 8-bit operand
     'imm16': 'W',# Immediate value for 16-bit operand
     'imm32': 'L',# Immediate value for 32-bit operand
     'imm64': 'Q',# Immediate value for 64-bit operand
-    'r/m8': '', # Memory or register of 8-bit size
+    'r/m8': 'B', # Memory or register of 8-bit size
     'r/m16/32': 'L', # Memory or register of 16/32-bit size
     'r/m64': 'Q', # Memory or register of 64-bit size
-    'AL': '',    # AL register (8-bit)
+    'AL': 'B',    # AL register (8-bit)
     'AX': 'W',    # AX register (16-bit)
     'EAX': 'L',   # EAX register (32-bit)
     'RAX': 'Q',   # RAX register (64-bit)
@@ -40,12 +47,24 @@ def get_add_suffix(op1, op2):
     """
     Given operand types op1 and op2, return the correct suffix for the ADD instruction.
     """
-
-    suffix = ""
-    if 'r' in op1 or 'r' in op2:
-        return max(operand_size_suffix.get(op1, ''), operand_size_suffix.get(op2, ''))
-    else:
-        return max(operand_size_suffix.get(op1, ''), operand_size_suffix.get(op2, ''))
+    B_list = ['r8', 'imm8', 'r/m8', 'AL']
+    W_list = ['r16', 'imm16', 'AX']
+    L_list = ['r32', 'imm32', 'r/m16/32', 'EAX']
+    Q_list = ['r64', 'imm64', 'r/m64', 'RAX']
+    
+    if op1 in Q_list or op2 in Q_list:
+        return 'Q'
+    
+    elif op1 in L_list or op2 in L_list:
+        return 'L'
+    
+    elif op1 in W_list or op2 in W_list:
+        return 'W'
+    
+    elif op1 in B_list or op2 in B_list:
+        return 'B'
+    
+    return ''
 
 data = []
 for tbody in rows:
@@ -62,10 +81,10 @@ for tbody in rows:
 
 print(data)
 
-with open ('output.txt', 'w') as file:
+with open ('opcodes.txt', 'w') as file:
     file.write('')
 
-with open ('output.txt', 'a') as file:
+with open ('opcodes.txt', 'a') as file:
     for entry in data:
         parameterCount = 0
 
@@ -82,3 +101,6 @@ with open ('output.txt', 'a') as file:
 
         if(entry['po'] != ''):
             file.write(f"{entry['mnemonic']}{suffix}:{entry['po']}:{parameterCount}\n")
+
+            if suffix == 'B':
+                file.write(f"{entry['mnemonic']}:{entry['po']}:{parameterCount}\n")

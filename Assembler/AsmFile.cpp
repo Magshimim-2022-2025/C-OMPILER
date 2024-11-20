@@ -89,7 +89,6 @@ std::string ToUpper(std::string input)
 
 void asmFile::hexify()
 {
-
 	std::map<std::string, std::list<byte>> sectionBytes;
 
 	int sectNum = 0;
@@ -102,6 +101,9 @@ void asmFile::hexify()
 		std::stringstream ss(content);
 		std::string word;
 		
+		std::string command = "", op1 = "", op2 = "", op3 = "";
+		int counterOp = 0;
+
 		while(ss >> word)
 		{
 			std::string cutWord = word.substr(0, word.length() - 1);
@@ -109,6 +111,12 @@ void asmFile::hexify()
 			// find opcode, translate it
 			if(context::opcodes.find(ToUpper(trim(word))) != context::opcodes.end())
 			{
+				counterOp = 1;
+				command = word;
+				op1 = "";
+				op2 = "";
+				op3 = "";
+
 				bytes.push_back(context::opcodes[word].opcode);
 
 				for(int i = 0; i < context::opcodes[word].parameterCount; i++)
@@ -131,6 +139,40 @@ void asmFile::hexify()
 			{
 				ss >> word;
 			}
+
+			else
+			{
+				bool flag = false;
+
+				if (word.find(',') != std::string::npos)
+				{
+					word.pop_back();
+					flag = true;
+				}
+
+				switch (counterOp)
+				{
+					case 1:
+						op1 += word + " ";
+						break;
+
+					case 2:
+						op2 += word + " ";
+						break;
+
+					case 3:
+						op3 += word + " ";
+						break;
+
+					default:
+						break;
+				}
+
+				if (flag)
+					counterOp++;
+			}
+
+
 			
 			// help prints
 			if (DEBUG)

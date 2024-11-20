@@ -25,6 +25,9 @@ int main(int argc, char** argv)
 			parseArgument(argv[i]);
 	}
 
+	if (argc == 1)
+		context::filenames.push_back("testFiles/test1.s");
+
 	//	Parsing each file which where received as argument
 	for(std::string str : context::filenames)
 	{
