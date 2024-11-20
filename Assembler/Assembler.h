@@ -51,6 +51,9 @@ struct AsmSection
 struct Opcode
 {
 	byte opcode;
-	int parameterCount;
+	int opcount;
+	std::string op1;
+	std::string op2;
+	std::string op3;
 };
 

@@ -3,7 +3,7 @@
 std::list<std::string> context::filenames;
 std::map<std::string, bool> context::params;
 std::map<std::string, asmFile*> context::fileContents;
-std::map<std::string, Opcode> context::opcodes;
+std::map<std::string, std::vector<Opcode>> context::opcodes;
 
 void initAssembler()
 {
@@ -17,21 +17,21 @@ void initAssembler()
 	while (std::getline(is, line))
 	{
 		std::istringstream iss(line);
-		std::string opcode, command, operandCount;
+		std::string opcode, command, op1 = "", op2 = "", op3 = "", opcount = "";
 		
 		getline(iss, command, ':');
+		getline(iss, opcount, ':');
 		getline(iss, opcode, ':');
-		getline(iss, operandCount);
+		getline(iss, op1, ':');
+		getline(iss, op2, ':');
+		getline(iss, op3);
 
 		// if the command doesnt exist alr, add it
 		if(context::opcodes.find(command) == context::opcodes.end())
-		{
-			Opcode n_opcode((byte)stoi(opcode, nullptr, 16), stoi(operandCount));
-			context::opcodes[command] = n_opcode;
+			context::opcodes[command] = { };
 
-			if (DEBUG)
-				std::cout << "for the command " << command << " the matching opcode is " << opcode << " and it takes " << operandCount << std::endl;
-		}
+		Opcode n_opcode((byte)stoi(opcode, nullptr, 16), stoi(opcount), op1, op2, op3);
+		context::opcodes[command].push_back(n_opcode);
 	}
 }
 

@@ -117,12 +117,81 @@ void asmFile::hexify()
 				op2 = "";
 				op3 = "";
 
-				bytes.push_back(context::opcodes[word].opcode);
-
-				for(int i = 0; i < context::opcodes[word].parameterCount; i++)
+				std::vector<std::string> operands;
+				for(int i = 0; i < context::opcodes[word][0].opcount; i++)
 				{
 					ss >> word;
+					operands.push_back(word);
 				}
+
+				std::vector<std::string> types = {};
+				
+				std::map<std::string, std::string> x86Registers = {
+					{"eax", "32"}, {"ebx", "32"}, {"ecx", "32"}, {"edx", "32"},
+					{"esi", "32"}, {"edi", "32"}, {"ebp", "32"}, {"esp", "32"},
+					{"ax", "16"}, {"bx", "16"}, {"cx", "16"}, {"dx", "16"},
+					{"si", "16"}, {"di", "16"}, {"bp", "16"}, {"sp", "16"},
+					{"al", "8"}, {"bl", "8"}, {"cl", "8"}, {"dl", "8"},
+					{"ah", "8"}, {"bh", "8"}, {"ch", "8"}, {"dh", "8"},
+					{"eip", "32"}, {"eflags", "32"}, {"cs", "16"}, {"ds", "16"},
+					{"es", "16"}, {"fs", "16"}, {"gs", "16"}, {"ss", "16"}
+				};
+
+				for (int j = 0; j < operands.size(); j++)
+				{
+					if (operands[j].starts_with("%"))
+						operands[j].erase(0, 1);
+
+					if (x86Registers.find(operands[j]) != x86Registers.end())
+					{
+						if (x86Registers[operands[j]] == "32")
+							types.push_back("r16/32");
+
+						else
+							types.push_back("r" + x86Registers[operands[j]]);
+					}
+
+					if (operands[j].starts_with('$'))
+					{
+						if (can4Bytes(stoi(operands[j])))
+							types.push_back("imm16/32");
+
+						else if (can2Bytes(stoi(operands[j])))
+							types.push_back("imm16");
+
+						else if (can1Byte(stoi(operands[j])))
+							types.push_back("imm8");
+					}
+
+					if (operands[j].find('(') != std::string::npos && operands[j].find("%") != std::string::npos)
+					{
+						size_t start = operands[j].find('(') + 1;
+						size_t end = operands[j].find(')');
+						std::string temp =  operands[j].substr(start, end - start);
+
+						if (x86Registers.find(temp) != x86Registers.end())
+						{
+							if (x86Registers[temp] == "32")
+								types.push_back("r16/32");
+
+							else
+								types.push_back("r" + x86Registers[temp]);
+						}
+					}
+					}
+				}
+
+				size_t i = 0;
+				for (i = 0; i < context::opcodes[word].size(); i++)
+				{
+					
+				
+
+					
+				}
+
+				bytes.push_back(context::opcodes[word][i].opcode);
+
 				std::cout << "turned asm command to its bits" << std::endl;
 			}
 			// find symbol start, update it
@@ -139,40 +208,6 @@ void asmFile::hexify()
 			{
 				ss >> word;
 			}
-
-			else
-			{
-				bool flag = false;
-
-				if (word.find(',') != std::string::npos)
-				{
-					word.pop_back();
-					flag = true;
-				}
-
-				switch (counterOp)
-				{
-					case 1:
-						op1 += word + " ";
-						break;
-
-					case 2:
-						op2 += word + " ";
-						break;
-
-					case 3:
-						op3 += word + " ";
-						break;
-
-					default:
-						break;
-				}
-
-				if (flag)
-					counterOp++;
-			}
-
-
 			
 			// help prints
 			if (DEBUG)

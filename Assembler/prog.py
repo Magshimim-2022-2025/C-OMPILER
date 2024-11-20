@@ -62,7 +62,7 @@ def get_add_suffix(op1, op2):
         return 'W'
     
     elif op1 in B_list or op2 in B_list:
-        return 'B'
+        return ''
     
     return ''
 
@@ -100,7 +100,4 @@ with open ('opcodes.txt', 'a') as file:
                 parameterCount += 1
 
         if(entry['po'] != ''):
-            file.write(f"{entry['mnemonic']}{suffix}:{entry['po']}:{parameterCount}\n")
-
-            if suffix == 'B':
-                file.write(f"{entry['mnemonic']}:{entry['po']}:{parameterCount}\n")
+            file.write(f"{entry['mnemonic']}{suffix}:{parameterCount}:{entry['po']}:{entry['op1']}:{entry['op2']}:{entry['op3']}\n")

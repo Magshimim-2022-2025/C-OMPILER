@@ -13,7 +13,7 @@ class context
 		static std::list<std::string> filenames;
 		static std::map<std::string, bool> params;
 		static std::map<std::string, asmFile*> fileContents;
-		static std::map<std::string, Opcode> opcodes;
+		static std::map<std::string, std::vector<Opcode>> opcodes;
 };
 
 /// <summary>
