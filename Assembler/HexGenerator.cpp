@@ -74,16 +74,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 				std::vector<std::string> types = {};
 
-				std::map<std::string, std::string> x86Registers = {
-					{"eax", "32"}, {"ebx", "32"}, {"ecx", "32"}, {"edx", "32"},
-					{"esi", "32"}, {"edi", "32"}, {"ebp", "32"}, {"esp", "32"},
-					{"ax", "16"}, {"bx", "16"}, {"cx", "16"}, {"dx", "16"},
-					{"si", "16"}, {"di", "16"}, {"bp", "16"}, {"sp", "16"},
-					{"al", "8"}, {"bl", "8"}, {"cl", "8"}, {"dl", "8"},
-					{"ah", "8"}, {"bh", "8"}, {"ch", "8"}, {"dh", "8"},
-					{"eip", "32"}, {"eflags", "32"}, {"cs", "16"}, {"ds", "16"},
-					{"es", "16"}, {"fs", "16"}, {"gs", "16"}, {"ss", "16"}
-				};
+
 
 				for (int j = 0; j < operands.size(); j++)
 				{
@@ -92,11 +83,11 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 					if (x86Registers.find(operands[j]) != x86Registers.end())
 					{
-						if (x86Registers[operands[j]] == "32")
+						if (x86Registers.at(operands[j]) == "32")
 							types.push_back("r16/32");
 
 						else
-							types.push_back("r" + x86Registers[operands[j]]);
+							types.push_back("r" + x86Registers.at(operands[j]));
 					}
 
 					if (operands[j].starts_with('$') && !operands[j].empty() && std::all_of(operands[j].begin() + 1, operands[j].end(), ::isdigit))
@@ -123,11 +114,11 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 						if (x86Registers.find(temp) != x86Registers.end())
 						{
-							if (x86Registers[temp] == "32")
+							if (x86Registers.at(temp) == "32")
 								types.push_back("r16/32");
 
 							else
-								types.push_back("r" + x86Registers[temp]);
+								types.push_back("r" + x86Registers.at(temp));
 						}
 					}
 
