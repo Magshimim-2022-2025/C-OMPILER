@@ -142,7 +142,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 				}
 
-				bytes.push_back(opcodes.at(command)[i].opcode);
+				bytes.push_back(opcodes.at(command)[i - 1].opcode);
 
 				std::cout << "turned asm command to its bits" << std::endl;
 			}
