@@ -1,28 +1,19 @@
 #pragma once
-#include "Assembler.h"
-#include "context.h"
 
-class asmFile
+#include "Globals.hpp"
+
+#include "helper.h"
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <map>
+#include <algorithm>
+#include <sstream>
+
+class SectionLoader
 {
-	public:
-		std::map<std::string, AsmSection> sections;
-		std::map<std::string, CoffSymbol> symbols;
-
-		/// <summary>
-		/// The constructor of an assembly file object.
-		/// </summary>
-		/// <param name="content">:	The file's content</param>
-		asmFile(std::string content);
-		
-
 	private:
-		std::string content;
-
-		/// <summary>
-		/// This function parse an assembly file.
-		/// </summary>
-		void loadAsmFile(void);	
-
 		/// <summary>
 		/// 
 		/// </summary>
@@ -55,7 +46,12 @@ class asmFile
 		/// This function adds the current symbol to the list of all symbols
 		/// </summary>
 		/// <param name="symInfo">:	The entire info about the current symbol</param>
-		void addSymbol(std::string symInfo);
+		static void addSymbol(std::string symInfo, std::map<std::string, CoffSymbol>& symbols);
 
-		void hexify();
+	public:
+		/// <summary>
+		/// This function parse an assembly file.
+		/// </summary>
+		static void loadSections(std::string content, std::map<std::string, AsmSection>& sections, std::map<std::string, CoffSymbol>& symbols);
 };
+

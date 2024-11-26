@@ -1,59 +1,26 @@
 #pragma once
-#include <list>
-#include <string>
-#include <map>
+
+#include "Globals.hpp"
+
 #include <iostream>
+#include <string>
+#include <vector>
+#include <map>
+
 #include <fstream>
 #include <sstream>
-#include "helper.h"
 
-
-typedef unsigned int uint;
-typedef unsigned short ushort;
-typedef unsigned char byte;
-
-/// <summary>
-/// A structure that holds symbol's data for COFF object file.
-/// </summary>
-struct CoffSymbol
+class Assembler
 {
-	std::string	symName;
-	uint	symValue;
-	ushort	sectNum;
-	ushort	symType;
-	byte	symClass;
-	byte	numAux;
+	public:
+		/// <summary>
+		/// This function initiates the assembler.
+		/// </summary>
+		static void getOpcodes(void);
 
-	CoffSymbol(std::string name = "", uint value = 0, ushort num = 0, ushort type = 0, byte symclass = 0, byte aux = 0) : symName(name), symValue(value), sectNum(num), symType(type), symClass(symclass), numAux(aux) {}
+		/// <summary>
+		/// This function parse the arguments which were passed to the main function.
+		/// </summary>
+		/// <param name="arg">:	The current argument</param>
+		static void parseArgument(std::string arg);
 };
-
-/// <summary>
-/// A structure that holds relocation's data for COFF object file.
-/// </summary>
-struct CoffRelocation
-{ 
-	uint	virtAddr;
-	uint	SymInx;
-	ushort 	type;
-};
-
-/// <summary>
-/// A structure that holds the pure assembly code for COFF object file.
-/// </summary>
-struct AsmSection
-{
-	std::string content;
-	
-	// map<string, CoffRelocation> relocations;
-};
-
-
-struct Opcode
-{
-	byte opcode;
-	int opcount;
-	std::string op1;
-	std::string op2;
-	std::string op3;
-};
-

@@ -1,7 +1,6 @@
+#include <string>
 #include <algorithm> 
-#include <functional> 
 #include <cctype>
-#include <locale>
 #include <limits>
 
 /// <summary>
@@ -10,6 +9,8 @@
 /// <param name="s">:	The string</param>
 /// <returns>The new trimmed string</returns>
 std::string trim(std::string& s);
+
+std::string toUpper(std::string input);
 
 bool can1Byte(int num);
 

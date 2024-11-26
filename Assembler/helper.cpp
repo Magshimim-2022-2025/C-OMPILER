@@ -10,6 +10,17 @@ std::string trim(std::string& s) {
     return s;
 }
 
+std::string toUpper(std::string input)
+{
+    std::string output;
+
+    for (char ch : input)
+    {
+        output += toupper(ch);
+    }
+    return output;
+}
+
 bool can1Byte(int num)
 {
     return num >= std::numeric_limits<int8_t>::min() && num <= std::numeric_limits<int8_t>::max();
