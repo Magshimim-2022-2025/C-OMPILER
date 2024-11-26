@@ -62,7 +62,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				command = word;
 
 				std::vector<std::string> operands;
-				for (int i = 0; i < opcodes.at(command)[0].opcode; i++)
+				for (int i = 0; i < opcodes.at(command)[0].opcount; i++)
 				{
 					ss >> word;
 
