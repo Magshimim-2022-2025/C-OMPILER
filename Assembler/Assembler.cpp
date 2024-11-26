@@ -22,7 +22,7 @@ int main(int argc, char** argv)
 	//  parse them
 		
 	// arg parsing
-
+	HexGenerator::getOpcodes();
 
 	//	Starting from the second argument because the first argument is the full or partitial part of the program's path.
 	for(int i = 1; i < argc; i++)

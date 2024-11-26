@@ -14,7 +14,7 @@ class Assembler
 {
 	public:
 		/// <summary>
-		/// This function parse the arguments which were passed to the main function.
+		/// This function parses the arguments which were passed to the main function.
 		/// </summary>
 		/// <param name="arg">:	The current argument</param>
 		static void parseArgument(std::string arg);

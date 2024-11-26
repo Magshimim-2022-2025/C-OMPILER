@@ -37,7 +37,6 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 	int sectNum = 0;
 
-	HexGenerator::getOpcodes();
 
 	for (std::pair<std::string, AsmSection> section : sections)
 	{
