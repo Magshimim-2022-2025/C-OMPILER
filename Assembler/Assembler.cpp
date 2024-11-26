@@ -1,36 +1,8 @@
 #include "Assembler.h"
 
 static std::map<std::string, AsmFile*> fileContents;
-
-void Assembler::getOpcodes()
-{
-	std::cout << "welcome to aSSembler!" << std::endl;
-
-	std::ifstream file("opcodes.txt", std::ios::in | std::ios::binary);
-	std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-
-	std::string line;
-	std::istringstream is(content);
-	while (std::getline(is, line))
-	{
-		std::istringstream iss(line);
-		std::string opcode, command, op1 = "", op2 = "", op3 = "", opcount = "";
-
-		getline(iss, command, ':');
-		getline(iss, opcount, ':');
-		getline(iss, opcode, ':');
-		getline(iss, op1, ':');
-		getline(iss, op2, ':');
-		getline(iss, op3);
-
-		// if the command doesnt exist alr, add it
-		if (opcodes.find(command) == opcodes.end())
-			opcodes[command] = { };
-
-		Opcode n_opcode((byte)stoi(opcode, nullptr, 16), stoi(opcount), op1, op2, op3);
-		opcodes[command].push_back(n_opcode);
-	}
-}
+static std::vector<std::string> filenames;
+static std::map<std::string, bool> params;
 
 void Assembler::parseArgument(std::string arg)
 {
@@ -51,7 +23,6 @@ int main(int argc, char** argv)
 		
 	// arg parsing
 
-	Assembler::getOpcodes();
 
 	//	Starting from the second argument because the first argument is the full or partitial part of the program's path.
 	for(int i = 1; i < argc; i++)

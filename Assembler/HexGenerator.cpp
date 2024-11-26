@@ -1,10 +1,43 @@
 #include "HexGenerator.h"
 
+
+void HexGenerator::getOpcodes(void)
+{
+	std::cout << "welcome to aSSembler!" << std::endl;
+
+	std::ifstream file("opcodes.txt", std::ios::in | std::ios::binary);
+	std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+
+	std::string line;
+	std::istringstream is(content);
+	while (std::getline(is, line))
+	{
+		std::istringstream iss(line);
+		std::string opcode, command, op1 = "", op2 = "", op3 = "", opcount = "";
+
+		getline(iss, command, ':');
+		getline(iss, opcount, ':');
+		getline(iss, opcode, ':');
+		getline(iss, op1, ':');
+		getline(iss, op2, ':');
+		getline(iss, op3);
+
+		// if the command doesnt exist alr, add it
+		if (opcodes.find(command) == opcodes.end())
+			opcodes[command] = { };
+
+		Opcode n_opcode((byte)stoi(opcode, nullptr, 16), stoi(opcount), op1, op2, op3);
+		opcodes[command].push_back(n_opcode);
+	}
+}
+
 void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std::map<std::string, CoffSymbol>& symbols)
 {
 	std::map<std::string, std::vector<byte>> sectionBytes;
 
 	int sectNum = 0;
+
+	HexGenerator::getOpcodes();
 
 	for (std::pair<std::string, AsmSection> section : sections)
 	{
@@ -66,15 +99,19 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 							types.push_back("r" + x86Registers[operands[j]]);
 					}
 
-					if (operands[j].starts_with('$'))
+					if (operands[j].starts_with('$') && !operands[j].empty() && std::all_of(operands[j].begin() + 1, operands[j].end(), ::isdigit))
 					{
-						if (can4Bytes(stoi(operands[j])))
+						word = operands[j];
+						word.erase(word.begin());
+						long long num = stoi(word);
+
+						if (can4Bytes(num))
 							types.push_back("imm16/32");
 
-						else if (can2Bytes(stoi(operands[j])))
+						else if (can2Bytes(num))
 							types.push_back("imm16");
 
-						else if (can1Byte(stoi(operands[j])))
+						else if (can1Byte(num))
 							types.push_back("imm8");
 					}
 

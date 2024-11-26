@@ -51,26 +51,5 @@ struct Opcode
 	std::string op3;
 };
 
-static std::vector<std::string> filenames;
-static std::map<std::string, bool> params;
-static std::map<std::string, std::vector<Opcode>> opcodes;
+
 static bool DEBUG = false;
-
-struct AsmFile
-{
-	std::string content;
-	std::map<std::string, AsmSection> sections;
-	std::map<std::string, CoffSymbol> symbols;
-	
-	AsmFile(std::string content)
-	{
-		this->content = content;
-
-		if (DEBUG)
-			std::cout << "the content of the file that was passed was " << this->content;
-
-		SectionLoader::loadSections(content, this->sections, this->symbols);
-		HexGenerator::generateHex(this->sections, this->symbols);
-	}
-};
-

@@ -128,6 +128,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AsmFile.cpp" />
     <ClCompile Include="Assembler.cpp" />
     <ClCompile Include="helper.cpp" />
     <ClCompile Include="helper.h" />
@@ -135,6 +136,7 @@
     <ClCompile Include="SectionLoader.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AsmFile.h" />
     <ClInclude Include="Assembler.h" />
     <ClInclude Include="Globals.hpp" />
     <ClInclude Include="HexGenerator.h" />

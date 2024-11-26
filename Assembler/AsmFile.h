@@ -1,0 +1,30 @@
+#pragma once
+
+#include "HexGenerator.h"
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <map>
+
+class AsmFile
+{
+	private:
+		std::string content;
+
+
+	public:
+		std::map<std::string, AsmSection> sections;
+		std::map<std::string, CoffSymbol> symbols;
+
+		AsmFile(std::string content)
+		{
+			this->content = content;
+
+			if (DEBUG)
+				std::cout << "the content of the file that was passed was " << this->content;
+
+			SectionLoader::loadSections(content, this->sections, this->symbols);
+			HexGenerator::generateHex(this->sections, this->symbols);
+		}
+};

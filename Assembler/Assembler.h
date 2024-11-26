@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Globals.hpp"
+#include "AsmFile.h"
 
 #include <iostream>
 #include <string>
@@ -13,11 +13,6 @@
 class Assembler
 {
 	public:
-		/// <summary>
-		/// This function initiates the assembler.
-		/// </summary>
-		static void getOpcodes(void);
-
 		/// <summary>
 		/// This function parse the arguments which were passed to the main function.
 		/// </summary>

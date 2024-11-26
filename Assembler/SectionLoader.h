@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Globals.hpp"
-
 #include "helper.h"
 
 #include <iostream>
