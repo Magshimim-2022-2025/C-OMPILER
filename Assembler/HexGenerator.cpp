@@ -92,12 +92,14 @@ std::vector<std::string> HexGenerator::getParameters(std::stringstream& ss, std:
 	return operands;
 }
 
-std::vector<std::string> HexGenerator::getParametersTypes(std::stringstream& ss, std::string& word, std::vector<std::string> operands)
+std::vector<std::string> HexGenerator::getParametersTypes(std::vector<std::string> operands)
 {
+	std::string word = "";
 	std::vector<std::string> types = {};
 
 	for (int j = 0; j < operands.size(); j++)
 	{
+		// Registers handler
 		size_t pos = operands[j].find('%');
 
 		if (pos != std::string::npos)
@@ -121,9 +123,13 @@ std::vector<std::string> HexGenerator::getParametersTypes(std::stringstream& ss,
 					types.push_back("r" + std::to_string(registers.at(registerName).size));
 			}
 
+			// Addresses with Registers handler
+			if (operands[j].find('(') != std::string::npos)
+				types.back()[0] = 'm';
 		}
 
-		if (operands[j].starts_with('$') && !operands[j].empty() && std::all_of(operands[j].begin() + 1, operands[j].end(), ::isdigit))
+		// Immidiates values handler
+		else if (!operands[j].empty() && std::all_of(operands[j].begin() + (operands[j].starts_with('$') ? 1 : 0), operands[j].end(), ::isdigit))
 		{
 			word = operands[j];
 			word.erase(word.begin());
@@ -138,6 +144,9 @@ std::vector<std::string> HexGenerator::getParametersTypes(std::stringstream& ss,
 			else if (can1Byte(num))
 				types.push_back("imm8");
 		}
+
+		else
+			types.push_back("identifier");
 	}
 
 	return types;
@@ -188,7 +197,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				command = word;
 
 				std::vector<std::string> operands = HexGenerator::getParameters(ss, word);
-				std::vector<std::string> types = HexGenerator::getParametersTypes(ss, word, operands);
+				std::vector<std::string> types = HexGenerator::getParametersTypes(operands);
 				Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands, types);
 				std::vector<std::bitset<8>> commandBits = HexGenerator::getCommandBits(correctOpCode);
 

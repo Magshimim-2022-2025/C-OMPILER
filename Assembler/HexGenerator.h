@@ -16,7 +16,7 @@ class HexGenerator
 {
 	private:
 		static std::vector<std::string> getParameters(std::stringstream& ss, std::string& word);
-		static std::vector<std::string> getParametersTypes(std::stringstream& ss, std::string& word, std::vector<std::string> operands);
+		static std::vector<std::string> getParametersTypes(std::vector<std::string> operands);
 		static Opcode getCorrectOpCode(std::string command, std::vector<std::string> operands, std::vector<std::string> types);
 		static std::vector<std::bitset<8>> getCommandBits(Opcode opcode);
 
