@@ -2,10 +2,11 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <bitset>
 
 typedef unsigned int uint;
 typedef unsigned short ushort;
-typedef unsigned char byte;
+typedef std::bitset<8> byte;
 
 /// <summary>
 /// A structure that holds symbol's data for COFF object file.
@@ -45,11 +46,21 @@ struct AsmSection
 struct Opcode
 {
 	byte opcode;
-	int opcount;
-	std::string op1;
-	std::string op2;
-	std::string op3;
+	std::vector<std::string> operands;
+	
+	Opcode() : opcode(), operands() {}
+	Opcode(byte opcode, std::vector<std::string> operands) : opcode(opcode), operands(operands) {}
 };
 
+struct Register
+{
+	uint size;
+	std::string name;
+	std::bitset<3> binary;
+
+	Register() : name(""), size(0), binary(0b000) {}
+	Register(std::string name, uint size, std::bitset<3> binary) : name(name), size(size), binary(binary) {}
+
+};
 
 static bool DEBUG = false;

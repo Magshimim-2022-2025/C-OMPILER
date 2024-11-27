@@ -12,21 +12,17 @@
 
 static std::map<std::string, std::vector<Opcode>> opcodes;
 
-static const std::map<std::string, std::string> x86Registers = {
-	{"eax", "32"}, {"ebx", "32"}, {"ecx", "32"}, {"edx", "32"},
-	{"esi", "32"}, {"edi", "32"}, {"ebp", "32"}, {"esp", "32"},
-	{"ax", "16"}, {"bx", "16"}, {"cx", "16"}, {"dx", "16"},
-	{"si", "16"}, {"di", "16"}, {"bp", "16"}, {"sp", "16"},
-	{"al", "8"}, {"bl", "8"}, {"cl", "8"}, {"dl", "8"},
-	{"ah", "8"}, {"bh", "8"}, {"ch", "8"}, {"dh", "8"},
-	{"eip", "32"}, {"eflags", "32"}, {"cs", "16"}, {"ds", "16"},
-	{"es", "16"}, {"fs", "16"}, {"gs", "16"}, {"ss", "16"}
-};
-
 class HexGenerator
 {
+	private:
+		static std::vector<std::string> getParameters(std::stringstream& ss, std::string& word);
+		static std::vector<std::string> getParametersTypes(std::stringstream& ss, std::string& word, std::vector<std::string> operands);
+		static Opcode getCorrectOpCode(std::string command, std::vector<std::string> operands, std::vector<std::string> types);
+		static std::vector<std::bitset<8>> getCommandBits(Opcode opcode);
+
 	public:
 		static void getOpcodes(void);
+		static void createRegistersTable(void);
 		static void generateHex(std::map<std::string, AsmSection>& sections, std::map<std::string, CoffSymbol>& symbols);
 };
 
