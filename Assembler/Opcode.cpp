@@ -38,9 +38,14 @@ void Operand::ParseOperandType()
 	// Immidiates values handler
 	else if (!_content.empty() && std::all_of(_content.begin() + (_content.starts_with('$') ? 1 : 0), _content.end(), ::isdigit))
 	{
+		int num = 0;
 		word = _content;
 		word.erase(word.begin());
-		int num = stoi(word);
+
+		if (word == "")
+			num = stoi(_content);
+		else
+			num = stoi(word);
 
 		if (can4Bytes(num))
 			this->_type = IMMEDIATE1632;
