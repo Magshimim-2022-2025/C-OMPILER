@@ -140,7 +140,6 @@
     <ClInclude Include="Globals.hpp" />
     <ClInclude Include="Opcode.h" />
     <ClInclude Include="HexGenerator.h" />
-    <ClInclude Include="Opcode.h" />
     <ClInclude Include="SectionLoader.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
