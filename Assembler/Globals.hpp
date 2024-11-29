@@ -8,6 +8,7 @@ typedef unsigned int uint;
 typedef unsigned short ushort;
 typedef std::bitset<8> byte;
 
+
 /// <summary>
 /// A structure that holds symbol's data for COFF object file.
 /// </summary>

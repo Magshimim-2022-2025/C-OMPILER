@@ -11,26 +11,26 @@ enum OperandType
 
 class Operand
 {
-	public:
+public:
 
 		Operand(std::string content, bool inTable = false)
-		{
-			_content = content;
-			_type = UNKNOWN;
+	{
+		_content = content;
+		_type = UNKNOWN;
 
 			if (inTable)
 				this->getOperandTypeTable();
 
 			else
-				ParseOperandType();
-		}
+		ParseOperandType();
+	}
 
-	private:
+private:
 		void getOperandTypeTable(void);
 		void ParseOperandType(void);
 
-		std::string _content;
-		OperandType _type;
+	std::string _content;
+	OperandType _type;
 };
 
 struct Opcode
