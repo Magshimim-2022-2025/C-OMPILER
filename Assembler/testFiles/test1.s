@@ -1,7 +1,7 @@
-	.file	"test1.c"
-	.text
-	.globl	_MakeCalculation
-	.def	_MakeCalculation;	.scl	2;	.type	32;	.endef
+.file	"test1.c"
+.text
+.globl	_MakeCalculation
+.def	_MakeCalculation;	.scl	2;	.type	32;	.endef
 _MakeCalculation:
 	pushl	%ebp
 	movl	%esp, %ebp
@@ -16,8 +16,8 @@ _MakeCalculation:
 	movl	12(%ebp), %ecx
 	movl	$1717986919, %edx
 	movl	%ecx, %eax
-	imull	%edx
-	sarl	%edx
+	imull	%edx, %eax
+	sarl	$1, %edx
 	movl	%ecx, %eax
 	sarl	$31, %eax
 	subl	%eax, %edx
@@ -26,8 +26,8 @@ _MakeCalculation:
 	movl	$2, %eax
 	popl	%ebp
 	ret
-	.globl	_printString
-	.def	_printString;	.scl	2;	.type	32;	.endef
+.globl	_printString
+.def	_printString;	.scl	2;	.type	32;	.endef
 _printString:
 	pushl	%ebp
 	movl	%esp, %ebp
@@ -49,13 +49,13 @@ L4:
 	movl	-4(%ebp), %eax
 	leave
 	ret
-	.def	___main;	.scl	2;	.type	32;	.endef
-	.section .rdata,"dr"
+.def	___main;	.scl	2;	.type	32;	.endef
+.section .rdata,"dr"
 LC0:
 	.ascii "hello, world!\0"
-	.text
-	.globl	_main
-	.def	_main;	.scl	2;	.type	32;	.endef
+.text
+.globl	_main
+.def	_main;	.scl	2;	.type	32;	.endef
 _main:
 	pushl	%ebp
 	movl	%esp, %ebp
@@ -74,4 +74,4 @@ _main:
 	movl	$0, %eax
 	leave
 	ret
-	.ident	"GCC: (MinGW.org GCC-6.3.0-1) 6.3.0"
+.ident	"GCC: (MinGW.org GCC-6.3.0-1) 6.3.0"
