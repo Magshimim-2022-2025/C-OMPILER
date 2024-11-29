@@ -132,12 +132,14 @@
     <ClCompile Include="helper.cpp" />
     <ClCompile Include="helper.h" />
     <ClCompile Include="HexGenerator.cpp" />
+    <ClCompile Include="Opcode.cpp" />
     <ClCompile Include="SectionLoader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assembler.h" />
     <ClInclude Include="Globals.hpp" />
     <ClInclude Include="HexGenerator.h" />
+    <ClInclude Include="Opcode.h" />
     <ClInclude Include="SectionLoader.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

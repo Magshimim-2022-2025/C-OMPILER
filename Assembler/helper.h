@@ -2,6 +2,7 @@
 #include <algorithm> 
 #include <cctype>
 #include <limits>
+#include <vector>
 
 /// <summary>
 /// This function removes spaces, new lines, etc... from a string.
@@ -12,6 +13,12 @@ std::string trim(std::string& s);
 
 std::string toUpper(std::string input);
 
+std::string toLower(std::string input);
+
+void toUpperRef(std::string& input);
+
+void toLowerRef(std::string& input);
+
 bool can1Byte(int num);
 
 bool can2Bytes(int num);
@@ -19,3 +26,5 @@ bool can2Bytes(int num);
 bool can4Bytes(int num);
 
 bool can8Bytes(long long num);
+
+std::vector<double> numbersInString(std::string input);

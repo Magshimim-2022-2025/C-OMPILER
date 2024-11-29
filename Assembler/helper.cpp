@@ -12,13 +12,24 @@ std::string trim(std::string& s) {
 
 std::string toUpper(std::string input)
 {
-    std::string output;
+    toUpperRef(input);
+    return input;
+}
 
-    for (char ch : input)
-    {
-        output += toupper(ch);
-    }
-    return output;
+std::string toLower(std::string input)
+{
+    toLowerRef(input);
+    return input;
+}
+
+void toUpperRef(std::string& input)
+{
+    std::transform(input.begin(), input.end(), input.begin(), [](unsigned char c) { return std::toupper(c); });
+}
+
+void toLowerRef(std::string& input)
+{
+    std::transform(input.begin(), input.end(), input.begin(), [](unsigned char c) { return std::tolower(c); });
 }
 
 bool can1Byte(int num)
@@ -39,4 +50,37 @@ bool can4Bytes(int num)
 bool can8Bytes(long long num)
 {
     return num >= std::numeric_limits<int64_t>::min() && num <= std::numeric_limits<int64_t>::max();
+}
+
+std::vector<double> numbersInString(std::string input)
+{
+    std::vector<double> numbers;
+
+    std::string currentNumber = "";
+
+    bool wasPoint = false;
+
+    for (const auto& ch : input)
+    {
+        if (isdigit(ch))
+            currentNumber += ch;
+
+        else if (ch == '.' && !wasPoint)
+        {
+            currentNumber += ch;
+            wasPoint = true;
+        }
+
+        else
+        {
+            if (ch == '.' && wasPoint)
+                currentNumber.pop_back();
+
+            numbers.push_back(std::stod(currentNumber));
+            currentNumber = "";
+            wasPoint = false;
+        }
+    }
+
+    return numbers;
 }

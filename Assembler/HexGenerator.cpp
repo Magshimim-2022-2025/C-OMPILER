@@ -1,6 +1,8 @@
 #include "HexGenerator.h"
 
-static std::map<std::string, Register> registers;
+static std::map<std::string, Register> registers1Byte;
+static std::map<std::string, Register> registers2Bytes;
+static std::map<std::string, Register> registers4Bytes;
 
 void HexGenerator::getOpcodes(void)
 {
@@ -16,7 +18,7 @@ void HexGenerator::getOpcodes(void)
 	{
 		std::istringstream iss(line);
 		std::string opcode, command, opcount = "", operand = "";
-		std::vector<std::string> operands;
+		std::vector<Operand> operands;
 
 		getline(iss, command, ':');
 		getline(iss, opcount, ':');
@@ -29,7 +31,7 @@ void HexGenerator::getOpcodes(void)
 			i++;
 
 			if (!operand.empty())
-				operands.push_back(operand);
+				operands.push_back(Operand(operand, true));
 		}
 
 		// if the command doesnt exist alr, add it
@@ -44,41 +46,48 @@ void HexGenerator::getOpcodes(void)
 void HexGenerator::createRegistersTable(void)
 {
 	// Adding 8 bits registers
-	registers["AL"] = Register("AL", 8, 0b000);
-	registers["CL"] = Register("CL", 8, 0b001);
-	registers["DL"] = Register("DL", 8, 0b010);
-	registers["BL"] = Register("BL", 8, 0b011);
-	registers["AH"] = Register("AH", 8, 0b100);
-	registers["CH"] = Register("CH", 8, 0b101);
-	registers["DH"] = Register("DH", 8, 0b110);
-	registers["BH"] = Register("BH", 8, 0b111);
+	registers1Byte["AL"] = Register("AL", 8, 0b000);
+	registers1Byte["CL"] = Register("CL", 8, 0b001);
+	registers1Byte["DL"] = Register("DL", 8, 0b010);
+	registers1Byte["BL"] = Register("BL", 8, 0b011);
+	registers1Byte["AH"] = Register("AH", 8, 0b100);
+	registers1Byte["CH"] = Register("CH", 8, 0b101);
+	registers1Byte["DH"] = Register("DH", 8, 0b110);
+	registers1Byte["BH"] = Register("BH", 8, 0b111);
+
+	registers.insert(registers1Byte.begin(), registers1Byte.end());
 
 	// Adding 16 bits registers
-	registers["AX"] = Register("AX", 16, 0b000);
-	registers["CX"] = Register("CX", 16, 0b001);
-	registers["DX"] = Register("DX", 16, 0b010);
-	registers["BX"] = Register("BX", 16, 0b011);
-	registers["SP"] = Register("SP", 16, 0b100);
-	registers["BP"] = Register("BP", 16, 0b101);
-	registers["SI"] = Register("SI", 16, 0b110);
-	registers["DI"] = Register("DI", 16, 0b111);
+	registers2Bytes["AX"] = Register("AX", 16, 0b000);
+	registers2Bytes["CX"] = Register("CX", 16, 0b001);
+	registers2Bytes["DX"] = Register("DX", 16, 0b010);
+	registers2Bytes["BX"] = Register("BX", 16, 0b011);
+	registers2Bytes["SP"] = Register("SP", 16, 0b100);
+	registers2Bytes["BP"] = Register("BP", 16, 0b101);
+	registers2Bytes["SI"] = Register("SI", 16, 0b110);
+	registers2Bytes["DI"] = Register("DI", 16, 0b111);
+
+	registers.insert(registers2Bytes.begin(), registers2Bytes.end());
+
 
 	// Adding 32 bits registers
-	registers["EAX"] = Register("EAX", 32, 0b000);
-	registers["ECX"] = Register("ECX", 32, 0b001);
-	registers["EDX"] = Register("EDX", 32, 0b010);
-	registers["EBX"] = Register("EBX", 32, 0b011);
-	registers["ESP"] = Register("ESP", 32, 0b100);
-	registers["EBP"] = Register("EBP", 32, 0b101);
-	registers["ESI"] = Register("ESI", 32, 0b110);
-	registers["EDI"] = Register("EDI", 32, 0b111);
+	registers4Bytes["EAX"] = Register("EAX", 32, 0b000);
+	registers4Bytes["ECX"] = Register("ECX", 32, 0b001);
+	registers4Bytes["EDX"] = Register("EDX", 32, 0b010);
+	registers4Bytes["EBX"] = Register("EBX", 32, 0b011);
+	registers4Bytes["ESP"] = Register("ESP", 32, 0b100);
+	registers4Bytes["EBP"] = Register("EBP", 32, 0b101);
+	registers4Bytes["ESI"] = Register("ESI", 32, 0b110);
+	registers4Bytes["EDI"] = Register("EDI", 32, 0b111);
+
+	registers.insert(registers4Bytes.begin(), registers4Bytes.end());
 }
 
-std::vector<std::string> HexGenerator::getParameters(std::stringstream& ss, std::string& word)
+std::vector<Operand> HexGenerator::getParameters(std::stringstream& ss, std::string& word)
 {
 	std::string command = word;
 
-	std::vector<std::string> operands;
+	std::vector<Operand> operands;
 
 	for (int i = 0; i < opcodes.at(command)[0].operands.size(); i++)
 	{
@@ -92,69 +101,56 @@ std::vector<std::string> HexGenerator::getParameters(std::stringstream& ss, std:
 	return operands;
 }
 
-std::vector<std::string> HexGenerator::getParametersTypes(std::vector<std::string> operands)
+int HexGenerator::getAddressType(std::vector<std::string> operands, int j)
 {
-	std::string word = "";
-	std::vector<std::string> types = {};
+	bool flag1 = false, flag2 = false, flag4 = false;
 
-	for (int j = 0; j < operands.size(); j++)
+	if (operands[j].find('[') != std::string::npos)
 	{
-		// Registers handler
-		size_t pos = operands[j].find('%');
-
-		if (pos != std::string::npos)
+		for (const auto& pair : registers1Byte)
 		{
-			std::string registerName = "";
+			std::string registerName = pair.first;
+			std::string upper = toUpper(registerName);
+			std::string lower = toLower(registerName);
 
-			if (pos + 3 < operands[j].size())
-				registerName = operands[j].substr(pos + 1, 3);
-
-			else if (pos + 2 < operands[j].size())
-				registerName = operands[j].substr(pos + 1, 2);
-
-			registerName = toUpper(registerName);
-
-			if (registers.find(registerName) != registers.end())
-			{
-				if (registers.at(registerName).size == 32)
-					types.push_back("r16/32");
-
-				else
-					types.push_back("r" + std::to_string(registers.at(registerName).size));
-			}
-
-			// Addresses with Registers handler
-			if (operands[j].find('(') != std::string::npos)
-				types.back()[0] = 'm';
+			if (operands[j].find(upper) != std::string::npos || operands[j].find(lower) != std::string::npos)
+				flag1 = true;
 		}
 
-		// Immidiates values handler
-		else if (!operands[j].empty() && std::all_of(operands[j].begin() + (operands[j].starts_with('$') ? 1 : 0), operands[j].end(), ::isdigit))
+		for (const auto& pair : registers2Bytes)
 		{
-			word = operands[j];
-			word.erase(word.begin());
-			int num = stoi(word);
+			std::string registerName = pair.first;
+			std::string upper = toUpper(registerName);
+			std::string lower = toLower(registerName);
 
-			if (can4Bytes(num))
-				types.push_back("imm16/32");
-
-			else if (can2Bytes(num))
-				types.push_back("imm16");
-
-			else if (can1Byte(num))
-				types.push_back("imm8");
+			if (operands[j].find(upper) != std::string::npos || operands[j].find(lower) != std::string::npos)
+				flag2 = true;
 		}
 
-		else
-			types.push_back("identifier");
+		for (const auto& pair : registers4Bytes)
+		{
+			std::string registerName = pair.first;
+			std::string upper = toUpper(registerName);
+			std::string lower = toLower(registerName);
+
+			if (operands[j].find(upper) != std::string::npos || operands[j].find(lower) != std::string::npos)
+				flag4 = true;
+		}
 	}
 
-	return types;
+	else
+		return 0;	// No address were found
+
+	if (flag1 && flag2 || flag1 && flag4 || flag2 && flag4)
+		return -1;	// Illegal address usage. Different sizes
+
+	if (!flag1 && !flag2 && !flag4)
+		return -2;	// No register were found which means no address
 }
 
-Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<std::string> parameters, std::vector<std::string> types)
+Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> operands)
 {
-	Opcode opcode(0b00000000, parameters);
+	Opcode opcode(0b00000000, operands);
 
 	return opcode;
 }
@@ -196,9 +192,8 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				word = toUpper(word);
 				command = word;
 
-				std::vector<std::string> operands = HexGenerator::getParameters(ss, word);
-				std::vector<std::string> types = HexGenerator::getParametersTypes(operands);
-				Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands, types);
+				std::vector<Operand> operands = HexGenerator::getParameters(ss, word);
+				Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands);
 				std::vector<std::bitset<8>> commandBits = HexGenerator::getCommandBits(correctOpCode);
 
 				std::cout << "turned asm command to its bits" << std::endl;

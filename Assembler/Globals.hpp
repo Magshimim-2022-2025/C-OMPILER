@@ -43,15 +43,6 @@ struct AsmSection
 	// map<string, CoffRelocation> relocations;
 };
 
-struct Opcode
-{
-	byte opcode;
-	std::vector<std::string> operands;
-	
-	Opcode() : opcode(), operands() {}
-	Opcode(byte opcode, std::vector<std::string> operands) : opcode(opcode), operands(operands) {}
-};
-
 struct Register
 {
 	uint size;
