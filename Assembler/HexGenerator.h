@@ -1,7 +1,7 @@
 #pragma once
 
 #include "SectionLoader.h"
-#include "helper.h"
+#include "Opcode.h"
 
 #include <iostream>
 #include <string>
@@ -15,9 +15,8 @@ static std::map<std::string, std::vector<Opcode>> opcodes;
 class HexGenerator
 {
 	private:
-		static std::vector<std::string> getParameters(std::stringstream& ss, std::string& word);
-		static std::vector<std::string> getParametersTypes(std::vector<std::string> operands);
-		static Opcode getCorrectOpCode(std::string command, std::vector<std::string> operands, std::vector<std::string> types);
+		static std::vector<Operand> getParameters(std::stringstream& ss, std::string& word);
+		static Opcode getCorrectOpCode(std::string command, std::vector<Operand> operands);
 		static std::vector<std::bitset<8>> getCommandBits(Opcode opcode);
 
 	public:

@@ -1,7 +1,5 @@
 #include "HexGenerator.h"
 
-static std::map<std::string, Register> registers;
-
 void HexGenerator::getOpcodes(void)
 {
 	std::cout << "welcome to aSSembler!" << std::endl;
@@ -16,7 +14,7 @@ void HexGenerator::getOpcodes(void)
 	{
 		std::istringstream iss(line);
 		std::string opcode, command, opcount = "", operand = "";
-		std::vector<std::string> operands;
+		std::vector<Operand> operands;
 
 		getline(iss, command, ':');
 		getline(iss, opcount, ':');
@@ -29,7 +27,7 @@ void HexGenerator::getOpcodes(void)
 			i++;
 
 			if (!operand.empty())
-				operands.push_back(operand);
+				operands.push_back(Operand(operand));
 		}
 
 		// if the command doesnt exist alr, add it
@@ -74,11 +72,11 @@ void HexGenerator::createRegistersTable(void)
 	registers["EDI"] = Register("EDI", 32, 0b111);
 }
 
-std::vector<std::string> HexGenerator::getParameters(std::stringstream& ss, std::string& word)
+std::vector<Operand> HexGenerator::getParameters(std::stringstream& ss, std::string& word)
 {
 	std::string command = word;
 
-	std::vector<std::string> operands;
+	std::vector<Operand> operands;
 
 	for (int i = 0; i < opcodes.at(command)[0].operands.size(); i++)
 	{
@@ -92,67 +90,7 @@ std::vector<std::string> HexGenerator::getParameters(std::stringstream& ss, std:
 	return operands;
 }
 
-std::vector<std::string> HexGenerator::getParametersTypes(std::vector<std::string> operands)
-{
-	std::string word = "";
-	std::vector<std::string> types = {};
-
-	for (int j = 0; j < operands.size(); j++)
-	{
-		// Registers handler
-		size_t pos = operands[j].find('%');
-
-		if (pos != std::string::npos)
-		{
-			std::string registerName = "";
-
-			if (pos + 3 < operands[j].size())
-				registerName = operands[j].substr(pos + 1, 3);
-
-			else if (pos + 2 < operands[j].size())
-				registerName = operands[j].substr(pos + 1, 2);
-
-			registerName = toUpper(registerName);
-
-			if (registers.find(registerName) != registers.end())
-			{
-				if (registers.at(registerName).size == 32)
-					types.push_back("r16/32");
-
-				else
-					types.push_back("r" + std::to_string(registers.at(registerName).size));
-			}
-
-			// Addresses with Registers handler
-			if (operands[j].find('(') != std::string::npos)
-				types.back()[0] = 'm';
-		}
-
-		// Immidiates values handler
-		else if (!operands[j].empty() && std::all_of(operands[j].begin() + (operands[j].starts_with('$') ? 1 : 0), operands[j].end(), ::isdigit))
-		{
-			word = operands[j];
-			word.erase(word.begin());
-			int num = stoi(word);
-
-			if (can4Bytes(num))
-				types.push_back("imm16/32");
-
-			else if (can2Bytes(num))
-				types.push_back("imm16");
-
-			else if (can1Byte(num))
-				types.push_back("imm8");
-		}
-
-		else
-			types.push_back("identifier");
-	}
-
-	return types;
-}
-
-Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<std::string> parameters, std::vector<std::string> types)
+Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> parameters)
 {
 	Opcode opcode(0b00000000, parameters);
 
@@ -196,9 +134,8 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				word = toUpper(word);
 				command = word;
 
-				std::vector<std::string> operands = HexGenerator::getParameters(ss, word);
-				std::vector<std::string> types = HexGenerator::getParametersTypes(operands);
-				Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands, types);
+				std::vector<Operand> operands = HexGenerator::getParameters(ss, word);
+				Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands);
 				std::vector<std::bitset<8>> commandBits = HexGenerator::getCommandBits(correctOpCode);
 
 				std::cout << "turned asm command to its bits" << std::endl;

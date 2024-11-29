@@ -8,6 +8,7 @@ typedef unsigned int uint;
 typedef unsigned short ushort;
 typedef std::bitset<8> byte;
 
+static std::map<std::string, Register> registers;
 /// <summary>
 /// A structure that holds symbol's data for COFF object file.
 /// </summary>
@@ -41,15 +42,6 @@ struct AsmSection
 	std::string content;
 
 	// map<string, CoffRelocation> relocations;
-};
-
-struct Opcode
-{
-	byte opcode;
-	std::vector<std::string> operands;
-	
-	Opcode() : opcode(), operands() {}
-	Opcode(byte opcode, std::vector<std::string> operands) : opcode(opcode), operands(operands) {}
 };
 
 struct Register

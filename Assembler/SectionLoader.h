@@ -1,8 +1,6 @@
 #pragma once
 
-#include "Globals.hpp"
-#include "helper.h"
-
+#include "Opcode.h"
 #include <iostream>
 #include <string>
 #include <vector>
