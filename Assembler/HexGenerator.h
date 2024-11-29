@@ -16,7 +16,6 @@ class HexGenerator
 {
 	private:
 		static std::vector<Operand> getParameters(std::stringstream& ss, std::string& word);
-		static int getAddressType(std::vector<std::string> operands, int j);
 		static Opcode getCorrectOpCode(std::string command, std::vector<Operand> operands);
 		static std::vector<std::bitset<8>> getCommandBits(Opcode opcode);
 

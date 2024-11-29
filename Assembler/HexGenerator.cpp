@@ -1,9 +1,5 @@
 #include "HexGenerator.h"
 
-static std::map<std::string, Register> registers1Byte;
-static std::map<std::string, Register> registers2Bytes;
-static std::map<std::string, Register> registers4Bytes;
-
 void HexGenerator::getOpcodes(void)
 {
 	std::cout << "welcome to aSSembler!" << std::endl;
@@ -99,53 +95,6 @@ std::vector<Operand> HexGenerator::getParameters(std::stringstream& ss, std::str
 	}
 
 	return operands;
-}
-
-int HexGenerator::getAddressType(std::vector<std::string> operands, int j)
-{
-	bool flag1 = false, flag2 = false, flag4 = false;
-
-	if (operands[j].find('[') != std::string::npos)
-	{
-		for (const auto& pair : registers1Byte)
-		{
-			std::string registerName = pair.first;
-			std::string upper = toUpper(registerName);
-			std::string lower = toLower(registerName);
-
-			if (operands[j].find(upper) != std::string::npos || operands[j].find(lower) != std::string::npos)
-				flag1 = true;
-		}
-
-		for (const auto& pair : registers2Bytes)
-		{
-			std::string registerName = pair.first;
-			std::string upper = toUpper(registerName);
-			std::string lower = toLower(registerName);
-
-			if (operands[j].find(upper) != std::string::npos || operands[j].find(lower) != std::string::npos)
-				flag2 = true;
-		}
-
-		for (const auto& pair : registers4Bytes)
-		{
-			std::string registerName = pair.first;
-			std::string upper = toUpper(registerName);
-			std::string lower = toLower(registerName);
-
-			if (operands[j].find(upper) != std::string::npos || operands[j].find(lower) != std::string::npos)
-				flag4 = true;
-		}
-	}
-
-	else
-		return 0;	// No address were found
-
-	if (flag1 && flag2 || flag1 && flag4 || flag2 && flag4)
-		return -1;	// Illegal address usage. Different sizes
-
-	if (!flag1 && !flag2 && !flag4)
-		return -2;	// No register were found which means no address
 }
 
 Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> operands)
