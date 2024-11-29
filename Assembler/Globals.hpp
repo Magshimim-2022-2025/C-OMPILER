@@ -8,7 +8,7 @@ typedef unsigned int uint;
 typedef unsigned short ushort;
 typedef std::bitset<8> byte;
 
-static std::map<std::string, Register> registers;
+
 /// <summary>
 /// A structure that holds symbol's data for COFF object file.
 /// </summary>

@@ -1,7 +1,5 @@
 #include "Opcode.h"
 
-
-
 void Operand::ParseOperandType()
 {
 	std::string word = "";

@@ -2,6 +2,8 @@
 #include "helper.h"
 #include "Globals.hpp"
 
+static std::map<std::string, Register> registers;
+
 enum OperandType
 {
 	UNKNOWN = 0, IMMEDIATE1632, IMMEDIATE16, IMMEDIATE8, REGISTER1632, REGISTER1632M, REGISTER16, REGISTER16M, REGISTER8, REGISTER8M, ADDRESS, IDENTIFIER
