@@ -4,6 +4,12 @@ static std::map<std::string, AsmFile*> fileContents;
 static std::vector<std::string> filenames;
 static std::map<std::string, bool> params;
 
+std::map<std::string, Register>	Globals::registers;
+std::map<std::string, Register> Globals::registers1Byte;
+std::map<std::string, Register> Globals::registers2Bytes;
+std::map<std::string, Register> Globals::registers4Bytes;
+bool Globals::DEBUG = false;
+
 void Assembler::parseArgument(std::string arg)
 {
 	if (arg == "-v")
@@ -22,6 +28,7 @@ int main(int argc, char** argv)
 	//  parse them
 		
 	// arg parsing
+	HexGenerator::createRegistersTable();
 	HexGenerator::getOpcodes();
 
 	//	Starting from the second argument because the first argument is the full or partitial part of the program's path.
@@ -34,7 +41,7 @@ int main(int argc, char** argv)
 			Assembler::parseArgument(argv[i]);
 	}
 
-	DEBUG = params["verbose"] == true;
+	Globals::DEBUG = params["verbose"] == true;
 
 	if (argc == 1)
 		filenames.push_back("testFiles/test1.s");

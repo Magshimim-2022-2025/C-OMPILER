@@ -21,7 +21,7 @@ class AsmFile
 		{
 			this->content = content;
 
-			if (DEBUG)
+			if (Globals::DEBUG)
 				std::cout << "the content of the file that was passed was " << this->content;
 
 			SectionLoader::loadSections(content, this->sections, this->symbols);

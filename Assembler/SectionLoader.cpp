@@ -18,7 +18,7 @@ std::string SectionLoader::getSymbolName(std::string& symInfo)
 	std::string symName = symInfo.substr(0, symInfo.find(";"));
 	symInfo = symInfo.substr(symInfo.find(";") + 1, symInfo.length());
 
-	if (DEBUG)
+	if (Globals::DEBUG)
 		std::cout << symName << std::endl;
 
 	return symName;
@@ -31,7 +31,7 @@ int SectionLoader::getSymbolStorageClass(std::string& symInfo)
 
 	int storageClass = SectionLoader::parseSymPart(tmp);
 
-	if (DEBUG)
+	if (Globals::DEBUG)
 		std::cout << storageClass << std::endl;
 
 	return storageClass;
@@ -42,7 +42,7 @@ int SectionLoader::getSymbolType(std::string& symInfo)
 	std::string tmp = symInfo.substr(0, symInfo.find(";"));
 	int type = SectionLoader::parseSymPart(tmp);
 
-	if (DEBUG)
+	if (Globals::DEBUG)
 		std::cout << type << std::endl;
 
 	return type;
@@ -80,7 +80,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 		// ToDo: find list of these and turn them to normal things
 		if (nextWord == ".text" || nextWord == ".data")
 		{
-			if (DEBUG)
+			if (Globals::DEBUG)
 				std::cout << "switching to text section" << std::endl;
 
 			currSection = nextWord;
@@ -92,7 +92,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 
 			nextWord = nextWord.substr(0, nextWord.find(","));
 
-			if (DEBUG)
+			if (Globals::DEBUG)
 				std::cout << "switching section to " << nextWord << std::endl;
 
 			currSection = nextWord;
@@ -117,7 +117,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 
 			else
 			{
-				if (DEBUG)
+				if (Globals::DEBUG)
 					std::cout << "part of symbol" << std::endl;
 
 				currSymbol += nextWord + " ";

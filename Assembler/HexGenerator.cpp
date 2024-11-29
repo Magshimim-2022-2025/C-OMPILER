@@ -4,82 +4,87 @@ void HexGenerator::getOpcodes(void)
 {
 	std::cout << "welcome to aSSembler!" << std::endl;
 
-	std::ifstream file("opcodes.txt", std::ios::in | std::ios::binary);
-	std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	std::ifstream file("opcodes.json");
 
-	std::string line;
-	std::istringstream is(content);
+	json data;
+	file >> data;
 
-	while (std::getline(is, line))
+	if (data.is_array())
 	{
-		std::istringstream iss(line);
-		std::string opcode, command, opcount = "", operand = "";
-		std::vector<Operand> operands;
-
-		getline(iss, command, ':');
-		getline(iss, opcount, ':');
-		getline(iss, opcode, ':');
-
-		int i = 0;
-
-		while (std::getline(iss, operand, ':') && i < std::stoi(opcount))
+		for (auto& item : data)
 		{
-			i++;
+			if (item.contains("code") && item.contains("name") && item.contains("op1") && item.contains("op2") && item.contains("op3") && item.contains("op4"))
+			{
+				std::string code = item["code"];
+				std::string name = item["name"];
 
-			if (!operand.empty())
-				operands.push_back(Operand(operand, true));
+				std::vector<TableOperand> operands;
+
+				std::vector<std::string> op1 = item["op1"].get<std::vector<std::string>>();
+				std::vector<std::string> op2 = item["op2"].get<std::vector<std::string>>();
+				std::vector<std::string> op3 = item["op3"].get<std::vector<std::string>>();
+				std::vector<std::string> op4 = item["op4"].get<std::vector<std::string>>();
+
+				if (!op1[0].empty())
+					operands.push_back(op1);
+
+				if (!op2[0].empty())
+					operands.push_back(op2);
+
+				if (!op3[0].empty())
+					operands.push_back(op3);
+
+				if (!op4[0].empty())
+					operands.push_back(op4);
+
+				opcodes[name].push_back(TableOpcode((byte)stoi(code, nullptr, 16), operands));
+			}
 		}
-
-		// if the command doesnt exist alr, add it
-		if (opcodes.find(command) == opcodes.end())
-			opcodes[command] = { };
-
-		Opcode n_opcode((byte)stoi(opcode, nullptr, 16), operands);
-		opcodes[command].push_back(n_opcode);
 	}
 }
 
 void HexGenerator::createRegistersTable(void)
 {
 	// Adding 8 bits registers
-	registers1Byte["AL"] = Register("AL", 8, 0b000);
-	registers1Byte["CL"] = Register("CL", 8, 0b001);
-	registers1Byte["DL"] = Register("DL", 8, 0b010);
-	registers1Byte["BL"] = Register("BL", 8, 0b011);
-	registers1Byte["AH"] = Register("AH", 8, 0b100);
-	registers1Byte["CH"] = Register("CH", 8, 0b101);
-	registers1Byte["DH"] = Register("DH", 8, 0b110);
-	registers1Byte["BH"] = Register("BH", 8, 0b111);
+	Globals::registers1Byte.insert(std::make_pair("AL", Register("AL", 8, 0b000)));
+	Globals::registers1Byte["AL"] = Register("AL", 8, 0b000);
+	Globals::registers1Byte["CL"] = Register("CL", 8, 0b001);
+	Globals::registers1Byte["DL"] = Register("DL", 8, 0b010);
+	Globals::registers1Byte["BL"] = Register("BL", 8, 0b011);
+	Globals::registers1Byte["AH"] = Register("AH", 8, 0b100);
+	Globals::registers1Byte["CH"] = Register("CH", 8, 0b101);
+	Globals::registers1Byte["DH"] = Register("DH", 8, 0b110);
+	Globals::registers1Byte["BH"] = Register("BH", 8, 0b111);
 
-	registers.insert(registers1Byte.begin(), registers1Byte.end());
+	Globals::registers.insert(Globals::registers1Byte.begin(), Globals::registers1Byte.end());
 
 	// Adding 16 bits registers
-	registers2Bytes["AX"] = Register("AX", 16, 0b000);
-	registers2Bytes["CX"] = Register("CX", 16, 0b001);
-	registers2Bytes["DX"] = Register("DX", 16, 0b010);
-	registers2Bytes["BX"] = Register("BX", 16, 0b011);
-	registers2Bytes["SP"] = Register("SP", 16, 0b100);
-	registers2Bytes["BP"] = Register("BP", 16, 0b101);
-	registers2Bytes["SI"] = Register("SI", 16, 0b110);
-	registers2Bytes["DI"] = Register("DI", 16, 0b111);
+	Globals::registers2Bytes["AX"] = Register("AX", 16, 0b000);
+	Globals::registers2Bytes["CX"] = Register("CX", 16, 0b001);
+	Globals::registers2Bytes["DX"] = Register("DX", 16, 0b010);
+	Globals::registers2Bytes["BX"] = Register("BX", 16, 0b011);
+	Globals::registers2Bytes["SP"] = Register("SP", 16, 0b100);
+	Globals::registers2Bytes["BP"] = Register("BP", 16, 0b101);
+	Globals::registers2Bytes["SI"] = Register("SI", 16, 0b110);
+	Globals::registers2Bytes["DI"] = Register("DI", 16, 0b111);
 
-	registers.insert(registers2Bytes.begin(), registers2Bytes.end());
+	Globals::registers.insert(Globals::registers2Bytes.begin(), Globals::registers2Bytes.end());
 
 
 	// Adding 32 bits registers
-	registers4Bytes["EAX"] = Register("EAX", 32, 0b000);
-	registers4Bytes["ECX"] = Register("ECX", 32, 0b001);
-	registers4Bytes["EDX"] = Register("EDX", 32, 0b010);
-	registers4Bytes["EBX"] = Register("EBX", 32, 0b011);
-	registers4Bytes["ESP"] = Register("ESP", 32, 0b100);
-	registers4Bytes["EBP"] = Register("EBP", 32, 0b101);
-	registers4Bytes["ESI"] = Register("ESI", 32, 0b110);
-	registers4Bytes["EDI"] = Register("EDI", 32, 0b111);
+	Globals::registers4Bytes["EAX"] = Register("EAX", 32, 0b000);
+	Globals::registers4Bytes["ECX"] = Register("ECX", 32, 0b001);
+	Globals::registers4Bytes["EDX"] = Register("EDX", 32, 0b010);
+	Globals::registers4Bytes["EBX"] = Register("EBX", 32, 0b011);
+	Globals::registers4Bytes["ESP"] = Register("ESP", 32, 0b100);
+	Globals::registers4Bytes["EBP"] = Register("EBP", 32, 0b101);
+	Globals::registers4Bytes["ESI"] = Register("ESI", 32, 0b110);
+	Globals::registers4Bytes["EDI"] = Register("EDI", 32, 0b111);
 
-	registers.insert(registers4Bytes.begin(), registers4Bytes.end());
+	Globals::registers.insert(Globals::registers4Bytes.begin(), Globals::registers4Bytes.end());
 }
 
-std::vector<Operand> HexGenerator::getParameters(std::stringstream& ss, std::string& word)
+std::vector<Operand> HexGenerator::getOperands(std::stringstream& ss, std::string& word)
 {
 	std::string command = word;
 
@@ -99,14 +104,34 @@ std::vector<Operand> HexGenerator::getParameters(std::stringstream& ss, std::str
 
 Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> operands)
 {
-	Opcode opcode(0b00000000, operands);
+	std::string last2 = command.substr(command.size() - 2);
 
-	return opcode;
+	for (const auto& option : opcodes.at(command))
+	{
+		bool found = true;
+
+		if (operands.size() != option.operands.size())
+			continue;
+
+		for (int i = 0; i < operands.size(); i++)
+		{
+			if (vectorFind(option.operands[i]._types, operands[i].getType()))
+			{
+				found = false;
+				i = operands.size();
+			}
+		}
+
+		if (found)
+			return Opcode(option.opcode, operands);
+	}
+
+	return Opcode(0b00000000, operands);
 }
 
-std::vector<std::bitset<8>> HexGenerator::getCommandBits(Opcode opcode)
+std::vector<byte> HexGenerator::getCommandBits(Opcode opcode)
 {
-	std::vector<std::bitset<8>> bytes;
+	std::vector<byte> bytes;
 	bytes.push_back(opcode.opcode);
 
 	return bytes;
@@ -115,8 +140,6 @@ std::vector<std::bitset<8>> HexGenerator::getCommandBits(Opcode opcode)
 void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std::map<std::string, CoffSymbol>& symbols)
 {
 	std::map<std::string, std::vector<byte>> sectionBytes;
-
-	HexGenerator::createRegistersTable();
 
 	int sectNum = 0;
 	int prevCommands = 0;
@@ -133,6 +156,19 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 		{
 			std::string cutWord = word.substr(0, word.length() - 1);
 
+			//	For B, W, L, Q commands
+			bool isUnique = false;
+
+			for (const auto& command : opcodes)
+			{
+				if (vectorFind({ command.first + "L", command.first + "B", command.first + "W", command.first + "Q" }, toUpper(word)))
+				{
+					word = command.first;
+					isUnique = true;
+					break;
+				}
+			}
+
 			// find opcode, translate it
 			if (opcodes.find(toUpper(trim(word))) != opcodes.end())
 			{
@@ -141,9 +177,13 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				word = toUpper(word);
 				command = word;
 
-				std::vector<Operand> operands = HexGenerator::getParameters(ss, word);
+				std::vector<Operand> operands = HexGenerator::getOperands(ss, word);
+
+				if (isUnique)
+					std::reverse(operands.begin(), operands.end());
+
 				Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands);
-				std::vector<std::bitset<8>> commandBits = HexGenerator::getCommandBits(correctOpCode);
+				std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode);
 
 				std::cout << "turned asm command to its bits" << std::endl;
 			}
@@ -163,7 +203,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 			}
 
 			// help prints
-			if (DEBUG)
+			if (Globals::DEBUG)
 			{
 				std::cout << word << " | ";
 				std::cout << toUpper(word) << std::endl;

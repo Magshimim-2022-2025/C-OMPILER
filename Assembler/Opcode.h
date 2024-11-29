@@ -2,38 +2,50 @@
 #include "helper.h"
 #include "Globals.hpp"
 
-static std::map<std::string, Register> registers;
-static std::map<std::string, Register> registers1Byte;
-static std::map<std::string, Register> registers2Bytes;
-static std::map<std::string, Register> registers4Bytes;
+#include <sstream>
 
-enum OperandType
+struct TableOperand
 {
-	UNKNOWN = 0, IMMEDIATE1632, IMMEDIATE16, IMMEDIATE8, REGISTER1632, REGISTER1632M, REGISTER16, REGISTER16M, REGISTER8, REGISTER8M, ADDRESS8, ADDRESS16, ADDRESS32, IDENTIFIER
-};
+	std::string _content;
+	std::vector<std::string> _types;
 
+	TableOperand(std::vector<std::string> types) : _types(types)
+	{
+		std::ostringstream oss;
+		for (size_t i = 0; i < types.size(); ++i) {
+			oss << types[i];
+			if (i != types.size() - 1) {
+				oss << ", ";
+			}
+		}
+
+		this->_content = oss.str();
+	}
+};
 class Operand
 {
 	public:
-		Operand(std::string content, bool inTable = false) : _content(content), _type(OperandType::UNKNOWN)
-		{
-			if (inTable)
-				this->getOperandTypeTable();
+		Operand(std::string content) : _content(content) { ParseOperandType(); }
 
-			else
-				ParseOperandType();
-		}
+		std::string getType(void) const { return this->_type; }
 
 	private:
 		std::string _content;
-		OperandType _type;
-
-		void getOperandTypeTable(void);
+		std::string _type;
 
 		void registersHandler(void);
-		void imidiatesHandler(std::string word);
+		void immediatesHandler(std::string word);
 		int getAddressType(void);
 		void ParseOperandType(void);
+};
+
+struct TableOpcode
+{
+	byte opcode;
+	std::vector<TableOperand> operands;
+
+	TableOpcode() : opcode(), operands() {}
+	TableOpcode(byte opcode, std::vector<TableOperand> operands) : opcode(opcode), operands(operands) {}
 };
 
 struct Opcode

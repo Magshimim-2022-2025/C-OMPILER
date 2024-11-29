@@ -27,4 +27,10 @@ bool can4Bytes(int num);
 
 bool can8Bytes(long long num);
 
+template <typename T>
+bool vectorFind(std::vector<T> vec, T item)
+{
+    return std::find(vec.begin(), vec.end(), item) != vec.end();
+}
+
 std::vector<double> numbersInString(std::string input);

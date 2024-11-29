@@ -2,6 +2,7 @@
 
 #include "SectionLoader.h"
 #include "Opcode.h"
+#include "json.hpp"
 
 #include <iostream>
 #include <string>
@@ -10,14 +11,16 @@
 #include <fstream>
 #include <sstream>
 
-static std::map<std::string, std::vector<Opcode>> opcodes;
+using json = nlohmann::json;
+
+static std::map<std::string, std::vector<TableOpcode>> opcodes;
 
 class HexGenerator
 {
 	private:
-		static std::vector<Operand> getParameters(std::stringstream& ss, std::string& word);
+		static std::vector<Operand> getOperands(std::stringstream& ss, std::string& word);
 		static Opcode getCorrectOpCode(std::string command, std::vector<Operand> operands);
-		static std::vector<std::bitset<8>> getCommandBits(Opcode opcode);
+		static std::vector<byte> getCommandBits(Opcode opcode);
 
 	public:
 		static void getOpcodes(void);

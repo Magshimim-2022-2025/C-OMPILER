@@ -138,6 +138,7 @@
   <ItemGroup>
     <ClInclude Include="Assembler.h" />
     <ClInclude Include="Globals.hpp" />
+    <ClInclude Include="json.hpp" />
     <ClInclude Include="Opcode.h" />
     <ClInclude Include="HexGenerator.h" />
     <ClInclude Include="SectionLoader.h" />

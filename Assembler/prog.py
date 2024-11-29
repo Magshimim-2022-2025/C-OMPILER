@@ -1,103 +1,81 @@
+import json
+import os
+import copy
 from bs4 import BeautifulSoup
 
-with open ('index.html', 'r') as file:
-    html_content = file.read()
-
-# Parse the HTML
-soup = BeautifulSoup(html_content, 'html.parser')
-
-# Find the table headers to identify column indices
-header_row = soup.find('thead').find('tr')
-headers = [header.text.strip().lower().replace(' ', '_') for header in header_row.find_all('th')]
-
-# Columns we want to extract
-required_columns = ['mnemonic', 'po', 'op1', 'op2', 'op3', 'op4']
-#required_columns = ['mnemonic', 'po']
-column_indices = {col: headers.index(col) for col in required_columns}
-
-# Extract data from the rows in the table body
-rows = soup.find_all('tbody')  # Multiple `<tbody>` elements
-
-'''
-    'r64': 'Q',  # 64-bit register (x86-64)
-    'imm64': 'Q',# Immediate value for 64-bit operand
-    'r/m64': 'Q', # Memory or register of 64-bit size
-    'RAX': 'Q',   # RAX register (64-bit)
-'''
-
-operand_size_suffix = {
-    'r8': 'B',   # 8-bit register
-    'r16': 'W',  # 16-bit register
-    'r32': 'L',  # 32-bit register
-    'r64': 'Q',  # 64-bit register (x86-64)
-    'imm8': 'B', # Immediate value for 8-bit operand
-    'imm16': 'W',# Immediate value for 16-bit operand
-    'imm32': 'L',# Immediate value for 32-bit operand
-    'imm64': 'Q',# Immediate value for 64-bit operand
-    'r/m8': 'B', # Memory or register of 8-bit size
-    'r/m16/32': 'L', # Memory or register of 16/32-bit size
-    'r/m64': 'Q', # Memory or register of 64-bit size
-    'AL': 'B',    # AL register (8-bit)
-    'AX': 'W',    # AX register (16-bit)
-    'EAX': 'L',   # EAX register (32-bit)
-    'RAX': 'Q',   # RAX register (64-bit)
+operand_map = {
+    "r8": ["r8"],
+    "r16": ["r16"],
+    "r32": ["r32"],
+    "r16/32": ["r16", "r32"],
+    "m8": ["m8"],
+    "m16": ["m16"],
+    "m32": ["m32"],
+    "m16/32": ["m16", "m32"],
+    "r/m8": ["r8", "m8"],
+    "r/m16": ["r16", "m16"],
+    "r/m32": ["r32", "m32"],
+    "r/m16/32": ["r16", "r32", "m16", "m32"],
+    "imm8": ["imm8"],
+    "imm16": ["imm16"],
+    "imm32": ["imm32"],
+    "imm16/32": ["imm16", "imm32"]
 }
 
-def get_add_suffix(op1, op2):
-    """
-    Given operand types op1 and op2, return the correct suffix for the ADD instruction.
-    """
-    B_list = ['r8', 'imm8', 'r/m8', 'AL']
-    W_list = ['r16', 'imm16', 'AX']
-    L_list = ['r32', 'imm32', 'r/m16/32', 'EAX']
-    Q_list = ['r64', 'imm64', 'r/m64', 'RAX']
-    
-    if op1 in Q_list or op2 in Q_list:
-        return 'Q'
-    
-    elif op1 in L_list or op2 in L_list:
-        return 'L'
-    
-    elif op1 in W_list or op2 in W_list:
-        return 'W'
-    
-    elif op1 in B_list or op2 in B_list:
-        return ''
-    
-    return ''
+register__id_map = {
+    0: ["AL", "AX", "EAX", "MM0", "XMM0", "YMM0", "ZMM0", "ES", "CR0", "DR0"],
+    1: ["CL", "CX", "ECX", "MM1", "XMM1", "YMM1", "ZMM1", "CS", "CR1", "DR1"],
+    2: ["DL", "DX", "EDX", "MM2", "XMM2", "YMM2", "ZMM2", "SS", "CR2", "DR2"],
+    3: ["BL", "BX", "EBX", "MM3", "XMM3", "YMM3", "ZMM3", "DS", "CR3", "DR3"],
+    4: ["AH", "SP", "ESP", "MM4", "XMM4", "YMM4", "ZMM4", "FS", "CR4", "DR4"],
+    5: ["CH", "BP", "EBP", "MM5", "XMM5", "YMM5", "ZMM5", "GS", "CR5", "DR5"],
+    6: ["DH", "SI", "ESI", "MM6", "XMM6", "YMM6", "ZMM6", "res.", "CR6", "DR6"],
+    7: ["BH", "DI", "EDI", "MM7", "XMM7", "YMM7", "ZMM7", "res.", "CR7", "DR7"]
+}
 
-data = []
-for tbody in rows:
-    for row in tbody.find_all('tr'):
-        cells = row.find_all('td')
-        # Append data only if the row contains sufficient cells
-        if len(cells) >= len(headers):
-            data.append({
-                col: cells[idx].get_text(strip=True) if idx < len(cells) else ''
-                for col, idx in column_indices.items()
-            })
+def get_operand_list(operand):
+    if operand not in operand_map:
+        return operand.split("/")
+    return operand_map.get(operand, [operand])
 
-# Print the extracted data
+file_path = os.path.join(os.getcwd(), "index.html")
 
-print(data)
+with open(file_path, "r") as file:
+    soup = BeautifulSoup(file, "html.parser")
 
-with open ('opcodes.txt', 'w') as file:
-    file.write('')
+columns_to_extract = {"po": 2, "test": 9, "mnemonic": 10, "op1": 11, "op2": 12, "op3": 13, "op4": 14}
 
-with open ('opcodes.txt', 'a') as file:
-    for entry in data:
-        parameterCount = 0
+rows = soup.select("tbody tr")
+extracted_data = []
 
-        if entry['mnemonic'].lower() == 'call':
-            pass
-        suffix = get_add_suffix(entry['op1'], entry['op2'])
+for row in rows:
+    cells = row.find_all("td")
+    if len(cells) > max(columns_to_extract.values()):
+        data = {
+            "code": cells[columns_to_extract["po"]].get_text(strip=True),
+            "name": cells[columns_to_extract["mnemonic"]].get_text(strip=True),
+            "op1": get_operand_list(cells[columns_to_extract["op1"]].get_text(strip=True)),
+            "op2": get_operand_list(cells[columns_to_extract["op2"]].get_text(strip=True)),
+            "op3": get_operand_list(cells[columns_to_extract["op3"]].get_text(strip=True)),
+            "op4": get_operand_list(cells[columns_to_extract["op4"]].get_text(strip=True))
+        }
 
-        if entry['mnemonic'].lower() == 'retn':
-            entry['mnemonic'] = 'RET'
-            
-        for dataPoint in entry:
-            if dataPoint.startswith("op") and entry[dataPoint] != '':
-                parameterCount += 1
+        if not data["name"].isupper():
+            data["name"] = cells[columns_to_extract["mnemonic"] - 1].get_text(strip=True)
 
-        if(entry['po'] != ''):
-            file.write(f"{entry['mnemonic']}{suffix}:{parameterCount}:{entry['po']}:{entry['op1']}:{entry['op2']}:{entry['op3']}\n")
+        if data["name"] == "RETN":
+            data["name"] = "RET"
+        
+        if data["code"] != "":
+            if "+r" in data["code"]:
+                code = data["code"][:-2]
+                for i in range(8):
+                    modified_data = copy.deepcopy(data)
+                    modified_data["code"] = hex(int(code, 16) + i)[2:].upper()
+                    modified_data["op1"] = register__id_map[i]
+                    extracted_data.append(modified_data)
+            else:
+                extracted_data.append(copy.deepcopy(data))
+
+with open('opcodes.json', "w", encoding="utf-8") as json_file:
+    json.dump(extracted_data, json_file, indent=4)

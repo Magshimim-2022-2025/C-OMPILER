@@ -55,4 +55,13 @@ struct Register
 
 };
 
-static bool DEBUG = false;
+class Globals
+{
+	public:
+		static std::map<std::string, Register> registers;
+		static std::map<std::string, Register> registers1Byte;
+		static std::map<std::string, Register> registers2Bytes;
+		static std::map<std::string, Register> registers4Bytes;
+		static bool DEBUG;
+};
+
