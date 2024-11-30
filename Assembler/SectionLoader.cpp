@@ -67,62 +67,70 @@ void SectionLoader::addSymbol(std::string symInfo, std::map<std::string, CoffSym
 
 void SectionLoader::loadSections(std::string content, std::map<std::string, AsmSection>& sections, std::map<std::string, CoffSymbol>& symbols)
 {
-	std::string nextWord = "", currSection = "", currSymbol = "";
-	std::stringstream stream(content);
+	std::string currSection = "", currSymbol = "";
+	std::stringstream ss(content);
+	std::string line;
 
 	std::map<std::string, std::string> sectionContents;
 
 	bool parsingSymbolDef = false;
-
 	// loop over every word in the document, looking for section directives
-	while (stream >> nextWord)
+	while (std::getline(ss, line))
 	{
-		// ToDo: find list of these and turn them to normal things
-		if (nextWord == ".text" || nextWord == ".data")
+		std::stringstream liness(line);
+		std::string nextWord;
+
+		while (liness >> nextWord)
 		{
-			if (Globals::DEBUG)
-				std::cout << "switching to text section" << std::endl;
+			// ToDo: find list of these and turn them to normal things
+			if (nextWord == ".text" || nextWord == ".data")
+			{
+				if (Globals::DEBUG)
+					std::cout << "switching to text section" << std::endl;
 
-			currSection = nextWord;
-		}
+				currSection = nextWord;
+			}
 
-		else if (nextWord == ".section")
-		{
-			stream >> nextWord;
+			else if (nextWord == ".section")
+			{
+				liness >> nextWord;
 
-			nextWord = nextWord.substr(0, nextWord.find(","));
+				nextWord = nextWord.substr(0, nextWord.find(","));
 
-			if (Globals::DEBUG)
-				std::cout << "switching section to " << nextWord << std::endl;
+				if (Globals::DEBUG)
+					std::cout << "switching section to " << nextWord << std::endl;
 
-			currSection = nextWord;
-		}
+				currSection = nextWord;
+			}
 
-		else if (nextWord == ".def")
-		{
-			parsingSymbolDef = true;
-			currSymbol = "";
-		}
+			else if (nextWord == ".def")
+			{
+				parsingSymbolDef = true;
+				currSymbol = "";
+			}
 
-		else if (nextWord == ".endef")
-		{
-			parsingSymbolDef = false;
-			SectionLoader::addSymbol(currSymbol, symbols);
-		}
-
-		else
-		{
-			if (!parsingSymbolDef)
-				sectionContents[currSection] += nextWord + " ";
+			else if (nextWord == ".endef")
+			{
+				parsingSymbolDef = false;
+				SectionLoader::addSymbol(currSymbol, symbols);
+			}
 
 			else
 			{
-				if (Globals::DEBUG)
-					std::cout << "part of symbol" << std::endl;
+				if (!parsingSymbolDef)
+					sectionContents[currSection] += nextWord + " ";
 
-				currSymbol += nextWord + " ";
+				else
+				{
+					if (Globals::DEBUG)
+						std::cout << "part of symbol" << std::endl;
+
+					currSymbol += nextWord + " ";
+				}
 			}
 		}
+
+		sectionContents[currSection] += "\n";
 	}
 
 	for (std::pair<std::string, std::string> content : sectionContents)

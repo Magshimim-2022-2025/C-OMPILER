@@ -28,7 +28,7 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodes(void)
 					{
 						std::string gasName = "";
 						std::vector<std::string> operands;
-						byte opcode;
+						byte opcode(0);
 
 						if (option.contains("GasName"))
 							gasName = option["GasName"];
@@ -46,7 +46,7 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodes(void)
 								{
 									std::string tmp = encodings["Opcode"]["_byte"].dump();
 									tmp.erase(std::remove(tmp.begin(), tmp.end(), '"'), tmp.end());
-									opcode = (byte)stoi(tmp, nullptr, 16);
+									opcode = byte(stoi(tmp, nullptr, 16));
 								}
 							}
 						}
@@ -57,6 +57,8 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodes(void)
 			}
 		}
 	}
+
+	file.close();
 
 	return opcodes;
 }
@@ -102,16 +104,55 @@ void HexGenerator::createRegistersTable(void)
 	Globals::registers.insert(Globals::registers4Bytes.begin(), Globals::registers4Bytes.end());
 }
 
+bool HexGenerator::isCommandOrGasName(std::string command)
+{
+	for (const auto& it : opcodes)
+	{
+		if (command == it.first)
+			return true;
+
+		for (const auto& it2 : it.second)
+			if (command == it2.gasName)
+				return true;
+	}
+
+	return false;
+}
+
+bool HexGenerator::isCommand(std::string command)
+{
+	for (const auto& it : opcodes)
+		if (command == it.first)
+			return true;
+
+	return false;
+}
+
+bool HexGenerator::isGasName(std::string gasName)
+{
+	for (const auto& it : opcodes)
+		for (const auto& it2 : it.second)
+			if (gasName == it2.gasName)
+				return true;
+
+	return false;
+}
+std::string HexGenerator::getParentCommand(std::string gasName)
+{
+	for (const auto& it : opcodes)
+		for (const auto& it2 : it.second)
+			if (gasName == it2.gasName)
+				return it.first;
+
+	return "";
+}
+
 std::vector<Operand> HexGenerator::getOperands(std::stringstream& ss, std::string& word)
 {
-	std::string command = word;
-
 	std::vector<Operand> operands;
 
-	for (int i = 0; i < opcodes.at(command)[0].operands.size(); i++)
+	while (ss >> word)
 	{
-		ss >> word;
-
 		word.erase(remove(word.begin(), word.end(), ','), word.end());
 
 		operands.push_back(word);
@@ -120,30 +161,52 @@ std::vector<Operand> HexGenerator::getOperands(std::stringstream& ss, std::strin
 	return operands;
 }
 
-Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> operands)
+Opcode HexGenerator::getCorrectOpCode(std::string command, std::string gasName, std::vector<Operand> operands)
 {
-	std::string last2 = command.substr(command.size() - 2);
-
-	for (const auto& option : opcodes.at(command))
+	if (!gasName.empty())
 	{
-		bool found = true;
-
-		
-		if (operands.size() != option.operands.size())
-			continue;
-
-		
-		for (int i = 0; i < operands.size(); i++)
+		for (const auto& it : opcodes.at(command))
 		{
-			if (operands[i].getType() == option.operands[i])
-			{
-				found = false;
-				i = operands.size();
-			}
-		}
+			bool found = true;
 
-		if (found)
-			return Opcode(option.opcode, operands);
+			if (it.gasName == gasName && operands.size() == it.operands.size())
+			{
+				for (int i = 0; i < operands.size(); i++)
+				{
+					if (operands[i].getType() != it.operands[i])
+					{
+						i = operands.size();
+						found = false;
+					}
+				}
+			}
+
+			if (found)
+				return Opcode(it.opcode, operands);
+		}
+	}
+
+	else
+	{
+		for (const auto& it : opcodes.at(command))
+		{
+			bool found = true;
+
+			if (operands.size() != it.operands.size())
+				continue;
+
+			for (int i = 0; i < operands.size(); i++)
+			{
+				if (operands[i].getType() != it.operands[i])
+				{
+					i = operands.size();
+					found = false;
+				}
+			}
+
+			if (found)
+				return Opcode(it.opcode, operands);
+		}
 	}
 
 	return Opcode(0b00000000, operands);
@@ -170,66 +233,68 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 		std::string content = section.second.content;
 
 		std::stringstream ss(content);
-		std::string word = "", command = "";
-
-		while (ss >> word)
+		std::string line;
+	
+		while (std::getline(ss, line))
 		{
-			std::string cutWord = word.substr(0, word.length() - 1);
-
-			//	For B, W, L, Q commands
-			bool isUnique = false;
-
-			for (const auto& command : opcodes)
+			std::stringstream liness(line);
+			std::string command = "", gasName = "";
+			std::string word;
+			
+			while (liness >> word)
 			{
-				if (vectorFind({ command.first + "L", command.first + "B", command.first + "W", command.first + "Q" }, toUpper(word)))
+				std::string cutWord = word.substr(0, word.length() - 1);
+
+				//	For B, W, L, Q commands
+				bool isUnique = false;
+
+				for (const auto& opcode : opcodes)
 				{
-					word = command.first;
-					isUnique = true;
-					break;
+					if (vectorFind({ opcode.first + "L", opcode.first + "B", opcode.first + "W", opcode.first + "Q" }, toUpper(word)))
+					{
+						word = opcode.first;
+						isUnique = true;
+						break;
+					}
+				}
+
+				if (opcodes.find(toUpper(trim(word))) != opcodes.end())
+				{
+					prevCommands++;
+					word = toUpper(word);
+					command = word;
+
+					std::vector<Operand> operands = HexGenerator::getOperands(liness, word);
+					Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, gasName, operands);
+					std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode);
+
+					std::cout << "turned asm command to its bits" << std::endl;
+				}
+
+				// find symbol start, update it
+				else if (symbols.find(cutWord) != symbols.end())
+				{
+					symbols[word].sectNum = (uint)sectNum;
+					symbols[word].symValue = (uint)prevCommands;
+
+					// Add debug check
+					std::cout << word << std::endl;
+				}
+				// find .globl directives, ignore them
+				else if (word == ".global" || word == ".globl")
+				{
+					liness >> word;
+				}
+
+				// help prints
+				if (Globals::DEBUG)
+				{
+					std::cout << word << " | ";
+					std::cout << toUpper(word) << std::endl;
 				}
 			}
-
-			// find opcode, translate it
-			if (opcodes.find(toUpper(trim(word))) != opcodes.end())
-			{
-				prevCommands++;
-
-				word = toUpper(word);
-				command = word;
-
-				std::vector<Operand> operands = HexGenerator::getOperands(ss, word);
-
-				if (isUnique)
-					std::reverse(operands.begin(), operands.end());
-
-				Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands);
-				std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode);
-
-				std::cout << "turned asm command to its bits" << std::endl;
-			}
-			// find symbol start, update it
-			else if (symbols.find(cutWord) != symbols.end())
-			{
-				symbols[cutWord].sectNum = (uint)sectNum;
-				symbols[cutWord].symValue = (uint)prevCommands;
-
-				// Add debug check
-				std::cout << cutWord << std::endl;
-			}
-			// find .globl directives, ignore them
-			else if (word == ".global" || word == ".globl")
-			{
-				ss >> word;
-			}
-
-			// help prints
-			if (Globals::DEBUG)
-			{
-				std::cout << word << " | ";
-				std::cout << toUpper(word) << std::endl;
-			}
-
 		}
+
 		sectNum++;
 
 		// test prints

@@ -21,6 +21,7 @@ class AsmFile
 		{
 			this->content = content;
 
+
 			if (Globals::DEBUG)
 				std::cout << "the content of the file that was passed was " << this->content;
 

@@ -3,6 +3,7 @@
 #include <vector>
 #include <map>
 #include <bitset>
+#include <fstream>
 
 typedef unsigned int uint;
 typedef unsigned short ushort;

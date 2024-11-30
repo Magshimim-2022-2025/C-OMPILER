@@ -18,13 +18,20 @@ static std::map<std::string, std::vector<TableOpcode>> opcodes;
 class HexGenerator
 {
 	private:
+		static bool isCommandOrGasName(std::string command);
+
+		static bool isCommand(std::string command);
+		static bool isGasName(std::string gasName);
+		static std::string getParentCommand(std::string gasName);
+
 		static std::vector<Operand> getOperands(std::stringstream& ss, std::string& word);
-		static Opcode getCorrectOpCode(std::string command, std::vector<Operand> operands);
+		static Opcode getCorrectOpCode(std::string command, std::string gasName, std::vector<Operand> operands);
 		static std::vector<byte> getCommandBits(Opcode opcode);
 
 	public:
 		static std::map<std::string, std::vector<TableOpcode>> getOpcodes(void);
 		static void createRegistersTable(void);
 		static void generateHex(std::map<std::string, AsmSection>& sections, std::map<std::string, CoffSymbol>& symbols);
+		
 };
 
