@@ -23,7 +23,7 @@ class HexGenerator
 		static std::vector<byte> getCommandBits(Opcode opcode);
 
 	public:
-		static void getOpcodes(void);
+		static std::map<std::string, std::vector<TableOpcode>> getOpcodes(void);
 		static void createRegistersTable(void);
 		static void generateHex(std::map<std::string, AsmSection>& sections, std::map<std::string, CoffSymbol>& symbols);
 };

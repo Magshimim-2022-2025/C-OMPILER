@@ -1,10 +1,10 @@
 #include "HexGenerator.h"
 
-void HexGenerator::getOpcodes(void)
+std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodes(void)
 {
 	std::cout << "welcome to aSSembler!" << std::endl;
 
-	std::ifstream file("opcodes.json");
+	std::ifstream file("Opcodes/Opcodes_Parsed.json");
 
 	json data;
 	file >> data;
@@ -13,34 +13,52 @@ void HexGenerator::getOpcodes(void)
 	{
 		for (auto& item : data)
 		{
-			if (item.contains("code") && item.contains("name") && item.contains("op1") && item.contains("op2") && item.contains("op3") && item.contains("op4"))
+			std::string name = "";
+
+			if (item.contains("Name"))
+				name = item["Name"];
+
+			if (item.contains("Options"))
 			{
-				std::string code = item["code"];
-				std::string name = item["name"];
+				auto& options = item["Options"];
 
-				std::vector<TableOperand> operands;
+				if (options.is_array())
+				{
+					for (auto& option : options)
+					{
+						std::string gasName = "";
+						std::vector<std::string> operands;
+						byte opcode;
 
-				std::vector<std::string> op1 = item["op1"].get<std::vector<std::string>>();
-				std::vector<std::string> op2 = item["op2"].get<std::vector<std::string>>();
-				std::vector<std::string> op3 = item["op3"].get<std::vector<std::string>>();
-				std::vector<std::string> op4 = item["op4"].get<std::vector<std::string>>();
+						if (option.contains("GasName"))
+							gasName = option["GasName"];
 
-				if (!op1[0].empty())
-					operands.push_back(op1);
+						if (item.contains("Operands"))
+							operands = option["Operands"].get<std::vector<std::string>>();
 
-				if (!op2[0].empty())
-					operands.push_back(op2);
+						if (option.contains("Encodings"))
+						{
+							auto& encodings = option["Encodings"];
 
-				if (!op3[0].empty())
-					operands.push_back(op3);
+							if (encodings.contains("Opcode"))
+							{
+								if (encodings["Opcode"].contains("_byte"))
+								{
+									std::string tmp = encodings["Opcode"]["_byte"].dump();
+									tmp.erase(std::remove(tmp.begin(), tmp.end(), '"'), tmp.end());
+									opcode = (byte)stoi(tmp, nullptr, 16);
+								}
+							}
+						}
 
-				if (!op4[0].empty())
-					operands.push_back(op4);
-
-				opcodes[name].push_back(TableOpcode((byte)stoi(code, nullptr, 16), operands));
+						opcodes[name].push_back(TableOpcode(opcode, gasName, operands));
+					}
+				}
 			}
 		}
 	}
+
+	return opcodes;
 }
 
 void HexGenerator::createRegistersTable(void)
@@ -110,12 +128,14 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> 
 	{
 		bool found = true;
 
+		
 		if (operands.size() != option.operands.size())
 			continue;
 
+		
 		for (int i = 0; i < operands.size(); i++)
 		{
-			if (vectorFind(option.operands[i]._types, operands[i].getType()))
+			if (operands[i].getType() == option.operands[i])
 			{
 				found = false;
 				i = operands.size();
