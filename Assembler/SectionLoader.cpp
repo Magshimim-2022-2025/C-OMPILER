@@ -135,7 +135,9 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 
 	for (std::pair<std::string, std::string> content : sectionContents)
 	{
-		std::cout << "section : " << content.first << "\t content : " << content.second << std::endl;
+		if (Globals::DEBUG)
+			std::cout << "section : " << content.first << "\t content : " << content.second << std::endl;
+
 		sections[content.first] = AsmSection(content.second);
 	}
 }

@@ -33,7 +33,7 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodes(void)
 						if (option.contains("GasName"))
 							gasName = option["GasName"];
 
-						if (item.contains("Operands"))
+						if (option.contains("Operands"))
 							operands = option["Operands"].get<std::vector<std::string>>();
 
 						if (option.contains("Encodings"))
@@ -268,17 +268,19 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 					Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, gasName, operands);
 					std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode);
 
-					std::cout << "turned asm command to its bits" << std::endl;
+					if (Globals::DEBUG)
+						std::cout << "turned asm command to its bits" << std::endl;
 				}
 
 				// find symbol start, update it
 				else if (symbols.find(cutWord) != symbols.end())
 				{
-					symbols[word].sectNum = (uint)sectNum;
-					symbols[word].symValue = (uint)prevCommands;
+					symbols[cutWord].sectNum = (uint)sectNum;
+					symbols[cutWord].symValue = (uint)prevCommands;
 
 					// Add debug check
-					std::cout << word << std::endl;
+					if (Globals::DEBUG)
+						std::cout << word << std::endl;
 				}
 				// find .globl directives, ignore them
 				else if (word == ".global" || word == ".globl")
@@ -298,10 +300,9 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 		sectNum++;
 
 		// test prints
-		for (byte bite : bytes)
-		{
-			std::cout << bite;
-		}
+		if (Globals::DEBUG)
+			for (byte bite : bytes)
+				std::cout << bite;
 	}
 
 	// more test prints

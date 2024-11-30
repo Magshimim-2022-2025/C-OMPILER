@@ -400,7 +400,7 @@
                 }
             },
             {
-                "GasName": "adcq",
+                "GasName": "adcl",
                 "Operands": [
                     "rax",
                     "imm32"
@@ -1236,7 +1236,7 @@
                 }
             },
             {
-                "GasName": "addq",
+                "GasName": "addl",
                 "Operands": [
                     "rax",
                     "imm32"
@@ -2072,7 +2072,7 @@
                 }
             },
             {
-                "GasName": "andq",
+                "GasName": "andl",
                 "Operands": [
                     "rax",
                     "imm32"
@@ -5106,7 +5106,7 @@
                 }
             },
             {
-                "GasName": "cmpq",
+                "GasName": "cmpl",
                 "Operands": [
                     "rax",
                     "imm32"
@@ -11925,7 +11925,7 @@
                 }
             },
             {
-                "GasName": "orq",
+                "GasName": "orl",
                 "Operands": [
                     "rax",
                     "imm32"
@@ -12568,7 +12568,7 @@
         "Name": "PUSH",
         "Options": [
             {
-                "GasName": "pushq",
+                "GasName": "pushb",
                 "Operands": [
                     "imm8"
                 ],
@@ -12583,7 +12583,7 @@
                 }
             },
             {
-                "GasName": "pushq",
+                "GasName": "pushl",
                 "Operands": [
                     "imm32"
                 ],
@@ -13957,7 +13957,7 @@
                 }
             },
             {
-                "GasName": "retq",
+                "GasName": "retw",
                 "Operands": [
                     "imm16"
                 ],
@@ -16792,7 +16792,7 @@
                 }
             },
             {
-                "GasName": "sbbq",
+                "GasName": "sbbl",
                 "Operands": [
                     "rax",
                     "imm32"
@@ -21481,7 +21481,7 @@
                 }
             },
             {
-                "GasName": "subq",
+                "GasName": "subl",
                 "Operands": [
                     "rax",
                     "imm32"
@@ -22146,7 +22146,7 @@
                 }
             },
             {
-                "GasName": "testq",
+                "GasName": "testl",
                 "Operands": [
                     "rax",
                     "imm32"
@@ -35842,7 +35842,7 @@
                 }
             },
             {
-                "GasName": "xorq",
+                "GasName": "xorl",
                 "Operands": [
                     "rax",
                     "imm32"

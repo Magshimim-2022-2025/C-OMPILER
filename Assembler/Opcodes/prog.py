@@ -33,6 +33,22 @@ for instruction in data["InstructionSet"]["Instruction"]:
             "Operands": [operand.get("_type") for operand in operands],
             "Encodings": encodings,
         }
+
+        if gas_name.upper() != instruction_name and len(instruction_data["Operands"]) != 0:
+            num = max((int(''.join(c for c in s if c.isdigit())) if any(c.isdigit() for c in s) else 0) for s in instruction_data["Operands"])
+
+            if str(num) == "64" and not gas_name[-1] == "q":
+                instruction_data["GasName"] = instruction_data["GasName"][:-1] + "q"
+
+            elif str(num) == "32" and not gas_name[-1] == "l":
+                instruction_data["GasName"] = instruction_data["GasName"][:-1] + "l"
+
+            elif str(num) == "16" and not gas_name[-1] == "w":
+                instruction_data["GasName"] = instruction_data["GasName"][:-1] + "w"
+
+            elif str(num) == "8" and not gas_name[-1] == "b":
+                instruction_data["GasName"] = instruction_data["GasName"][:-1] + "b"
+
         current_data["Options"].append(instruction_data)
 
     instructions.append(current_data)
