@@ -244,7 +244,7 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::string gasName, 
 			return Opcode(it.opcode, operands);
 	}
 
-	return Opcode(0b00000000, operands);
+	return Opcode(0b10010000, {});
 }
 
 std::vector<byte> HexGenerator::getCommandBits(Opcode opcode)
