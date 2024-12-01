@@ -232,7 +232,7 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::string gasName, 
 		{
 			for (int i = 0; i < operands.size(); i++)
 			{
-				if (vectorFind(it.operands[i]._types, operands[i].getType()))
+				if (vectorFind(it.operands[i]._types, operands[i]._type))
 				{
 					i = operands.size();
 					found = false;
@@ -255,27 +255,33 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 	if(opcode.opcode == 0xE8 || opcode.opcode == 0xE9 || opcode.opcode == 0x7E)
 	{
 		// in case of jumps and calls, calculate the offset to the designated place, proceed to add it to the array
-		int offset = symbols[opcode.operands[0].getContent()].symValue - currByteCount;
+		int offset = symbols[opcode.operands[0]._content].symValue - currByteCount;
 		
 		bytes.push_back(offset);
 	}
+
 	else
 	{
 		for (Operand operand : opcode.operands)
 		{
-			std::cout << operand.getType() << std::endl;
+			std::cout << operand._type << std::endl;
 		
-			if (operand.getType() == "Unknown")
+			if (operand._type == "Unknown")
 			{
 				std::cout << opcode.opcode << std::endl;
-				std::cout << operand.getContent() << std::endl;
+				std::cout << operand._content << std::endl;
 			}
-			else if(operand.getType().starts_with("imm"))
+			else if(operand._type.starts_with("imm"))
 			{
-				int bitCount = atoi(operand.getType().substr(3, operand.getType().size() - 3).c_str());
+				if (operand._content.starts_with('$'))
+					operand._content.erase(0, 1);
+
+				int bitCount = std::stoi(operand._type.substr(3, operand._type.size() - 3));
 				std::cout << "immediate size : " << bitCount << std::endl;
+
 				int byteCount = bitCount / 8;
-				int value = atoi(operand.getContent().c_str());
+				int value = std::stoi(operand._content);
+
 				std::cout << "immediate value : " << value << std::endl;
 
 				std::vector<unsigned char> asBytes = convertToBytes(value, byteCount);

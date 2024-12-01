@@ -7,7 +7,7 @@
 
 typedef unsigned int uint;
 typedef unsigned short ushort;
-typedef std::bitset<8> byte;
+typedef unsigned char byte;
 
 
 /// <summary>
