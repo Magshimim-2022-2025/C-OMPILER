@@ -298,11 +298,15 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std::map<std::string, CoffSymbol>& symbols)
 {
 	std::map<std::string, std::vector<byte>> sectionBytes;
+	std::vector<std::string> defined;
+
+	for (const auto& it : symbols)
+		defined.push_back(it.second.symName);
 
 	int sectNum = 0;
 	int prevCommands = 0;
 
-	for (std::pair<std::string, AsmSection> section : sections)
+	for (auto& section : sections)
 	{
 		std::vector<byte> bytes;
 		std::string content = section.second.content;
@@ -354,10 +358,15 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				}
 
 				// find symbol start, update it
-				else if (symbols.find(cutWord) != symbols.end())
+				if (word.ends_with(':'))
+					word.pop_back();
+
+				else if (symbols.find(word) != symbols.end() && defined.f)
 				{
-					symbols[cutWord].sectNum = (uint)sectNum;
-					symbols[cutWord].symValue = (uint)sectionBytes[section.first].size();
+					symbols[word].sectNum = (uint)sectNum;
+					symbols[word].symValue = (uint)sectionBytes[section.first].size();
+					symbols[word].symName = word;
+
 					// Add debug check
 					if (Globals::DEBUG)
 						std::cout << word << std::endl;
