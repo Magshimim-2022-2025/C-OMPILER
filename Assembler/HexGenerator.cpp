@@ -280,8 +280,8 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				//	For B, W, L, Q commands
 				bool isUnique = false;
 
-				std::string parent = HexGenerator::getParentCommand(word);
-				bool isCommand = HexGenerator::isCommand(word);
+				std::string parent = HexGenerator::getParentCommand(toLower(word));
+				bool isCommand = HexGenerator::isCommand(toUpper(word));
 
 				if (parent != "" && !isCommand)
 				{
@@ -292,7 +292,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 				else if (isCommand)
 				{
-					command = word;
+					command = toUpper(word);
 					gasName = "";
 					isUnique = false;
 				}
