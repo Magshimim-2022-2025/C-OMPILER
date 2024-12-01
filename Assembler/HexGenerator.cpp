@@ -221,6 +221,9 @@ std::vector<Operand> HexGenerator::getOperands(std::stringstream& ss, std::strin
 
 Opcode HexGenerator::getCorrectOpCode(std::string command, std::string gasName, std::vector<Operand> operands)
 {
+	if (gasName != "")
+		std::reverse(operands.begin(), operands.end());
+
 	for (const auto& it : HexGenerator::opcodes.at(command))
 	{
 		bool found = true;
