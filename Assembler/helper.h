@@ -27,6 +27,8 @@ bool can4Bytes(int num);
 
 bool can8Bytes(long long num);
 
+std::vector<unsigned char> convertToBytes(int value, int sizeInBytes);
+
 template <typename T>
 bool vectorFind(std::vector<T> vec, T item)
 {

@@ -52,6 +52,12 @@ bool can8Bytes(long long num)
     return num >= std::numeric_limits<int64_t>::min() && num <= std::numeric_limits<int64_t>::max();
 }
 
+// ToDo: implement this
+std::vector<unsigned char> convertToBytes(int value, int sizeInBytes)
+{
+    return { (unsigned char) value };
+}
+
 std::vector<double> numbersInString(std::string input)
 {
     std::vector<double> numbers;

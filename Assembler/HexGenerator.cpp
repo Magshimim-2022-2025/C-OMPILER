@@ -247,11 +247,45 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::string gasName, 
 	return Opcode(0b10010000, {});
 }
 
-std::vector<byte> HexGenerator::getCommandBits(Opcode opcode)
+std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount, std::map<std::string, CoffSymbol>& symbols)
 {
 	std::vector<byte> bytes;
 	bytes.push_back(opcode.opcode);
 
+	if(opcode.opcode == 0xE8 || opcode.opcode == 0xE9 || opcode.opcode == 0x7E)
+	{
+		// in case of jumps and calls, calculate the offset to the designated place, proceed to add it to the array
+		int offset = symbols[opcode.operands[0].getContent()].symValue - currByteCount;
+		
+		bytes.push_back(offset);
+	}
+	else
+	{
+		for (Operand operand : opcode.operands)
+		{
+			std::cout << operand.getType() << std::endl;
+		
+			if (operand.getType() == "Unknown")
+			{
+				std::cout << opcode.opcode << std::endl;
+				std::cout << operand.getContent() << std::endl;
+			}
+			else if(operand.getType().starts_with("imm"))
+			{
+				int bitCount = atoi(operand.getType().substr(3, operand.getType().size() - 3).c_str());
+				std::cout << "immediate size : " << bitCount << std::endl;
+				int byteCount = bitCount / 8;
+				int value = atoi(operand.getContent().c_str());
+				std::cout << "immediate value : " << value << std::endl;
+
+				std::vector<unsigned char> asBytes = convertToBytes(value, byteCount);
+
+				bytes.insert(bytes.end(), asBytes.begin(), asBytes.end());
+			}
+		}
+	}
+	
+	
 	return bytes;
 }
 
@@ -305,7 +339,9 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 					std::vector<Operand> operands = HexGenerator::getOperands(liness, word);
 					Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, gasName, operands);
-					std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode);
+					std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode, sectionBytes[section.first].size(), symbols);
+					sectionBytes[section.first].insert(sectionBytes[section.first].end(), commandBits.begin(), commandBits.end());
+
 
 					if (Globals::DEBUG)
 						std::cout << "turned asm command to its bits" << std::endl;
@@ -315,8 +351,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				else if (symbols.find(cutWord) != symbols.end())
 				{
 					symbols[cutWord].sectNum = (uint)sectNum;
-					symbols[cutWord].symValue = (uint)prevCommands;
-
+					symbols[cutWord].symValue = (uint)sectionBytes[section.first].size();
 					// Add debug check
 					if (Globals::DEBUG)
 						std::cout << word << std::endl;

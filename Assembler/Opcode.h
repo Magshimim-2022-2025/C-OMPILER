@@ -28,6 +28,7 @@ class Operand
 		Operand(std::string content) : _content(content) { ParseOperandType(); }
 
 		std::string getType(void) const { return this->_type; }
+		std::string getContent(void) const { return this->_content; };
 
 	private:
 		std::string _content;

@@ -45,13 +45,13 @@ void Operand::immediatesHandler(std::string word)
 		num = stoi(word);
 
 	if (can1Byte(num))
-		this->_type = "m8";
+		this->_type = "imm8";
 
 	else if (can2Bytes(num))
-		this->_type = "m16";
+		this->_type = "imm16";
 
 	else if (can4Bytes(num))
-		this->_type = "m32";
+		this->_type = "imm32";
 }
 
 int Operand::getAddressType(void)
