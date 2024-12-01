@@ -33,6 +33,12 @@ register__id_map = {
     7: ["BH", "DI", "EDI", "MM7", "XMM7", "YMM7", "ZMM7", "res.", "CR7", "DR7"]
 }
 
+registers_sizes = {"EAX": 32, "EBX": 32, "ECX": 32, "EDX": 32, "ESI": 32, "EDI": 32, "ESP": 32, "EBP": 32,
+                   "AX": 16, "BX": 16, "CX": 16, "DX": 16, "SI": 16, "DI": 16, "SP": 16, "BP": 16,
+                   "AL": 8, "BL": 8, "CL": 8, "DL": 8, "AH": 8, "BH": 8, "CH": 8, "DH": 8,
+                   "SS": 0, "DS": 0, "CS": 0, "ES": 0, "FS": 0, "GS": 0}
+
+
 def get_operand_list(operand):
     if operand not in operand_map:
         return operand.split("/")
@@ -47,14 +53,16 @@ columns_to_extract = {"po": 2, "test": 9, "mnemonic": 10, "op1": 11, "op2": 12, 
 
 rows = soup.select("tbody tr")
 extracted_data = {}
-
-current_name = ""
-
+names_set = set([])
 for row in rows:
     cells = row.find_all("td")
     if len(cells) > max(columns_to_extract.values()):
         name = cells[columns_to_extract["mnemonic"]].get_text(strip=True)
 
+        if not name.isupper():
+            name = cells[columns_to_extract["mnemonic"] - 1].get_text(strip=True)
+
+        names_set.add(name)
         data = {
             "code": cells[columns_to_extract["po"]].get_text(strip=True),
             "op1": get_operand_list(cells[columns_to_extract["op1"]].get_text(strip=True)),
@@ -66,26 +74,35 @@ for row in rows:
         if name == "RETN":
             name = "RET"
             
-        if not name.isupper():
-            name = cells[columns_to_extract["mnemonic"] - 1].get_text(strip=True)
+        if "+r" in data["code"]:
+            code = data["code"][:-2]
+            for i in range(8):
+                data["code"] = hex(int(code, 16) + i)[2:].upper()
+                data["op1"] = register__id_map[i]
 
-        if len(name) != 0 and "nop" not in current_name.lower():
-            if name != current_name:
-                current_name = name
+        operands = data["op1"] + data["op2"] + data["op3"] + data["op4"]
 
+        if len(operands) != 0:
+            num = max((int(''.join(c for c in s if c.isdigit())) if any(c.isdigit() for c in s) else 0) for s in operands)
+
+            if str(num) == "64":
+                data["gasname"] = name.lower().replace("\"", "") + "q"
+
+            elif str(num) == "32":
+                data["gasname"] = name.lower().replace("\"", "") + "l"
+
+            elif str(num) == "16":
+                data["gasname"] = name.lower().replace("\"", "") + "w"
+
+            elif str(num) == "8":
+                data["gasname"] = name.lower().replace("\"", "") + "b"
+                
+        if len(name) != 0 and "nop" not in name.lower():
             if name not in list(extracted_data.keys()):   
-                extracted_data[current_name] = []
+                extracted_data[name] = []
 
             if data["code"] != "":
-                if "+r" in data["code"]:
-                    code = data["code"][:-2]
-                    for i in range(8):
-                        modified_data = copy.deepcopy(data)
-                        modified_data["code"] = hex(int(code, 16) + i)[2:].upper()
-                        modified_data["op1"] = register__id_map[i]
-                        extracted_data[current_name].append(modified_data)
-                else:
-                    extracted_data[current_name].append(copy.deepcopy(data))
+                extracted_data[name].append(copy.deepcopy(data))
 
 with open('Opcodes_Parsed.json', "w", encoding="utf-8") as json_file:
     json.dump(extracted_data, json_file, indent=4)

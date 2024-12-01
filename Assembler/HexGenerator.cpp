@@ -1,6 +1,8 @@
 #include "HexGenerator.h"
 
-std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodes(void)
+std::map<std::string, std::vector<TableOpcode>> HexGenerator::HexGenerator::opcodes;
+
+std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(void)
 {
 	std::cout << "welcome to aSSembler!" << std::endl;
 
@@ -27,14 +29,18 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodes(void)
 					for (auto& option : options)
 					{
 						std::string gasName = "";
-						std::vector<std::string> operands;
+						std::vector<std::string> stringOperands;
+						std::vector<TableOperand> operands;
 						byte opcode(0);
 
 						if (option.contains("GasName"))
 							gasName = option["GasName"];
 
 						if (option.contains("Operands"))
-							operands = option["Operands"].get<std::vector<std::string>>();
+							stringOperands = option["Operands"].get<std::vector<std::string>>();
+
+						for (auto& operand : stringOperands)
+							operands.push_back(TableOperand({ operand }));
 
 						if (option.contains("Encodings"))
 						{
@@ -51,7 +57,7 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodes(void)
 							}
 						}
 
-						opcodes[name].push_back(TableOpcode(opcode, gasName, operands));
+						HexGenerator::opcodes[name].push_back(TableOpcode(opcode, gasName, operands));
 					}
 				}
 			}
@@ -60,7 +66,59 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodes(void)
 
 	file.close();
 
-	return opcodes;
+	return HexGenerator::opcodes;
+}
+
+std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesHTML(void)
+{
+	std::cout << "welcome to aSSembler!" << std::endl;
+
+	std::ifstream file("Opcodes/Opcodes_Parsed.json");
+
+	json data;
+	file >> data;
+
+	for (auto& [key, value] : data.items())
+	{
+		std::string name = key;
+
+		if (value.is_array())
+		{
+			for (auto& option : value)
+			{
+				if (option.contains("code"))
+				{
+					std::string codeStr = option["code"].dump();
+					codeStr.erase(std::remove(codeStr.begin(), codeStr.end(), '"'), codeStr.end());
+
+					byte code = byte(stoi(codeStr, nullptr, 16));
+					std::string gasName = "";
+
+					if (option.contains("gasname"))
+					{
+						gasName = option["gasname"].dump();
+						gasName.erase(std::remove(gasName.begin(), gasName.end(), '"'), gasName.end());
+					}
+
+					std::vector<TableOperand> operands;
+
+					for (int i = 1; i < 5; i++)
+					{
+						std::vector<std::string> currentTypes = option["op" + std::to_string(i)].get<std::vector<std::string>>();
+
+						if (!currentTypes.empty() && currentTypes[0] != "")
+							operands.push_back(TableOperand(currentTypes));
+					}
+
+					HexGenerator::opcodes[name].push_back(TableOpcode(code, gasName, operands));
+				}
+			}
+		}
+	}
+
+	file.close();
+
+	return HexGenerator::opcodes;
 }
 
 void HexGenerator::createRegistersTable(void)
@@ -106,7 +164,7 @@ void HexGenerator::createRegistersTable(void)
 
 bool HexGenerator::isCommandOrGasName(std::string command)
 {
-	for (const auto& it : opcodes)
+	for (const auto& it : HexGenerator::opcodes)
 	{
 		if (command == it.first)
 			return true;
@@ -121,7 +179,7 @@ bool HexGenerator::isCommandOrGasName(std::string command)
 
 bool HexGenerator::isCommand(std::string command)
 {
-	for (const auto& it : opcodes)
+	for (const auto& it : HexGenerator::opcodes)
 		if (command == it.first)
 			return true;
 
@@ -130,7 +188,7 @@ bool HexGenerator::isCommand(std::string command)
 
 bool HexGenerator::isGasName(std::string gasName)
 {
-	for (const auto& it : opcodes)
+	for (const auto& it : HexGenerator::opcodes)
 		for (const auto& it2 : it.second)
 			if (gasName == it2.gasName)
 				return true;
@@ -139,7 +197,7 @@ bool HexGenerator::isGasName(std::string gasName)
 }
 std::string HexGenerator::getParentCommand(std::string gasName)
 {
-	for (const auto& it : opcodes)
+	for (const auto& it : HexGenerator::opcodes)
 		for (const auto& it2 : it.second)
 			if (gasName == it2.gasName)
 				return it.first;
@@ -163,50 +221,24 @@ std::vector<Operand> HexGenerator::getOperands(std::stringstream& ss, std::strin
 
 Opcode HexGenerator::getCorrectOpCode(std::string command, std::string gasName, std::vector<Operand> operands)
 {
-	if (!gasName.empty())
+	for (const auto& it : HexGenerator::opcodes.at(command))
 	{
-		for (const auto& it : opcodes.at(command))
+		bool found = true;
+
+		if ((gasName == "" || it.gasName == gasName) && operands.size() == it.operands.size())
 		{
-			bool found = true;
-
-			if (it.gasName == gasName && operands.size() == it.operands.size())
-			{
-				for (int i = 0; i < operands.size(); i++)
-				{
-					if (operands[i].getType() != it.operands[i])
-					{
-						i = operands.size();
-						found = false;
-					}
-				}
-			}
-
-			if (found)
-				return Opcode(it.opcode, operands);
-		}
-	}
-
-	else
-	{
-		for (const auto& it : opcodes.at(command))
-		{
-			bool found = true;
-
-			if (operands.size() != it.operands.size())
-				continue;
-
 			for (int i = 0; i < operands.size(); i++)
 			{
-				if (operands[i].getType() != it.operands[i])
+				if (vectorFind(it.operands[i]._types, operands[i].getType()))
 				{
 					i = operands.size();
 					found = false;
 				}
 			}
-
-			if (found)
-				return Opcode(it.opcode, operands);
 		}
+
+		if (found)
+			return Opcode(it.opcode, operands);
 	}
 
 	return Opcode(0b00000000, operands);
@@ -248,21 +280,25 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				//	For B, W, L, Q commands
 				bool isUnique = false;
 
-				for (const auto& opcode : opcodes)
+				std::string parent = HexGenerator::getParentCommand(word);
+				bool isCommand = HexGenerator::isCommand(word);
+
+				if (parent != "" && !isCommand)
 				{
-					if (vectorFind({ opcode.first + "L", opcode.first + "B", opcode.first + "W", opcode.first + "Q" }, toUpper(word)))
-					{
-						word = opcode.first;
-						isUnique = true;
-						break;
-					}
+					command = parent;
+					gasName = word;
+					isUnique = true;
 				}
 
-				if (opcodes.find(toUpper(trim(word))) != opcodes.end())
+				else if (isCommand)
+				{
+					command = word;
+					gasName = "";
+					isUnique = false;
+				}
+				if (isUnique || isCommand)
 				{
 					prevCommands++;
-					word = toUpper(word);
-					command = word;
 
 					std::vector<Operand> operands = HexGenerator::getOperands(liness, word);
 					Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, gasName, operands);

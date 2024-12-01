@@ -43,10 +43,10 @@ struct TableOpcode
 {
 	byte opcode;
 	std::string gasName;
-	std::vector<std::string> operands;
+	std::vector<TableOperand> operands;
 
 	TableOpcode() : opcode(), gasName(""), operands() {}
-	TableOpcode(byte opcode, std::string gasName, std::vector<std::string> operands) : opcode(opcode), gasName(gasName), operands(operands) {}
+	TableOpcode(byte opcode, std::string gasName, std::vector<TableOperand> operands) : opcode(opcode), gasName(gasName), operands(operands) {}
 };
 
 struct Opcode

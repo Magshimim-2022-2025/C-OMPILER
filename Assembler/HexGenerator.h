@@ -13,8 +13,6 @@
 
 using json = nlohmann::json;
 
-static std::map<std::string, std::vector<TableOpcode>> opcodes;
-
 class HexGenerator
 {
 	private:
@@ -29,7 +27,10 @@ class HexGenerator
 		static std::vector<byte> getCommandBits(Opcode opcode);
 
 	public:
-		static std::map<std::string, std::vector<TableOpcode>> getOpcodes(void);
+		static std::map<std::string, std::vector<TableOpcode>> opcodes;
+
+		static std::map<std::string, std::vector<TableOpcode>> getOpcodesJson(void);
+		static std::map<std::string, std::vector<TableOpcode>> getOpcodesHTML(void);
 		static void createRegistersTable(void);
 		static void generateHex(std::map<std::string, AsmSection>& sections, std::map<std::string, CoffSymbol>& symbols);
 		
