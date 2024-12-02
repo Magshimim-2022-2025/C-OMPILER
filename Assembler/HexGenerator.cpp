@@ -361,7 +361,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				if (word.ends_with(':'))
 					word.pop_back();
 
-				else if (symbols.find(word) != symbols.end() && defined.f)
+				else if (symbols.find(word) != symbols.end() && vectorFind(defined, word) && word != "")
 				{
 					symbols[word].sectNum = (uint)sectNum;
 					symbols[word].symValue = (uint)sectionBytes[section.first].size();
