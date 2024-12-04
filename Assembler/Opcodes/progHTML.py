@@ -54,6 +54,7 @@ columns_to_extract = {"po": 2, "test": 9, "mnemonic": 10, "op1": 11, "op2": 12, 
 rows = soup.select("tbody tr")
 extracted_data = {}
 names_set = set([])
+
 for row in rows:
     cells = row.find_all("td")
     if len(cells) > max(columns_to_extract.values()):
@@ -62,7 +63,6 @@ for row in rows:
         if not name.isupper():
             name = cells[columns_to_extract["mnemonic"] - 1].get_text(strip=True)
 
-        names_set.add(name)
         data = {
             "code": cells[columns_to_extract["po"]].get_text(strip=True),
             "op1": get_operand_list(cells[columns_to_extract["op1"]].get_text(strip=True)),
@@ -73,36 +73,54 @@ for row in rows:
 
         if name == "RETN":
             name = "RET"
-            
+
+        operands = data["op1"] + data["op2"] + data["op3"] + data["op4"]
+
+        if name in ["MUL", "IMUL", "DIV", "IDIV"]:
+            data["op1"] = data["op3"]
+            data["op2"] = [""]
+            data["op3"] = [""]
+            data["op4"] = [""]
+
+        if name == "ENTER":
+            data["op1"] = data["op2"]
+            data["op2"] = data["op3"]
+            data["op3"] = [""]
+            data["op4"] = [""]
+
+        if name in ["PUSHA", "PUSHAD", "POPA", "POPAD"]:
+            data["op1"] = [""]
+            data["op2"] = [""]
+            data["op3"] = [""]
+            data["op4"] = [""]
+
+        if len(operands) != 0:
+            num = max((int(''.join(c for c in s if c.isdigit())) if any(c.isdigit() for c in s) else 0) for s in operands)
+                
         if "+r" in data["code"]:
             code = data["code"][:-2]
+            
             for i in range(8):
                 data["code"] = hex(int(code, 16) + i)[2:].upper()
                 data["op1"] = register__id_map[i]
 
-        operands = data["op1"] + data["op2"] + data["op3"] + data["op4"]
+                if len(name) != 0 and "nop" not in name.lower():
+                    if name not in list(extracted_data.keys()):   
+                        extracted_data[name] = []
 
-        if len(operands) != 0:
-            num = max((int(''.join(c for c in s if c.isdigit())) if any(c.isdigit() for c in s) else 0) for s in operands)
+                    if data["code"] != "":
+                        extracted_data[name].append(copy.deepcopy(data))
 
-            if str(num) == "64":
-                data["gasname"] = name.lower().replace("\"", "") + "q"
-
-            elif str(num) == "32":
-                data["gasname"] = name.lower().replace("\"", "") + "l"
-
-            elif str(num) == "16":
-                data["gasname"] = name.lower().replace("\"", "") + "w"
-
-            elif str(num) == "8":
-                data["gasname"] = name.lower().replace("\"", "") + "b"
-                
-        if len(name) != 0 and "nop" not in name.lower():
+        elif len(name) != 0:
             if name not in list(extracted_data.keys()):   
                 extracted_data[name] = []
 
             if data["code"] != "":
                 extracted_data[name].append(copy.deepcopy(data))
 
+        if data["op3"][0] != "":
+            names_set.add(name)
+
+print(names_set)
 with open('Opcodes_Parsed.json', "w", encoding="utf-8") as json_file:
     json.dump(extracted_data, json_file, indent=4)

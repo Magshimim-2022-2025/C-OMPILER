@@ -2,36 +2,13 @@
 
 void Operand::registersHandler(void)
 {
-	size_t pos = this->_content.find('%');
+	for (const auto& reg : Globals::registers)
+		if (this->_content.find(toLower(reg.first)) != std::string::npos || this->_content.find(toUpper(reg.first)) != std::string::npos)
+			this->_type = "r" + std::to_string(reg.second.size);
 
-	if (pos != std::string::npos)
-	{
-		std::string registerName = "";
-
-		if (pos + 3 < this->_content.size())
-			registerName = this->_content.substr(pos + 1, 3);
-
-		else if (pos + 2 < this->_content.size())
-			registerName = this->_content.substr(pos + 1, 2);
-
-		registerName = toUpper(registerName);
-
-		if (Globals::registers.find(registerName) != Globals::registers.end())
-		{
-			if (Globals::registers.at(registerName).size == 32)
-				this->_type = "r32";
-
-			else if (Globals::registers.at(registerName).size == 16)
-				this->_type = "r16";
-
-			else
-				this->_type = "r8";
-		}
-
-		// Addresses with Registers handler
-		if (this->_content.find('(') != std::string::npos)
-			this->_type[0] = 'm';
-	}
+	// Addresses with Registers handler
+	if (this->_content.find('[') != std::string::npos)
+		this->_type[0] = 'm';
 }
 void Operand::immediatesHandler(std::string word)
 {
@@ -126,15 +103,12 @@ void Operand::ParseOperandType(void)
 
 	for (const auto& pair : Globals::registers)
 	{
-		if (toUpper(this->_content.substr(1)).find(pair.first) != std::string::npos)
+		if (toUpper(this->_content).find(pair.first) != std::string::npos)
 		{
 			hasRegister = true;
 			break;
 		}
 	}
-
-	if (this->_content.starts_with('$'))
-		this->_content.erase(0, 1);
 
 	//	Registers handler
 	if (hasRegister)
