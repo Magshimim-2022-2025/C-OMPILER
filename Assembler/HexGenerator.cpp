@@ -255,14 +255,17 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 	if(opcode.opcode == 0xE8 || opcode.opcode == 0xE9 || opcode.opcode == 0x7E)
 	{
 		// in case of jumps and calls, calculate the offset to the designated place, proceed to add it to the array
-		int offset = symbols[opcode.operands[0]._content].symValue - currByteCount;
-		
-		bytes.push_back(offset);
+		if (symbols.find(opcode.operands[0]._content) != symbols.end())
+		{
+			int offset = symbols[opcode.operands[0]._content].symValue - currByteCount;
+
+			bytes.push_back(offset);
+		}
 	}
 
 	else
 	{
-		for (Operand operand : opcode.operands)
+		for (auto& operand : opcode.operands)
 		{
 			std::cout << operand._type << std::endl;
 		
@@ -277,12 +280,15 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 					operand._content.erase(0, 1);
 
 				int bitCount = std::stoi(operand._type.substr(3, operand._type.size() - 3));
-				std::cout << "immediate size : " << bitCount << std::endl;
+
+				if (Globals::DEBUG)
+					std::cout << "immediate size : " << bitCount << std::endl;
 
 				int byteCount = bitCount / 8;
 				int value = std::stoi(operand._content);
 
-				std::cout << "immediate value : " << value << std::endl;
+				if (Globals::DEBUG)
+					std::cout << "immediate value : " << value << std::endl;
 
 				std::vector<unsigned char> asBytes = convertToBytes(value, byteCount);
 
@@ -322,13 +328,14 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 			
 			while (liness >> word)
 			{
-				std::string cutWord = word.substr(0, word.length() - 1);
-
 				//	For B, W, L, Q commands
 				bool isUnique = false;
 
 				std::string parent = HexGenerator::getParentCommand(toLower(word));
 				bool isCommand = HexGenerator::isCommand(toUpper(word));
+
+				if (word.ends_with(':'))
+					word.pop_back();
 
 				if (parent != "" && !isCommand)
 				{
@@ -358,9 +365,6 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				}
 
 				// find symbol start, update it
-				if (word.ends_with(':'))
-					word.pop_back();
-
 				else if (symbols.find(word) != symbols.end() && vectorFind(defined, word) && word != "")
 				{
 					symbols[word].sectNum = (uint)sectNum;

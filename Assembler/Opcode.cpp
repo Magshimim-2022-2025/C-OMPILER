@@ -133,13 +133,16 @@ void Operand::ParseOperandType(void)
 		}
 	}
 
+	if (this->_content.starts_with('$'))
+		this->_content.erase(0, 1);
+
 	//	Registers handler
 	if (hasRegister)
 		this->registersHandler();
 
 
 	//	Immediates values handler
-	else if (!this->_content.empty() && std::all_of(this->_content.begin() + (this->_content.starts_with('$') ? 1 : 0), this->_content.end(), ::isdigit))
+	else if (!this->_content.empty() && ((this->_content[0] == '-' && this->_content.size() > 1 && std::all_of(this->_content.begin() + 1, this->_content.end(), ::isdigit)) || std::all_of(this->_content.begin(), this->_content.end(), ::isdigit)))
 		this->immediatesHandler(word);
 
 	//	Addresses handler
