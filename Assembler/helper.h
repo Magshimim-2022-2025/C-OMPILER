@@ -1,14 +1,14 @@
+#include "Globals.hpp"
+
+#include <iostream>
 #include <string>
 #include <algorithm> 
 #include <cctype>
 #include <limits>
 #include <vector>
 
-/// <summary>
-/// This function removes spaces, new lines, etc... from a string.
-/// </summary>
-/// <param name="s">:	The string</param>
-/// <returns>The new trimmed string</returns>
+void debugPrint(std::string title, std::string message);
+
 std::string trim(std::string& s);
 
 std::string toUpper(std::string input);

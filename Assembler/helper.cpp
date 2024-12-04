@@ -1,5 +1,11 @@
 #include "helper.h"
 
+void debugPrint(std::string title, std::string message)
+{
+    if (Globals::DEBUG)
+        std::cout << "\033[33m" << title << "\033[0m:\t" << message << std::endl;
+}
+
 std::string trim(std::string& s) {
     s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) {
         return !std::isspace(ch);

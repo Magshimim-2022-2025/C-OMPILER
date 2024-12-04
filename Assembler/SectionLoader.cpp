@@ -18,8 +18,7 @@ std::string SectionLoader::getSymbolName(std::string& symInfo)
 	std::string symName = symInfo.substr(0, symInfo.find(";"));
 	symInfo = symInfo.substr(symInfo.find(";") + 1, symInfo.length());
 
-	if (Globals::DEBUG)
-		std::cout << symName << std::endl;
+	debugPrint("Symbol's data", "Name:\t" + symName);
 
 	return symName;
 }
@@ -31,8 +30,7 @@ int SectionLoader::getSymbolStorageClass(std::string& symInfo)
 
 	int storageClass = SectionLoader::parseSymPart(tmp);
 
-	if (Globals::DEBUG)
-		std::cout << storageClass << std::endl;
+	debugPrint("Storage class", std::to_string(storageClass));
 
 	return storageClass;
 }
@@ -42,8 +40,7 @@ int SectionLoader::getSymbolType(std::string& symInfo)
 	std::string tmp = symInfo.substr(0, symInfo.find(";"));
 	int type = SectionLoader::parseSymPart(tmp);
 
-	if (Globals::DEBUG)
-		std::cout << type << std::endl;
+	debugPrint("Type", std::to_string(type));
 
 	return type;
 }
@@ -85,8 +82,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 			// ToDo: find list of these and turn them to normal things
 			if (nextWord == ".text" || nextWord == ".data")
 			{
-				if (Globals::DEBUG)
-					std::cout << "switching to text section" << std::endl;
+				debugPrint("Section switch", "Switching to test section");
 
 				currSection = nextWord;
 			}
@@ -97,8 +93,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 
 				nextWord = nextWord.substr(0, nextWord.find(","));
 
-				if (Globals::DEBUG)
-					std::cout << "switching section to " << nextWord << std::endl;
+				debugPrint("Section switch", "Switching to " + nextWord + " section");
 
 				currSection = nextWord;
 			}
@@ -122,8 +117,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 
 				else
 				{
-					if (Globals::DEBUG)
-						std::cout << "part of symbol" << std::endl;
+					debugPrint("Symbol parts", "Part of a symbol");
 
 					currSymbol += nextWord + " ";
 				}
@@ -135,8 +129,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 
 	for (std::pair<std::string, std::string> content : sectionContents)
 	{
-		if (Globals::DEBUG)
-			std::cout << "section : " << content.first << "\t content : " << content.second << std::endl;
+		debugPrint("Section data", "Name:\t" + content.first + "\t\tContent:\t" + content.second);
 
 		sections[content.first] = AsmSection(content.second);
 	}

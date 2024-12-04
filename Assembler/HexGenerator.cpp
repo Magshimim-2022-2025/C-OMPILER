@@ -267,13 +267,11 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 	{
 		for (auto& operand : opcode.operands)
 		{
-			std::cout << operand._type << std::endl;
+			debugPrint("Operand", operand._type + "\t\t" + operand._content);
 		
 			if (operand._type == "Unknown")
-			{
-				std::cout << opcode.opcode << std::endl;
-				std::cout << operand._content << std::endl;
-			}
+				std::cout << "Opcode:\t" << opcode.opcode << "\t\t" << "Operand's content:\t" << operand._content << std::endl;
+
 			else if(operand._type.starts_with("imm"))
 			{
 				if (operand._content.starts_with('$'))
@@ -281,14 +279,13 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 
 				int bitCount = std::stoi(operand._type.substr(3, operand._type.size() - 3));
 
-				if (Globals::DEBUG)
-					std::cout << "immediate size : " << bitCount << std::endl;
+				debugPrint("Immediate size", std::to_string(bitCount));
 
 				int byteCount = bitCount / 8;
 				int value = std::stoi(operand._content);
 
-				if (Globals::DEBUG)
-					std::cout << "immediate value : " << value << std::endl;
+				debugPrint("Immediate value", operand._content);
+
 
 				std::vector<unsigned char> asBytes = convertToBytes(value, byteCount);
 
@@ -359,9 +356,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 					std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode, sectionBytes[section.first].size(), symbols);
 					sectionBytes[section.first].insert(sectionBytes[section.first].end(), commandBits.begin(), commandBits.end());
 
-
-					if (Globals::DEBUG)
-						std::cout << "turned asm command to its bits" << std::endl;
+					debugPrint("Asm To bits convert", "Converted command to bits");
 				}
 
 				// find symbol start, update it
@@ -372,8 +367,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 					symbols[word].symName = word;
 
 					// Add debug check
-					if (Globals::DEBUG)
-						std::cout << word << std::endl;
+					debugPrint("Current word", word);
 				}
 				// find .globl directives, ignore them
 				else if (word == ".global" || word == ".globl")
@@ -382,11 +376,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				}
 
 				// help prints
-				if (Globals::DEBUG)
-				{
-					std::cout << word << " | ";
-					std::cout << toUpper(word) << std::endl;
-				}
+				debugPrint("Current word", word);
 			}
 		}
 

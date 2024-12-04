@@ -1,6 +1,5 @@
 #pragma once
 #include "helper.h"
-#include "Globals.hpp"
 
 #include <sstream>
 
