@@ -263,42 +263,42 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 
 	else
 	{
-		for (auto& operand : opcode.operands)
+		for (int i = 0; i < opcode.operands.size(); i++)
 		{
-			debugPrint("Operand", operand._type + "\t\t" + operand._content);
+			debugPrint("Operand", opcode.operands[i]._type + "\t\t" + opcode.operands[i]._content);
 		
-			if (operand._type == "Unknown")
-				std::cout << "Opcode:\t" << opcode.opcode << "\t\t" << "Operand's content:\t" << operand._content << std::endl;
+			if (opcode.operands[i]._type == "Unknown")
+				std::cout << "Opcode:\t" << opcode.opcode << "\t\t" << "Operand's content:\t" << opcode.operands[i]._content << std::endl;
 
-			else if(operand._type.starts_with("imm"))
+			else if(opcode.operands[i]._type.starts_with("imm"))
 			{
-				int bitCount = std::stoi(operand._type.substr(3, operand._type.size() - 3));
+				int bitCount = std::stoi(opcode.operands[i]._type.substr(3, opcode.operands[i]._type.size() - 3));
 
 				debugPrint("Immediate size", std::to_string(bitCount));
 
 				int byteCount = bitCount / 8;
-				int value = std::stoi(operand._content);
+				int value = std::stoi(opcode.operands[i]._content);
 
-				debugPrint("Immediate value", operand._content);
+				debugPrint("Immediate value", opcode.operands[i]._content);
 
 				std::vector<unsigned char> asBytes = convertToBytes(value, byteCount);
 
 				bytes.insert(bytes.end(), asBytes.begin(), asBytes.end());
 			}
 
-			else if (operand._type.starts_with('m'))
+			else if (opcode.operands[i]._type.starts_with('m'))
 			{
 				std::map<std::string, unsigned int> base_registers = { {"EAX", 0}, {"EBX", 1}, {"ECX", 2}, {"EDX", 3}, {"ESI", 4}, {"EDI", 5}, {"EBP", 6}, {"ESP", 7} };
 				std::map<std::string, unsigned int> index_registers = { {"ESI", 4}, {"EDI", 5} };
 
-				if (operand._content.find('[') != std::string::npos)
+				if (opcode.operands[i]._content.find('[') != std::string::npos)
 				{
 					std::vector<std::string> content;
 
 					std::string current = "";
-					size_t start = operand._content.find('['), end = operand._content.find(']');
+					size_t start = opcode.operands[i]._content.find('['), end = opcode.operands[i]._content.find(']');
 
-					std::string str = operand._content.substr(start + 1, end - start - 1);
+					std::string str = opcode.operands[i]._content.substr(start + 1, end - start - 1);
 
 					for (char ch : str)
 					{
@@ -315,8 +315,114 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 
 					if (!current.empty())
 						content.push_back(current);
-				}
 
+					int bits = 0, regCount = 0, base = -1, index = -1, scale = 1, constant = 0;
+
+					for (int j = 0; j < content.size(); j++)
+					{
+						if (isRegister(toUpper(content[j])) && j + 2 < content.size() && content[j + 1] == "*" && !vectorFind({ "1", "2", "4", "8" }, content[j + 2]))
+							throw ("The scale constant must be in { 1, 2, 4, 8 } !");
+
+						if (isRegister(toUpper(content[j])))
+						{
+							bits = Globals::registers.at(toUpper(content[j])).size;
+							regCount++;
+
+							if (regCount == 1)
+								base = Globals::register_id_map.at(toUpper(content[j]));
+
+							else if (regCount == 2)
+								index = Globals::register_id_map.at(toUpper(content[j]));
+
+						}
+
+						if (isNumber(content[j]))
+						{
+							if (j - 1 > 0 && content[j - 1] == "*")
+								scale = std::stoi(content[j]);
+
+							if (j - 1 > 0 && vectorFind({ "+", "-" }, content[j - 1]))
+								constant = std::stoi(content[j]);
+						}
+
+					}
+
+					std::bitset<2> bit_mod = 0;
+					std::bitset<3> bit_regCode = 0;
+					std::bitset<3> bit_rm = 0;
+
+					std::bitset<2> bit_scale = 0;
+					std::bitset<3> bit_index = 0;
+					std::bitset<3> bit_base = 0;
+					std::bitset<32> bit_constant = 0;
+
+					std::bitset<8> modrm = 0;
+					std::bitset<8> sib = 0;
+
+					bit_scale = scale;
+					bit_index = index;
+					bit_base = base;
+					bit_constant = constant;
+
+					if (base != -1 && index != -1 && constant != 0)			//	[base + index * scale + constant]
+					{
+						bit_mod = 2;
+						bit_rm = 4;
+					}
+
+					else if (base != -1 && index != -1 && constant == 0)	//	[base + index * scale]
+					{
+						bit_mod = 0;
+						bit_rm = 4;
+					}
+
+					else if (base != -1 && index == -1 && constant != 0)	//	[base + constant]
+					{
+						bit_mod = 2;
+						bit_rm = base;
+					}
+
+					else if (base != -1 && index == -1 && constant == 0)	//	[base]
+					{
+						bit_mod = 0;
+						bit_rm = base;
+					}
+
+					else if (base == -1 && index != -1 && constant != 0)	//	[index * scale + constant]
+					{
+						bit_mod = 2;
+						bit_rm = base;
+					}
+
+					else if (base == -1 && index != -1 && constant != 0)	//	[index * scale]
+					{
+						bit_mod = 2;
+						bit_rm = 4;
+					}
+
+					modrm = (bit_mod.to_ulong() << 6) | (bit_regCode.to_ulong() << 3) | bit_rm.to_ulong();
+					sib = (bit_scale.to_ulong() << 6) | (bit_index.to_ulong() << 3) | bit_base.to_ulong();
+
+					std::string str_modrm = "", str_sib = "", str_constant = "";
+
+					unsigned long bitsetValue = modrm.to_ulong();
+					std::stringstream ss;
+					ss << std::hex << std::setw(2) << std::setfill('0') << bitsetValue;
+
+					str_modrm = ss.str();
+
+					bitsetValue = sib.to_ulong();
+					std::stringstream ss1;
+					ss1 << std::hex << std::setw(2) << std::setfill('0') << bitsetValue;
+
+					str_sib = ss1.str();
+
+					bitsetValue = bit_constant.to_ulong();
+					std::stringstream ss2;
+					ss2 << std::hex << std::setw(2) << std::setfill('0') << bitsetValue;
+
+					str_constant = ss2.str();
+				}
 			}
 		}
 	}

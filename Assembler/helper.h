@@ -27,6 +27,10 @@ bool can4Bytes(int num);
 
 bool can8Bytes(long long num);
 
+bool isNumber(std::string str);
+
+bool isRegister(std::string str);
+
 std::vector<unsigned char> convertToBytes(int value, int sizeInBytes);
 
 template <typename T>

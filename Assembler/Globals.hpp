@@ -64,6 +64,13 @@ class Globals
 		static std::unordered_map<std::string, Register> registers1Byte;
 		static std::unordered_map<std::string, Register> registers2Bytes;
 		static std::unordered_map<std::string, Register> registers4Bytes;
+
+		static std::map<std::string, int> register_id_map;
+
+		static std::map<std::string, std::pair<int, int>> registers_rm;
+		static std::map<std::string, std::pair<int, int>> registers_rm_disp8;
+		static std::map<std::string, std::pair<int, int>> registers_rm_disp32;
+
 		static bool DEBUG;
 };
 

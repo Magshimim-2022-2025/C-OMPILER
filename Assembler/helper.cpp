@@ -58,10 +58,27 @@ bool can8Bytes(long long num)
     return num >= std::numeric_limits<int64_t>::min() && num <= std::numeric_limits<int64_t>::max();
 }
 
-// ToDo: implement this
-std::vector<unsigned char> convertToBytes(int value, int sizeInBytes)
+bool isNumber(std::string str)
 {
-    return { (unsigned char) value };
+    if (str.starts_with('-'))
+        str = str.substr(1);
+
+    for (char c : str)
+        if (!std::isdigit(c))
+            return false;
+
+    return !str.empty();
+}
+
+bool isRegister(std::string str)
+{
+    return Globals::registers.find(str) != Globals::registers.end();
+}
+
+// ToDo: implement this
+std::vector<byte> convertToBytes(int value, int sizeInBytes)
+{
+    return { (byte) value };
 }
 
 std::vector<double> numbersInString(std::string input)
