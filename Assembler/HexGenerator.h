@@ -26,7 +26,7 @@ class HexGenerator
 		static std::vector<std::string> getAddressContent(std::string str);
 		static std::vector<int> parseAddressContent(std::vector<std::string> content);
 		static void decideModRM(std::bitset<8>);
-		static std::vector<byte> getBitsAddress(std::vector<Operand> operands, int i);
+		static std::vector<byte> getBitsAddress(Opcode opcode, int i);
 
 		static std::vector<byte> getCommandBits(Opcode opcode, int currByteCount, std::map<std::string, CoffSymbol>& symbols);
 

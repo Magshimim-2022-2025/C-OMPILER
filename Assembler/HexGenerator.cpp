@@ -108,7 +108,12 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesHTML(voi
 					}
 
 					if (option.contains("o"))
-						HexGenerator::opcodes[name].push_back(TableOpcode(code, option["o"].dump(), operands));
+					{
+						std::string regOpcode = option["o"].dump();
+						regOpcode.erase(std::remove(regOpcode.begin(), regOpcode.end(), '"'), regOpcode.end());
+
+						HexGenerator::opcodes[name].push_back(TableOpcode(code, regOpcode, operands));
+					}
 				}
 			}
 		}
@@ -210,9 +215,6 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> 
 		bool spacialValue = false;
 
 		std::string regOpcode = it.regOpcode;
-
-		if (regOpcode == "r")
-			regOpcode = "";
 
  		if (operands.size() == it.operands.size())
 		{
@@ -385,8 +387,9 @@ void HexGenerator::decideModRM(std::bitset<8>)
 
 }
 
-std::vector<byte> HexGenerator::getBitsAddress(std::vector<Operand> operands, int i)
+std::vector<byte> HexGenerator::getBitsAddress(Opcode opcode, int i)
 {
+	std::vector<Operand> operands = opcode.operands;
 	size_t start = operands[i]._content.find('['), end = operands[i]._content.find(']');
 	std::string str = operands[i]._content.substr(start + 1, end - start - 1);
 
@@ -440,12 +443,14 @@ std::vector<byte> HexGenerator::getBitsAddress(std::vector<Operand> operands, in
 		bit_rm = 4;
 	}
 
-	if (i == 0 && i + 1 < operands.size() && Helper::isRegister(Helper::toUpper(operands[i + 1]._content)))
+	if (opcode.regOpcode == "r" && i == 0 && i + 1 < operands.size() && Helper::isRegister(Helper::toUpper(operands[1]._content)))
 		bit_regCode = Globals::register_id_map.at(Helper::toUpper(operands[i + 1]._content));
 
-	if (i == 1 && i - 1 > 0 && Helper::isRegister(Helper::toUpper(operands[i - 1]._content)))
+	else if (opcode.regOpcode == "r" && i == 1 && Helper::isRegister(Helper::toUpper(operands[0]._content)))
 		bit_regCode = Globals::register_id_map.at(Helper::toUpper(operands[i - 1]._content));
 
+	else if (opcode.regOpcode != "r" && Helper::isNumber(opcode.regOpcode))
+		bit_regCode = std::stoi(opcode.regOpcode);
 
 	modrm = (bit_mod.to_ulong() << 6) | (bit_regCode.to_ulong() << 3) | bit_rm.to_ulong();
 	sib = (bit_scale.to_ulong() << 6) | (bit_index.to_ulong() << 3) | bit_base.to_ulong();
@@ -453,13 +458,16 @@ std::vector<byte> HexGenerator::getBitsAddress(std::vector<Operand> operands, in
 	if (bit_rm == 4 && constBytes == 1)
 		return { modrm, sib, constant4 };
 
-	else if (bit_rm == 4 && constBytes != 1)
+	else if (bit_rm == 4 && constBytes == 2)
 		return { modrm, sib, constant4, constant3, constant2, constant1 };
 
-	else if (constBytes == 1)
+	else if (bit_rm != 4 && constBytes == 1)
 		return { modrm, constant4 };
 
-	return { modrm, constant4, constant3, constant2, constant1 };
+	else if (bit_rm != 4 && constBytes == 2)
+		return { modrm, constant4, constant3, constant2, constant1 };
+
+	return {};
 }
 
 std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount, std::map<std::string, CoffSymbol>& symbols)
@@ -483,7 +491,15 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 		for (int i = 0; i < opcode.operands.size(); i++)
 		{
 			Helper::debugPrint("Operand", opcode.operands[i]._type + "\t\t" + opcode.operands[i]._content);
-		
+
+			bool isRegister1 = false, isRegister2 = true;
+
+			if (opcode.operands.size() == 2)
+			{
+				isRegister1 = opcode.operands[0]._type.find('r') != std::string::npos && opcode.operands[0]._content.find("[") == std::string::npos;
+				isRegister2 = opcode.operands[1]._type.find('r') != std::string::npos && opcode.operands[1]._content.find("[") == std::string::npos;
+			}
+
 			
 			if (opcode.operands[i]._type == "Unknown")
 				std::cout << "Opcode:\t" << opcode.opcode << "\t\t" << "Operand's content:\t" << opcode.operands[i]._content << std::endl;
@@ -495,20 +511,28 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 				bytes.insert(bytes.end(), temp.begin(), temp.end());
 			}
 
-			else if (i == 0 && opcode.operands.size() == 2 && opcode.operands[0]._type.starts_with('r') && opcode.operands[1]._type.starts_with('r'))
+			else if (isRegister1 && isRegister2)
 			{
 				std::bitset<2> bit_mod = 3;
-				std::bitset<3> bit_regCode = Globals::register_id_map.at(Helper::toUpper(opcode.operands[1]._content)), bit_rm = Globals::register_id_map.at(Helper::toUpper(opcode.operands[0]._content));
+				std::bitset<3> bit_regOpcode = Globals::register_id_map.at(Helper::toUpper(opcode.operands[1]._content)), bit_rm = Globals::register_id_map.at(Helper::toUpper(opcode.operands[0]._content));
 
-				byte temp = (bit_mod.to_ulong() << 6) | (bit_regCode.to_ulong() << 3) | bit_rm.to_ulong();;
+				byte temp = (bit_mod.to_ulong() << 6) | (bit_regOpcode.to_ulong() << 3) | bit_rm.to_ulong();;
+				bytes.push_back(temp);
+				break;
+			}
+
+			else if (isRegister1 && Helper::isNumber(opcode.operands[1]._content))
+			{
+				std::bitset<2>bit_mod = 3;
+				std::bitset<3> bit_regOpcode = std::stoi(opcode.regOpcode), bit_rm = Globals::register_id_map.at(Helper::toUpper(opcode.operands[0]._content));
+				byte temp = (bit_mod.to_ulong() << 6) | (bit_regOpcode.to_ulong() << 3) | bit_rm.to_ulong();;
 				bytes.push_back(temp);
 			}
 
 			else if (opcode.operands[i]._type.starts_with('m') && opcode.operands[i]._content.find('[') != std::string::npos)
 			{
-				std::vector<byte> temp = HexGenerator::getBitsAddress(opcode.operands, i);
+				std::vector<byte> temp = HexGenerator::getBitsAddress(opcode, i);
 				bytes.insert(bytes.end(), temp.begin(), temp.end());
-
 			}
 		}
 	}
@@ -563,10 +587,18 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 					Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands);
 					std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode, sectionBytes[section.first].size(), symbols);
 					
+					std::cout << liness.str() << "\t";
+
 					for (const auto& bitset : commandBits)
-						std::cout << bitset.to_string() << " ";
+					{
+						std::stringstream ss;
+						ss << std::hex << std::uppercase << std::setw(2) << std::setfill('0') << bitset.to_ulong() << " ";
+
+						std::cout << ss.str() << " ";
+					}
 
 					std::cout << std::endl;
+
 					sectionBytes.at(section.first).insert(sectionBytes.at(section.first).end(), commandBits.begin(), commandBits.end());
 
 					Helper::debugPrint("Asm To bits convert", "Converted command to bits");

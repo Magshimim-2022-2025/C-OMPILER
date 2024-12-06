@@ -54,6 +54,7 @@ columns_to_extract = {"po": 2, "test": 9, "mnemonic": 10, "op1": 11, "op2": 12, 
 rows = soup.select("tbody tr")
 extracted_data = {}
 names_set = set([])
+names_set2 = set([])
 
 for row in rows:
     cells = row.find_all("td")
