@@ -21,6 +21,8 @@ namespace lInker
 				}
 			}
 
+			Regex fileNameRegex = new Regex(Constants.FILE_REGEX, RegexOptions.IgnoreCase);
+
 			Func<string, int> addFile = filePath => 
 			{				
 				COFFObjectFile cof = new(filePath);		
@@ -30,30 +32,43 @@ namespace lInker
 				return 0;
 			};
 
+			Func<string, int> addDir = dirPath => 
+			{
+				string[] fileNames = Directory.GetFiles(dirPath);
 
-			Regex fileNameRegex = new Regex(Constants.FILE_REGEX, RegexOptions.IgnoreCase);
+				foreach(string file in fileNames)
+				{
+					Match hit = fileNameRegex.Match(file);
+					if(hit.Success)
+					{
+						addFile(file);
+					}
+				}
+				return 0;
+			};
+
 
 			foreach(string filePath in args)
 			{
 				if(filePath[0] != '-')
 				{
+					if(filePath == "includes.txt")
+					{
+						string[] readText = File.ReadAllLines("includes.txt");
+						foreach(string line in readText)
+						{
+							if(!line.StartsWith("-"))
+								addDir(line);
+						}
+					}
 					// if a single file was passed process it, otherwise if a dir was passed parse all O files in the directory
-					if(!Directory.Exists(filePath))
+					else if(!Directory.Exists(filePath))
 					{
 						addFile(filePath);
 					}	
 					else
 					{
-						string[] fileNames = Directory.GetFiles(filePath);
-
-						foreach(string file in fileNames)
-						{
-							Match hit = fileNameRegex.Match(file);
-							if(hit.Success)
-							{
-								addFile(file);
-							}
-						}
+						addDir(filePath);
 					}		
 				}
 			}

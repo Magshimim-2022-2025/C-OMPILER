@@ -294,9 +294,13 @@ namespace lInker
 				if(Globals.DEBUGGING)
 					Console.WriteLine(s_name);
 
+				int j = 0;
 				foreach (char ch in s_name)
 				{
-					name_bytes[i] = (byte)ch;
+					if(j < 7)
+					{
+						name_bytes[j++] = (byte)ch;
+					}
 				}
 
 				/*
