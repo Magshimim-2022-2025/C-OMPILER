@@ -4,10 +4,10 @@ static std::map<std::string, AsmFile*> fileContents;
 static std::vector<std::string> filenames;
 static std::map<std::string, bool> params;
 
-std::unordered_map<std::string, Register> Globals::registers;
-std::unordered_map<std::string, Register> Globals::registers1Byte;
-std::unordered_map<std::string, Register> Globals::registers2Bytes;
-std::unordered_map<std::string, Register> Globals::registers4Bytes;
+std::map<std::string, Register> Globals::registers;
+std::map<std::string, Register> Globals::registers1Byte;
+std::map<std::string, Register> Globals::registers2Bytes;
+std::map<std::string, Register> Globals::registers4Bytes;
 bool Globals::DEBUG = false;
 
 std::map<std::string, int> Globals::register_id_map = {

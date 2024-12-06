@@ -1,8 +1,8 @@
 #include "HexGenerator.h"
 
-std::unordered_map<std::string, std::vector<TableOpcode>> HexGenerator::HexGenerator::opcodes;
+std::map<std::string, std::vector<TableOpcode>> HexGenerator::HexGenerator::opcodes;
 
-std::unordered_map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(void)
+std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(void)
 {
 	std::cout << "welcome to aSSembler!" << std::endl;
 
@@ -66,7 +66,7 @@ std::unordered_map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcod
 	return HexGenerator::opcodes;
 }
 
-std::unordered_map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesHTML(void)
+std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesHTML(void)
 {
 	std::cout << "welcome to aSSembler!" << std::endl;
 
@@ -304,16 +304,24 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> 
 
 std::vector<byte> HexGenerator::getBitsImmediate(std::vector<Operand> operands, int i)
 {
-	int bitCount = std::stoi(operands[i]._type.substr(3, operands[i]._type.size() - 3));
+	int num = std::stoi(operands[i]._content);
 
-	Helper::debugPrint("Immediate size", std::to_string(bitCount));
+	if (Helper::can1Byte(num))
+		return { byte(num) };
 
-	int byteCount = bitCount / 8;
-	int value = std::stoi(operands[i]._content);
+	if (Helper::can4Bytes(num))
+	{
+		std::vector<byte> bytes;
 
-	Helper::debugPrint("Immediate value", operands[i]._content);
+		for (std::size_t i = 0; i < sizeof(int); ++i)
+		{
+			byte bitset((num >> (i * 8)) & 0xFF);
+			bytes.push_back(bitset);
+		}
 
-	return Helper::convertToBytes(value, byteCount);
+		return bytes;
+	}
+	return {};
 }
 
 std::vector<std::string> HexGenerator::getAddressContent(std::string str)
@@ -380,11 +388,6 @@ std::vector<int> HexGenerator::parseAddressContent(std::vector<std::string> cont
 	}
 
 	return data;
-}
-
-void HexGenerator::decideModRM(std::bitset<8>)
-{
-
 }
 
 std::vector<byte> HexGenerator::getBitsAddress(Opcode opcode, int i)

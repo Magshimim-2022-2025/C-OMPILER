@@ -4,7 +4,7 @@
 #include <map>
 #include <bitset>
 #include <fstream>
-#include <unordered_map>
+#include <map>
 
 typedef unsigned int uint;
 typedef unsigned short ushort;
@@ -60,10 +60,10 @@ struct Register
 class Globals
 {
 	public:
-		static std::unordered_map<std::string, Register> registers;
-		static std::unordered_map<std::string, Register> registers1Byte;
-		static std::unordered_map<std::string, Register> registers2Bytes;
-		static std::unordered_map<std::string, Register> registers4Bytes;
+		static std::map<std::string, Register> registers;
+		static std::map<std::string, Register> registers1Byte;
+		static std::map<std::string, Register> registers2Bytes;
+		static std::map<std::string, Register> registers4Bytes;
 
 		static std::map<std::string, int> register_id_map;
 

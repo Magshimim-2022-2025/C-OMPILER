@@ -75,12 +75,6 @@ bool Helper::isRegister(std::string str)
     return Globals::registers.find(str) != Globals::registers.end();
 }
 
-// ToDo: implement this
-std::vector<byte> Helper::convertToBytes(int value, int sizeInBytes)
-{
-    return { (byte)value };
-}
-
 std::vector<double> Helper::numbersInString(std::string input)
 {
     std::vector<double> numbers;
