@@ -1,64 +1,87 @@
 #include "helper.h"
 
-std::string trim(std::string& s) {
+void Helper::debugPrint(std::string title, std::string message)
+{
+    if (Globals::DEBUG)
+        std::cout << "\033[33m" << title << "\033[0m:\t" << message << std::endl;
+}
+
+std::string Helper::trim(std::string& s) {
     s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) {
         return !std::isspace(ch);
-    }));
+        }));
     s.erase(std::find_if(s.rbegin(), s.rend(), [](unsigned char ch) {
         return !std::isspace(ch);
-    }).base(), s.end());
+        }).base(), s.end());
     return s;
 }
 
-std::string toUpper(std::string input)
+std::string Helper::toUpper(std::string input)
 {
-    toUpperRef(input);
+    Helper::toUpperRef(input);
     return input;
 }
 
-std::string toLower(std::string input)
+std::string Helper::toLower(std::string input)
 {
-    toLowerRef(input);
+    Helper::toLowerRef(input);
     return input;
 }
 
-void toUpperRef(std::string& input)
+void Helper::toUpperRef(std::string& input)
 {
     std::transform(input.begin(), input.end(), input.begin(), [](unsigned char c) { return std::toupper(c); });
 }
 
-void toLowerRef(std::string& input)
+void Helper::toLowerRef(std::string& input)
 {
     std::transform(input.begin(), input.end(), input.begin(), [](unsigned char c) { return std::tolower(c); });
 }
 
-bool can1Byte(int num)
+bool Helper::can1Byte(int num)
 {
     return num >= std::numeric_limits<int8_t>::min() && num <= std::numeric_limits<int8_t>::max();
 }
 
-bool can2Bytes(int num)
+bool Helper::can2Bytes(int num)
 {
     return num >= std::numeric_limits<int16_t>::min() && num <= std::numeric_limits<int16_t>::max();
 }
 
-bool can4Bytes(int num)
+bool Helper::can4Bytes(int num)
 {
     return num >= std::numeric_limits<int32_t>::min() && num <= std::numeric_limits<int32_t>::max();
 }
 
-bool can8Bytes(long long num)
+bool Helper::can8Bytes(long long num)
 {
     return num >= std::numeric_limits<int64_t>::min() && num <= std::numeric_limits<int64_t>::max();
 }
 
-// ToDo: implement this
-std::vector<unsigned char> convertToBytes(int value, int sizeInBytes)
+bool Helper::isNumber(std::string str)
 {
-    return { (unsigned char) value };
+    if (str.starts_with('-'))
+        str = str.substr(1);
+
+    for (char c : str)
+        if (!std::isdigit(c))
+            return false;
+
+    return !str.empty();
 }
 
-std::vector<double> numbersInString(std::string input)
+bool Helper::isRegister(std::string str)
+{
+    return Globals::registers.find(str) != Globals::registers.end();
+}
+
+// ToDo: implement this
+std::vector<byte> Helper::convertToBytes(int value, int sizeInBytes)
+{
+    return { (byte)value };
+}
+
+std::vector<double> Helper::numbersInString(std::string input)
 {
     std::vector<double> numbers;
 
