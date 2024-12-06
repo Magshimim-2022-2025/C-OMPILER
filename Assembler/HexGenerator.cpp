@@ -54,7 +54,7 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(voi
 							}
 						}
 
-						HexGenerator::opcodes[name].push_back(TableOpcode(opcode, operands));
+						HexGenerator::opcodes[name].push_back(TableOpcode(opcode, "", operands));
 					}
 				}
 			}
@@ -107,7 +107,8 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesHTML(voi
 							operands.push_back(TableOperand(currentTypes));
 					}
 
-					HexGenerator::opcodes[name].push_back(TableOpcode(code, operands));
+					if (option.contains("o"))
+						HexGenerator::opcodes[name].push_back(TableOpcode(code, option["o"].dump(), operands));
 				}
 			}
 		}
@@ -208,17 +209,46 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> 
 		bool found = true;
 		bool spacialValue = false;
 
-		if (operands.size() == it.operands.size())
+		std::string regOpcode = it.regOpcode;
+
+		if (regOpcode == "r")
+			regOpcode = "";
+
+ 		if (operands.size() == it.operands.size())
 		{
 			for (int i = 0; i < operands.size(); i++)
 			{
-				if (vectorFind(it.operands[i]._types, toUpper(operands[i]._content)))
+				if (Helper::vectorFind(it.operands[i]._types, Helper::toUpper(operands[i]._content)))
 				{
 					spacialValue = true;
 
 					for (i += 1; i < operands.size(); i++)
 					{
-						if (!vectorFind(it.operands[i]._types, operands[i]._type))
+						if (operands[i]._type.starts_with("imm"))
+						{
+							if (operands[i]._type == "imm8" && !Helper::vectorFind(it.operands[i]._types, std::string("imm8")))
+							{
+								i = operands.size();
+								found = false;
+								spacialValue = false;
+							}
+
+							else if (operands[i]._type == "imm16" && !Helper::vectorFind(it.operands[i]._types, std::string("imm16")))
+							{
+								i = operands.size();
+								found = false;
+								spacialValue = false;
+							}
+
+							else if (operands[i]._type == "imm32" && !Helper::vectorFind(it.operands[i]._types, std::string("imm32")))
+							{
+								i = operands.size();
+								found = false;
+								spacialValue = false;
+							}
+						}
+
+						else if (!Helper::vectorFind(it.operands[i]._types, operands[i]._type))
 						{
 							i = operands.size();
 							found = false;
@@ -226,23 +256,210 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> 
 						}
 					}
 
+					//	Handling operands like registers' names...
 					if (found && spacialValue)
-						return Opcode(it.opcode, operands);
+						return Opcode(it.opcode, regOpcode, operands);
 				}
 
-				if (!vectorFind(it.operands[i]._types, operands[i]._type))
+				if (operands[i]._type.starts_with("imm"))
+				{
+					if (operands[i]._type == "imm8" && !Helper::vectorFind(it.operands[i]._types, std::string("imm8")))
+					{
+						i = operands.size();
+						found = false;
+						spacialValue = false;
+					}
+
+					else if (operands[i]._type == "imm16" && !Helper::vectorFind(it.operands[i]._types, std::string("imm16")))
+					{
+						i = operands.size();
+						found = false;
+						spacialValue = false;
+					}
+
+					else if (operands[i]._type == "imm32" && !Helper::vectorFind(it.operands[i]._types, std::string("imm32")))
+					{
+						i = operands.size();
+						found = false;
+						spacialValue = false;
+					}
+				}
+
+				else if (!Helper::vectorFind(it.operands[i]._types, operands[i]._type))
 				{
 					i = operands.size();
 					found = false;
 				}
 			}
 
-			if (found)
-				return Opcode(it.opcode, operands);
+			if (found || Helper::vectorFind({"RET", "LEAVE"}, command))
+				return Opcode(it.opcode, regOpcode, operands);
 		}
 	}
 
-	return Opcode(0b10010000, {});
+	return Opcode(0b10010000, "", {});
+}
+
+std::vector<byte> HexGenerator::getBitsImmediate(std::vector<Operand> operands, int i)
+{
+	int bitCount = std::stoi(operands[i]._type.substr(3, operands[i]._type.size() - 3));
+
+	Helper::debugPrint("Immediate size", std::to_string(bitCount));
+
+	int byteCount = bitCount / 8;
+	int value = std::stoi(operands[i]._content);
+
+	Helper::debugPrint("Immediate value", operands[i]._content);
+
+	return Helper::convertToBytes(value, byteCount);
+}
+
+std::vector<std::string> HexGenerator::getAddressContent(std::string str)
+{
+	std::vector<std::string> content;
+	std::string current = "";
+
+	for (char ch : str)
+	{
+		if (!Helper::vectorFind({ '*','/','-','+' }, ch))
+			current += ch;
+
+		else
+		{
+			content.push_back(current);
+			content.push_back(std::string(1, ch));
+			current = "";
+		}
+	}
+
+	if (!current.empty())
+		content.push_back(current);
+
+	return content;
+}
+
+std::vector<int> HexGenerator::parseAddressContent(std::vector<std::string> content)
+{
+	int regCount = 0;
+
+	/*
+		-1:	Default value for unfound base and index registers
+		1:	Default value for unfound scale constant
+		0:	Default value for unfound constant offset
+	*/
+	std::vector<int> data = { -1, -1, 1, 0 };
+
+	for (int j = 0; j < content.size(); j++)
+	{
+		if (Helper::isRegister(Helper::toUpper(content[j])) && j + 2 < content.size() && content[j + 1] == "*" && !Helper::vectorFind({ "1", "2", "4", "8" }, content[j + 2]))
+			throw ("The scale constant must be in { 1, 2, 4, 8 } !");
+
+		if (Helper::isRegister(Helper::toUpper(content[j])))
+		{
+			regCount++;
+
+			if (regCount == 1)
+				data[0] = Globals::register_id_map.at(Helper::toUpper(content[j]));
+
+			else if (regCount == 2)
+				data[1] = Globals::register_id_map.at(Helper::toUpper(content[j]));
+
+		}
+
+		if (Helper::isNumber(content[j]))
+		{
+			if (j - 1 > 0 && content[j - 1] == "*")
+				data[2] = std::stoi(content[j]);
+
+			if (j - 1 > 0 && Helper::vectorFind({ "+", "-" }, content[j - 1]))
+				data[3] = std::stoi(content[j]);
+		}
+
+	}
+
+	return data;
+}
+
+void HexGenerator::decideModRM(std::bitset<8>)
+{
+
+}
+
+std::vector<byte> HexGenerator::getBitsAddress(std::vector<Operand> operands, int i)
+{
+	size_t start = operands[i]._content.find('['), end = operands[i]._content.find(']');
+	std::string str = operands[i]._content.substr(start + 1, end - start - 1);
+
+	std::vector<std::string> content = HexGenerator::getAddressContent(str);
+
+	std::vector<int> addressData = HexGenerator::parseAddressContent(content);
+
+	std::bitset<2> bit_mod = 0, bit_scale = addressData[2];
+	std::bitset<3> bit_regCode = 0, bit_rm = 0, bit_base = addressData[0], bit_index = addressData[1];
+	byte modrm = 0, sib = 0;
+	byte constant1 = (addressData[3] >> 24) & 0xFF, constant2 = (addressData[3] >> 16) & 0xFF, constant3 = (addressData[3] >> 8) & 0xFF, constant4 = addressData[3] & 0xFF;
+
+	int constBytes = 1;
+
+	if (Helper::can4Bytes(addressData[3]) && !Helper::can1Byte(addressData[3]))
+		constBytes = 2;
+
+	if (addressData[0] != -1 && addressData[1] != -1 && addressData[3] != 0)			//	[base + index * scale + constant]
+	{
+		bit_mod = constBytes;
+		bit_rm = 4;
+	}
+
+	else if (addressData[0] != -1 && addressData[1] != -1 && addressData[3] == 0)	//	[base + index * scale]
+	{
+		bit_mod = 0;
+		bit_rm = 4;
+	}
+
+	else if (addressData[0] != -1 && addressData[1] == -1 && addressData[3] != 0)	//	[base + constant]
+	{
+		bit_mod = constBytes;
+		bit_rm = addressData[0];
+	}
+
+	else if (addressData[0] != -1 && addressData[1] == -1 && addressData[3] == 0)	//	[base]
+	{
+		bit_mod = 0;
+		bit_rm = addressData[0];
+	}
+
+	else if (addressData[0] == -1 && addressData[1] != -1 && addressData[3] != 0)	//	[index * scale + constant]
+	{
+		bit_mod = constBytes;
+		bit_rm = addressData[0];
+	}
+
+	else if (addressData[0] == -1 && addressData[1] != -1 && addressData[3] != 0)	//	[index * scale]
+	{
+		bit_mod = 2;
+		bit_rm = 4;
+	}
+
+	if (i == 0 && i + 1 < operands.size() && Helper::isRegister(Helper::toUpper(operands[i + 1]._content)))
+		bit_regCode = Globals::register_id_map.at(Helper::toUpper(operands[i + 1]._content));
+
+	if (i == 1 && i - 1 > 0 && Helper::isRegister(Helper::toUpper(operands[i - 1]._content)))
+		bit_regCode = Globals::register_id_map.at(Helper::toUpper(operands[i - 1]._content));
+
+
+	modrm = (bit_mod.to_ulong() << 6) | (bit_regCode.to_ulong() << 3) | bit_rm.to_ulong();
+	sib = (bit_scale.to_ulong() << 6) | (bit_index.to_ulong() << 3) | bit_base.to_ulong();
+
+	if (bit_rm == 4 && constBytes == 1)
+		return { modrm, sib, constant4 };
+
+	else if (bit_rm == 4 && constBytes != 1)
+		return { modrm, sib, constant4, constant3, constant2, constant1 };
+
+	else if (constBytes == 1)
+		return { modrm, constant4 };
+
+	return { modrm, constant4, constant3, constant2, constant1 };
 }
 
 std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount, std::map<std::string, CoffSymbol>& symbols)
@@ -265,164 +482,33 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 	{
 		for (int i = 0; i < opcode.operands.size(); i++)
 		{
-			debugPrint("Operand", opcode.operands[i]._type + "\t\t" + opcode.operands[i]._content);
+			Helper::debugPrint("Operand", opcode.operands[i]._type + "\t\t" + opcode.operands[i]._content);
 		
+			
 			if (opcode.operands[i]._type == "Unknown")
 				std::cout << "Opcode:\t" << opcode.opcode << "\t\t" << "Operand's content:\t" << opcode.operands[i]._content << std::endl;
 
 			else if(opcode.operands[i]._type.starts_with("imm"))
 			{
-				int bitCount = std::stoi(opcode.operands[i]._type.substr(3, opcode.operands[i]._type.size() - 3));
+				std::vector<byte> temp = HexGenerator::getBitsImmediate(opcode.operands, i);
 
-				debugPrint("Immediate size", std::to_string(bitCount));
-
-				int byteCount = bitCount / 8;
-				int value = std::stoi(opcode.operands[i]._content);
-
-				debugPrint("Immediate value", opcode.operands[i]._content);
-
-				std::vector<unsigned char> asBytes = convertToBytes(value, byteCount);
-
-				bytes.insert(bytes.end(), asBytes.begin(), asBytes.end());
+				bytes.insert(bytes.end(), temp.begin(), temp.end());
 			}
 
-			else if (opcode.operands[i]._type.starts_with('m'))
+			else if (i == 0 && opcode.operands.size() == 2 && opcode.operands[0]._type.starts_with('r') && opcode.operands[1]._type.starts_with('r'))
 			{
-				std::map<std::string, unsigned int> base_registers = { {"EAX", 0}, {"EBX", 1}, {"ECX", 2}, {"EDX", 3}, {"ESI", 4}, {"EDI", 5}, {"EBP", 6}, {"ESP", 7} };
-				std::map<std::string, unsigned int> index_registers = { {"ESI", 4}, {"EDI", 5} };
+				std::bitset<2> bit_mod = 3;
+				std::bitset<3> bit_regCode = Globals::register_id_map.at(Helper::toUpper(opcode.operands[1]._content)), bit_rm = Globals::register_id_map.at(Helper::toUpper(opcode.operands[0]._content));
 
-				if (opcode.operands[i]._content.find('[') != std::string::npos)
-				{
-					std::vector<std::string> content;
+				byte temp = (bit_mod.to_ulong() << 6) | (bit_regCode.to_ulong() << 3) | bit_rm.to_ulong();;
+				bytes.push_back(temp);
+			}
 
-					std::string current = "";
-					size_t start = opcode.operands[i]._content.find('['), end = opcode.operands[i]._content.find(']');
+			else if (opcode.operands[i]._type.starts_with('m') && opcode.operands[i]._content.find('[') != std::string::npos)
+			{
+				std::vector<byte> temp = HexGenerator::getBitsAddress(opcode.operands, i);
+				bytes.insert(bytes.end(), temp.begin(), temp.end());
 
-					std::string str = opcode.operands[i]._content.substr(start + 1, end - start - 1);
-
-					for (char ch : str)
-					{
-						if (!vectorFind({ '*','/','-','+' }, ch))
-							current += ch;
-
-						else
-						{
-							content.push_back(current);
-							content.push_back(std::string(1, ch));
-							current = "";
-						}
-					}
-
-					if (!current.empty())
-						content.push_back(current);
-
-					int bits = 0, regCount = 0, base = -1, index = -1, scale = 1, constant = 0;
-
-					for (int j = 0; j < content.size(); j++)
-					{
-						if (isRegister(toUpper(content[j])) && j + 2 < content.size() && content[j + 1] == "*" && !vectorFind({ "1", "2", "4", "8" }, content[j + 2]))
-							throw ("The scale constant must be in { 1, 2, 4, 8 } !");
-
-						if (isRegister(toUpper(content[j])))
-						{
-							bits = Globals::registers.at(toUpper(content[j])).size;
-							regCount++;
-
-							if (regCount == 1)
-								base = Globals::register_id_map.at(toUpper(content[j]));
-
-							else if (regCount == 2)
-								index = Globals::register_id_map.at(toUpper(content[j]));
-
-						}
-
-						if (isNumber(content[j]))
-						{
-							if (j - 1 > 0 && content[j - 1] == "*")
-								scale = std::stoi(content[j]);
-
-							if (j - 1 > 0 && vectorFind({ "+", "-" }, content[j - 1]))
-								constant = std::stoi(content[j]);
-						}
-
-					}
-
-					std::bitset<2> bit_mod = 0;
-					std::bitset<3> bit_regCode = 0;
-					std::bitset<3> bit_rm = 0;
-
-					std::bitset<2> bit_scale = 0;
-					std::bitset<3> bit_index = 0;
-					std::bitset<3> bit_base = 0;
-					std::bitset<32> bit_constant = 0;
-
-					std::bitset<8> modrm = 0;
-					std::bitset<8> sib = 0;
-
-					bit_scale = scale;
-					bit_index = index;
-					bit_base = base;
-					bit_constant = constant;
-
-					if (base != -1 && index != -1 && constant != 0)			//	[base + index * scale + constant]
-					{
-						bit_mod = 2;
-						bit_rm = 4;
-					}
-
-					else if (base != -1 && index != -1 && constant == 0)	//	[base + index * scale]
-					{
-						bit_mod = 0;
-						bit_rm = 4;
-					}
-
-					else if (base != -1 && index == -1 && constant != 0)	//	[base + constant]
-					{
-						bit_mod = 2;
-						bit_rm = base;
-					}
-
-					else if (base != -1 && index == -1 && constant == 0)	//	[base]
-					{
-						bit_mod = 0;
-						bit_rm = base;
-					}
-
-					else if (base == -1 && index != -1 && constant != 0)	//	[index * scale + constant]
-					{
-						bit_mod = 2;
-						bit_rm = base;
-					}
-
-					else if (base == -1 && index != -1 && constant != 0)	//	[index * scale]
-					{
-						bit_mod = 2;
-						bit_rm = 4;
-					}
-
-					modrm = (bit_mod.to_ulong() << 6) | (bit_regCode.to_ulong() << 3) | bit_rm.to_ulong();
-					sib = (bit_scale.to_ulong() << 6) | (bit_index.to_ulong() << 3) | bit_base.to_ulong();
-
-					std::string str_modrm = "", str_sib = "", str_constant = "";
-
-					unsigned long bitsetValue = modrm.to_ulong();
-					std::stringstream ss;
-					ss << std::hex << std::setw(2) << std::setfill('0') << bitsetValue;
-
-					str_modrm = ss.str();
-
-					bitsetValue = sib.to_ulong();
-					std::stringstream ss1;
-					ss1 << std::hex << std::setw(2) << std::setfill('0') << bitsetValue;
-
-					str_sib = ss1.str();
-
-					bitsetValue = bit_constant.to_ulong();
-					std::stringstream ss2;
-					ss2 << std::hex << std::setw(2) << std::setfill('0') << bitsetValue;
-
-					str_constant = ss2.str();
-				}
 			}
 		}
 	}
@@ -458,7 +544,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 			
 			while (liness >> word)
 			{
-				bool isCommand = HexGenerator::isCommand(toUpper(word));
+				bool isCommand = HexGenerator::isCommand(Helper::toUpper(word));
 
 				if (word.ends_with(':'))
 					word.pop_back();
@@ -466,7 +552,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 				if (isCommand)
 				{
-					command = toUpper(word);
+					command = Helper::toUpper(word);
 				}
 
 				if (isCommand)
@@ -476,20 +562,25 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 					std::vector<Operand> operands = HexGenerator::getOperands(liness, word);
 					Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands);
 					std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode, sectionBytes[section.first].size(), symbols);
-					sectionBytes[section.first].insert(sectionBytes[section.first].end(), commandBits.begin(), commandBits.end());
+					
+					for (const auto& bitset : commandBits)
+						std::cout << bitset.to_string() << " ";
 
-					debugPrint("Asm To bits convert", "Converted command to bits");
+					std::cout << std::endl;
+					sectionBytes.at(section.first).insert(sectionBytes.at(section.first).end(), commandBits.begin(), commandBits.end());
+
+					Helper::debugPrint("Asm To bits convert", "Converted command to bits");
 				}
 
 				// find symbol start, update it
-				else if (symbols.find(word) != symbols.end() && vectorFind(defined, word) && word != "")
+				else if (symbols.find(word) != symbols.end() && Helper::vectorFind(defined, word) && word != "")
 				{
 					symbols[word].sectNum = (uint)sectNum;
 					symbols[word].symValue = (uint)sectionBytes[section.first].size();
 					symbols[word].symName = word;
 
 					// Add debug check
-					debugPrint("Current word", word);
+					Helper::debugPrint("Current word", word);
 				}
 				// find .globl directives, ignore them
 				else if (word == ".global" || word == ".globl")
@@ -498,7 +589,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				}
 
 				// help prints
-				debugPrint("Current word", word);
+				Helper::debugPrint("Current word", word);
 			}
 		}
 
@@ -514,6 +605,17 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 	for (std::pair<std::string, CoffSymbol> sym : symbols)
 	{
 		std::cout << "\033[36m" << sym.second.symName << ", " << sym.second.symValue << "\033[0m" << std::endl;
+
+		std::stringstream ss;
+
+		/*
+		for (const auto& bitset : sectionBytes.at(".text"))
+			ss << std::hex << std::setw(2) << std::setfill('0') << bitset.to_ulong() << "\n";
+
+		std::cout << ss.str() << std::endl;
+		*/
+	
+		
 	}
 
 }

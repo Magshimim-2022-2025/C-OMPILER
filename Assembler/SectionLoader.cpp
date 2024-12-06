@@ -5,7 +5,7 @@ int SectionLoader::parseSymPart(std::string part)
 	int res = 0;
 
 	// trim it, find only the number
-	trim(part);
+	Helper::trim(part);
 	part = part.substr(part.find(" "), part.length());
 
 	// turn the number to a into and store it
@@ -18,7 +18,7 @@ std::string SectionLoader::getSymbolName(std::string& symInfo)
 	std::string symName = symInfo.substr(0, symInfo.find(";"));
 	symInfo = symInfo.substr(symInfo.find(";") + 1, symInfo.length());
 
-	debugPrint("Symbol's data", "Name:\t" + symName);
+	Helper::debugPrint("Symbol's data", "Name:\t" + symName);
 
 	return symName;
 }
@@ -30,7 +30,7 @@ int SectionLoader::getSymbolStorageClass(std::string& symInfo)
 
 	int storageClass = SectionLoader::parseSymPart(tmp);
 
-	debugPrint("Storage class", std::to_string(storageClass));
+	Helper::debugPrint("Storage class", std::to_string(storageClass));
 
 	return storageClass;
 }
@@ -40,7 +40,7 @@ int SectionLoader::getSymbolType(std::string& symInfo)
 	std::string tmp = symInfo.substr(0, symInfo.find(";"));
 	int type = SectionLoader::parseSymPart(tmp);
 
-	debugPrint("Type", std::to_string(type));
+	Helper::debugPrint("Type", std::to_string(type));
 
 	return type;
 }
@@ -82,7 +82,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 			// ToDo: find list of these and turn them to normal things
 			if (nextWord == ".text" || nextWord == ".data")
 			{
-				debugPrint("Section switch", "Switching to test section");
+				Helper::debugPrint("Section switch", "Switching to test section");
 
 				currSection = nextWord;
 			}
@@ -93,7 +93,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 
 				nextWord = nextWord.substr(0, nextWord.find(","));
 
-				debugPrint("Section switch", "Switching to " + nextWord + " section");
+				Helper::debugPrint("Section switch", "Switching to " + nextWord + " section");
 
 				currSection = nextWord;
 			}
@@ -117,7 +117,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 
 				else
 				{
-					debugPrint("Symbol parts", "Part of a symbol");
+					Helper::debugPrint("Symbol parts", "Part of a symbol");
 
 					currSymbol += nextWord + " ";
 				}
@@ -129,7 +129,7 @@ void SectionLoader::loadSections(std::string content, std::map<std::string, AsmS
 
 	for (std::pair<std::string, std::string> content : sectionContents)
 	{
-		debugPrint("Section data", "Name:\t" + content.first + "\t\tContent:\t" + content.second);
+		Helper::debugPrint("Section data", "Name:\t" + content.first + "\t\tContent:\t" + content.second);
 
 		sections[content.first] = AsmSection(content.second);
 	}

@@ -23,7 +23,7 @@ LFB0:
 	mov	edx, 1717986919
 	mov	eax, ecx
 	imul	edx
-	sar	edx
+	sar	edx, 1
 	mov	eax, ecx
 	sar	eax, 31
 	sub	edx, eax

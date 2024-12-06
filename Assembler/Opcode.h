@@ -39,17 +39,19 @@ class Operand
 struct TableOpcode
 {
 	byte opcode;
+	std::string regOpcode;
 	std::vector<TableOperand> operands;
 
 	TableOpcode() : opcode(), operands() {}
-	TableOpcode(byte opcode, std::vector<TableOperand> operands) : opcode(opcode), operands(operands) {}
+	TableOpcode(byte opcode, std::string regOpcode, std::vector<TableOperand> operands) : opcode(opcode), regOpcode(regOpcode), operands(operands) {}
 };
 
 struct Opcode
 {
 	byte opcode;
+	std::string regOpcode;
 	std::vector<Operand> operands;
 
 	Opcode() : opcode(), operands() {}
-	Opcode(byte opcode, std::vector<Operand> operands) : opcode(opcode), operands(operands) {}
+	Opcode(byte opcode, std::string regOpcode, std::vector<Operand> operands) : opcode(opcode), regOpcode(regOpcode), operands(operands) {}
 };

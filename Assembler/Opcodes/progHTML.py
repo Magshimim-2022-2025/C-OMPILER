@@ -49,7 +49,7 @@ file_path = os.path.join(os.getcwd(), "index.html")
 with open(file_path, "r") as file:
     soup = BeautifulSoup(file, "html.parser")
 
-columns_to_extract = {"po": 2, "test": 9, "mnemonic": 10, "op1": 11, "op2": 12, "op3": 13, "op4": 14}
+columns_to_extract = {"po": 2, "test": 9, "mnemonic": 10, "op1": 11, "op2": 12, "op3": 13, "op4": 14, "o": 4}
 
 rows = soup.select("tbody tr")
 extracted_data = {}
@@ -68,7 +68,8 @@ for row in rows:
             "op1": get_operand_list(cells[columns_to_extract["op1"]].get_text(strip=True)),
             "op2": get_operand_list(cells[columns_to_extract["op2"]].get_text(strip=True)),
             "op3": get_operand_list(cells[columns_to_extract["op3"]].get_text(strip=True)),
-            "op4": get_operand_list(cells[columns_to_extract["op4"]].get_text(strip=True))
+            "op4": get_operand_list(cells[columns_to_extract["op4"]].get_text(strip=True)),
+            "o": cells[columns_to_extract["o"]].get_text(strip=True)
         }
 
         if name == "RETN":

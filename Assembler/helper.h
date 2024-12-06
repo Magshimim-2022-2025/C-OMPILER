@@ -7,36 +7,39 @@
 #include <limits>
 #include <vector>
 
-void debugPrint(std::string title, std::string message);
-
-std::string trim(std::string& s);
-
-std::string toUpper(std::string input);
-
-std::string toLower(std::string input);
-
-void toUpperRef(std::string& input);
-
-void toLowerRef(std::string& input);
-
-bool can1Byte(int num);
-
-bool can2Bytes(int num);
-
-bool can4Bytes(int num);
-
-bool can8Bytes(long long num);
-
-bool isNumber(std::string str);
-
-bool isRegister(std::string str);
-
-std::vector<unsigned char> convertToBytes(int value, int sizeInBytes);
-
-template <typename T>
-bool vectorFind(std::vector<T> vec, T item)
+namespace Helper
 {
-    return std::find(vec.begin(), vec.end(), item) != vec.end();
-}
+    void debugPrint(std::string title, std::string message);
 
-std::vector<double> numbersInString(std::string input);
+    std::string trim(std::string& s);
+
+    std::string toUpper(std::string input);
+
+    std::string toLower(std::string input);
+
+    void toUpperRef(std::string& input);
+
+    void toLowerRef(std::string& input);
+
+    bool can1Byte(int num);
+
+    bool can2Bytes(int num);
+
+    bool can4Bytes(int num);
+
+    bool can8Bytes(long long num);
+
+    bool isNumber(std::string str);
+
+    bool isRegister(std::string str);
+
+    std::vector<byte> convertToBytes(int value, int sizeInBytes);
+
+    template <typename T>
+    bool vectorFind(std::vector<T> vec, T item)
+    {
+        return std::find(vec.begin(), vec.end(), item) != vec.end();
+    }
+
+    std::vector<double> numbersInString(std::string input);
+}
