@@ -1,8 +1,8 @@
 #include "HexGenerator.h"
 
-std::map<std::string, std::vector<TableOpcode>> HexGenerator::HexGenerator::opcodes;
+std::unordered_map<std::string, std::vector<TableOpcode>> HexGenerator::HexGenerator::opcodes;
 
-std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(void)
+std::unordered_map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(void)
 {
 	std::cout << "welcome to aSSembler!" << std::endl;
 
@@ -66,7 +66,7 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(voi
 	return HexGenerator::opcodes;
 }
 
-std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesHTML(void)
+std::unordered_map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesHTML(void)
 {
 	std::cout << "welcome to aSSembler!" << std::endl;
 
