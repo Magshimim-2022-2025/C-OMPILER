@@ -605,18 +605,6 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 					std::vector<Operand> operands = HexGenerator::getOperands(liness, word);
 					Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands);
 					std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode, sectionBytes[section.first].size(), symbols);
-					
-					std::cout << liness.str() << "\t";
-
-					for (const auto& bitset : commandBits)
-					{
-						std::stringstream ss;
-						ss << std::hex << std::uppercase << std::setw(2) << std::setfill('0') << bitset.to_ulong() << " ";
-
-						std::cout << ss.str() << " ";
-					}
-
-					std::cout << std::endl;
 
 					sectionBytes.at(section.first).insert(sectionBytes.at(section.first).end(), commandBits.begin(), commandBits.end());
 
@@ -654,6 +642,8 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 	// more test prints
 	for (std::pair<std::string, CoffSymbol> sym : symbols)
+	{
 		std::cout << "\033[36m" << sym.second.symName << ", " << sym.second.symValue << "\033[0m" << std::endl;
+	}
 
 }

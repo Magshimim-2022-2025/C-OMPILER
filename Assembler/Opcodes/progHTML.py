@@ -90,7 +90,7 @@ for row in rows:
             data["op3"] = [""]
             data["op4"] = [""]
 
-        if name in ["PUSHA", "PUSHAD", "POPA", "POPAD"]:
+        if name in ["PUSHA", "PUSHAD", "POPA", "POPAD", "LEAVE"]:
             data["op1"] = [""]
             data["op2"] = [""]
             data["op3"] = [""]
