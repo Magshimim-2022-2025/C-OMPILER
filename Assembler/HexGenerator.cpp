@@ -372,7 +372,12 @@ std::vector<int> HexGenerator::parseAddressContent(std::string str)
 				data[2] = std::stoi(content[j]);
 
 			if (j - 1 > 0 && Helper::vectorFind({ "+", "-" }, content[j - 1]))
+			{
 				data[3] = std::stoi(content[j]);
+
+				if (content[j - 1] == "-")
+					data[3] = -data[3];
+			}
 		}
 
 	}
@@ -471,7 +476,13 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 
 	for (int i = 0; i < opcode.operands.size(); i++)
 	{
-		bool isRegister1 = false, isRegister2 = true;
+		bool isRegister1 = false, isRegister2 = false;
+
+		if (opcode.operands.size() == 2)
+		{
+			isRegister1 = opcode.operands[0]._type.find('r') != std::string::npos && opcode.operands[0]._content.find("[") == std::string::npos;
+			isRegister2 = opcode.operands[1]._type.find('r') != std::string::npos && opcode.operands[1]._content.find("[") == std::string::npos;
+		}
 
 		Helper::debugPrint("Operand", opcode.operands[i]._type + "\t\t" + opcode.operands[i]._content);
 
@@ -481,12 +492,6 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 		else if (Helper::vectorFind({ "MUL", "IMUL", "DIV", "IDIV" }, opcode.name))
 		{
 			std::map<std::string, int> commandsReg = { {"MUL", 4}, {"IMUL", 5}, {"DIV", 6}, {"IDIV", 7} };
-
-			if (opcode.operands.size() == 2)
-			{
-				isRegister1 = opcode.operands[0]._type.find('r') != std::string::npos && opcode.operands[0]._content.find("[") == std::string::npos;
-				isRegister2 = opcode.operands[1]._type.find('r') != std::string::npos && opcode.operands[1]._content.find("[") == std::string::npos;
-			}
 
 			if (opcode.operands[i]._type.starts_with('m'))
 			{
@@ -534,7 +539,7 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 
 			byte temp = (bit_mod.to_ulong() << 6) | (bit_regOpcode.to_ulong() << 3) | bit_rm.to_ulong();;
 			bytes.push_back(temp);
-			break;
+			return bytes;
 		}
 
 		else if (isRegister1 && Helper::isNumber(opcode.operands[1]._content))
