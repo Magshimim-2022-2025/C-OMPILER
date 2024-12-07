@@ -84,12 +84,12 @@ std::vector<byte> Helper::convertToBytes(int value, int sizeInBytes)
         if (Helper::can1Byte(value))
             sizeInBytes = 1;
 
-        else if (Helper::can2Bytes(value))
-            sizeInBytes = 2;
-
         else if (Helper::can4Bytes(value))
             sizeInBytes = 4;
     }
+
+    if (sizeInBytes == 2)
+        sizeInBytes = 4;
 
     for (int i = 0; i < sizeInBytes; ++i)
     {

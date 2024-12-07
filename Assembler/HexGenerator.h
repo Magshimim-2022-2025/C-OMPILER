@@ -19,6 +19,7 @@ class HexGenerator
 		static bool isCommand(std::string command);
 
 		static std::vector<Operand> getOperands(std::stringstream& ss, std::string& word);
+		static bool getCorrectOpCodeImm(std::vector<Operand> operands, TableOpcode it, int i);
 		static Opcode getCorrectOpCode(std::string command, std::vector<Operand> operands);
 
 		static std::vector<std::string> getAddressContent(std::string str);

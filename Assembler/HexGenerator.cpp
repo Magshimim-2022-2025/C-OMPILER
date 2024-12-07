@@ -54,7 +54,7 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(voi
 							}
 						}
 
-						HexGenerator::opcodes[name].push_back(TableOpcode(opcode, "", operands));
+						HexGenerator::opcodes[name].push_back(TableOpcode(opcode, name, "", operands));
 					}
 				}
 			}
@@ -112,7 +112,7 @@ std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesHTML(voi
 						std::string regOpcode = option["o"].dump();
 						regOpcode.erase(std::remove(regOpcode.begin(), regOpcode.end(), '"'), regOpcode.end());
 
-						HexGenerator::opcodes[name].push_back(TableOpcode(code, regOpcode, operands));
+						HexGenerator::opcodes[name].push_back(TableOpcode(code, name, regOpcode, operands));
 					}
 				}
 			}
@@ -202,9 +202,26 @@ std::vector<Operand> HexGenerator::getOperands(std::stringstream& ss, std::strin
 	if (!currentOperand.empty())
 		currentOperand.pop_back();
 
-	operands.push_back(currentOperand);
+	if (!currentOperand.empty())
+		operands.push_back(currentOperand);
 
 	return operands;
+}
+
+bool HexGenerator::getCorrectOpCodeImm(std::vector<Operand> operands, TableOpcode it, int i)
+{
+	if (operands[i]._type == "imm8" && !Helper::vectorFind(it.operands[i]._types, std::string("imm8")) &&
+		!Helper::vectorFind(it.operands[i]._types, std::string("imm16")) &&
+		!Helper::vectorFind(it.operands[i]._types, std::string("imm32")))
+		return false;
+
+	else if (operands[i]._type == "imm16" && !Helper::vectorFind(it.operands[i]._types, std::string("imm16")))
+		return false;
+
+	else if (operands[i]._type == "imm32" && !Helper::vectorFind(it.operands[i]._types, std::string("imm32")))
+		return false;
+
+	return true;
 }
 
 Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> operands)
@@ -228,21 +245,7 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> 
 					{
 						if (operands[i]._type.starts_with("imm"))
 						{
-							if (operands[i]._type == "imm8" && !Helper::vectorFind(it.operands[i]._types, std::string("imm8")))
-							{
-								i = operands.size();
-								found = false;
-								spacialValue = false;
-							}
-
-							else if (operands[i]._type == "imm16" && !Helper::vectorFind(it.operands[i]._types, std::string("imm16")))
-							{
-								i = operands.size();
-								found = false;
-								spacialValue = false;
-							}
-
-							else if (operands[i]._type == "imm32" && !Helper::vectorFind(it.operands[i]._types, std::string("imm32")))
+							if (!HexGenerator::getCorrectOpCodeImm(operands, it, i))
 							{
 								i = operands.size();
 								found = false;
@@ -270,29 +273,13 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> 
 								operands[i]._type = "imm32";
 						}
 
-						return Opcode(it.opcode, regOpcode, operands);
+						return Opcode(it.opcode, it.name, regOpcode, operands);
 					}
 				}
 
 				if (operands[i]._type.starts_with("imm"))
 				{
-					if (operands[i]._type == "imm8" && !Helper::vectorFind(it.operands[i]._types, std::string("imm8")) &&
-						!Helper::vectorFind(it.operands[i]._types, std::string("imm16")) && 
-						!Helper::vectorFind(it.operands[i]._types, std::string("imm32")))
-					{
-						i = operands.size();
-						found = false;
-						spacialValue = false;
-					}
-
-					else if (operands[i]._type == "imm16" && !Helper::vectorFind(it.operands[i]._types, std::string("imm16")))
-					{
-						i = operands.size();
-						found = false;
-						spacialValue = false;
-					}
-
-					else if (operands[i]._type == "imm32" && !Helper::vectorFind(it.operands[i]._types, std::string("imm32")))
+					if (!HexGenerator::getCorrectOpCodeImm(operands, it, i))
 					{
 						i = operands.size();
 						found = false;
@@ -307,7 +294,7 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> 
 				}
 			}
 
-			if (found || Helper::vectorFind({ "RET", "LEAVE" }, command))
+			if (found)
 			{
 				for (int i = 0; i < it.operands.size(); i++)
 				{
@@ -318,12 +305,12 @@ Opcode HexGenerator::getCorrectOpCode(std::string command, std::vector<Operand> 
 						operands[i]._type = "imm32";
 				}
 
-				return Opcode(it.opcode, regOpcode, operands);
+				return Opcode(it.opcode, it.name, regOpcode, operands);
 			}
 		}
 	}
 
-	return Opcode(0b10010000, "", {});
+	return Opcode(0b10010000, "NOP", "", {});
 }
 
 std::vector<std::string> HexGenerator::getAddressContent(std::string str)
@@ -505,6 +492,24 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 		{
 			Helper::debugPrint("Operand", opcode.operands[i]._type + "\t\t" + opcode.operands[i]._content);
 
+			if (Helper::vectorFind({ "MUL", "IMUL", "DIV", "IDIV" }, opcode.name))
+			{
+				std::map<std::string, int> commandsReg = { {"MUL", 4}, {"IMUL", 5}, {"DIV", 6}, {"IDIV", 7} };
+
+				if (opcode.operands[i]._type.starts_with('m'))
+				{
+					std::vector<byte> temp = HexGenerator::getBitsAddress(opcode, i);
+					bytes.insert(bytes.end(), temp.begin(), temp.end());
+				}
+
+				else if (opcode.operands[i]._type.starts_with('r'))
+				{
+					std::bitset<2> mod = 11;
+					std::bitset<3> regOpcode = commandsReg.at(opcode.name), rm = Globals::register_id_map.at(Helper::toUpper(opcode.operands[i]._content));
+					byte modrm = (mod.to_ulong() << 6) | (regOpcode.to_ulong() << 3) | rm.to_ulong();
+					bytes.push_back(modrm);
+				}
+			}
 			bool isRegister1 = false, isRegister2 = true;
 
 			if (opcode.operands.size() == 2)
@@ -588,9 +593,10 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 
 				if (isCommand)
-				{
 					command = Helper::toUpper(word);
-				}
+
+				if (command == "RET")
+					std::cout << "";
 
 				if (isCommand)
 				{
@@ -600,7 +606,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 					Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands);
 					std::vector<byte> commandBits = HexGenerator::getCommandBits(correctOpCode, sectionBytes[section.first].size(), symbols);
 					
-					//std::cout << liness.str() << "\t";
+					std::cout << liness.str() << "\t";
 
 					for (const auto& bitset : commandBits)
 					{
@@ -648,19 +654,6 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 	// more test prints
 	for (std::pair<std::string, CoffSymbol> sym : symbols)
-	{
 		std::cout << "\033[36m" << sym.second.symName << ", " << sym.second.symValue << "\033[0m" << std::endl;
-
-		std::stringstream ss;
-
-		/*
-		for (const auto& bitset : sectionBytes.at(".text"))
-			ss << std::hex << std::setw(2) << std::setfill('0') << bitset.to_ulong() << "\n";
-
-		std::cout << ss.str() << std::endl;
-		*/
-	
-		
-	}
 
 }
