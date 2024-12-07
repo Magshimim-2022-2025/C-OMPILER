@@ -75,6 +75,32 @@ bool Helper::isRegister(std::string str)
     return Globals::registers.find(str) != Globals::registers.end();
 }
 
+std::vector<byte> Helper::convertToBytes(int value, int sizeInBytes)
+{
+    std::vector<byte> bitsets;
+
+    if (sizeInBytes == 0)
+    {
+        if (Helper::can1Byte(value))
+            sizeInBytes = 1;
+
+        else if (Helper::can2Bytes(value))
+            sizeInBytes = 2;
+
+        else if (Helper::can4Bytes(value))
+            sizeInBytes = 4;
+    }
+
+    for (int i = 0; i < sizeInBytes; ++i)
+    {
+        bitsets.push_back(byte(value & 0xFF));
+        value >>= 8;
+    }
+
+    return bitsets;
+
+}
+
 std::vector<double> Helper::numbersInString(std::string input)
 {
     std::vector<double> numbers;

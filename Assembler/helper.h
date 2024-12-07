@@ -33,7 +33,7 @@ namespace Helper
 
     bool isRegister(std::string str);
 
-    std::vector<byte> convertToBytes(int value, int sizeInBytes);
+    std::vector<byte> convertToBytes(int value, int sizeInBytes = 0);
 
     template <typename T>
     bool vectorFind(std::vector<T> vec, T item)
