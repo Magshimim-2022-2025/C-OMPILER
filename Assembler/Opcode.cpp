@@ -103,7 +103,7 @@ void Operand::ParseOperandType(std::map<std::string, int>& labels, std::map<std:
 
 	for (const auto& pair : Globals::registers)
 	{
-		if (Helper::toUpper(this->_content).find(pair.first) != std::string::npos)
+		if (Helper::toUpper(this->_content) == pair.first || Helper::toUpper(this->_content).find(pair.first) != std::string::npos && this->_content.find('[') != std::string::npos)
 		{
 			hasRegister = true;
 			break;
@@ -124,7 +124,13 @@ void Operand::ParseOperandType(std::map<std::string, int>& labels, std::map<std:
 		this->getAddressType();
 
 	else if (this->_content.find("OFFSET FLAT:") != std::string::npos)
-		this->_type = "m32";
+	{
+		this->_type = "imm32";
+		std::string label = this->_content.substr(12);
+
+		if (labels.find(label) != labels.end())
+			this->_content = std::to_string(labels.at(label));
+	}
 
 	else if (symbols.find(this->_content) != symbols.end())
 		this->_type = "rel32";

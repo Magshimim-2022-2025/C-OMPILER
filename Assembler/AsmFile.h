@@ -26,7 +26,7 @@ class AsmFile
 				std::cout << "the content of the file that was passed was " << this->content;
 
 			SectionLoader::loadSections(content, this->sections, this->symbols);
-			HexGenerator::generateHex(this->sections, this->symbols, this->labels);
+			HexGenerator::generateHex(this->sections, this->symbols, this->labels, true);
 
 			this->sections.clear();
 
