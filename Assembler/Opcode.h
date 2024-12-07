@@ -27,13 +27,13 @@ class Operand
 		std::string _content;
 		std::string _type;
 
-		Operand(std::string content) : _content(content) { ParseOperandType(); }
+		Operand(std::string content, std::map<std::string, int>& labels, std::map<std::string, CoffSymbol>& symbols) : _content(content) { ParseOperandType(labels, symbols); }
 
 	private:
 		void registersHandler(void);
 		void immediatesHandler(std::string word);
 		int getAddressType(void);
-		void ParseOperandType(void);
+		void ParseOperandType(std::map<std::string, int>& labels, std::map<std::string, CoffSymbol>& symbols);
 };
 
 struct TableOpcode

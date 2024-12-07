@@ -95,7 +95,7 @@ int Operand::getAddressType(void)
 		this->_type = "m32";
 }
 
-void Operand::ParseOperandType(void)
+void Operand::ParseOperandType(std::map<std::string, int>& labels, std::map<std::string, CoffSymbol>& symbols)
 {
 	std::string word = "";
 
@@ -125,6 +125,12 @@ void Operand::ParseOperandType(void)
 
 	else if (this->_content.find("OFFSET FLAT:") != std::string::npos)
 		this->_type = "m32";
+
+	else if (symbols.find(this->_content) != symbols.end())
+		this->_type = "rel32";
+
+	else if (labels.find(this->_content) != labels.end())
+		this->_type = "rel8";
 
 	else
 		this->_type = "Unknown";

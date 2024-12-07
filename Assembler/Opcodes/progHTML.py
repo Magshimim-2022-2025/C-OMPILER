@@ -19,7 +19,9 @@ operand_map = {
     "imm8": ["imm8"],
     "imm16": ["imm16"],
     "imm32": ["imm32"],
-    "imm16/32": ["imm16", "imm32"]
+    "imm16/32": ["imm16", "imm32"],
+    "rel8": ["rel8"],
+    "rel16/32": ["rel16", "rel32"]
 }
 
 register__id_map = {
