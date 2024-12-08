@@ -1,6 +1,5 @@
 #pragma once
 #include "helper.h"
-#include "Globals.hpp"
 
 #include <sstream>
 
@@ -25,35 +24,36 @@ struct TableOperand
 class Operand
 {
 	public:
-		Operand(std::string content) : _content(content) { ParseOperandType(); }
-
-		std::string getType(void) const { return this->_type; }
-
-	private:
 		std::string _content;
 		std::string _type;
 
+		Operand(std::string content, std::map<std::string, int>& labels, std::map<std::string, CoffSymbol>& symbols) : _content(content) { ParseOperandType(labels, symbols); }
+
+	private:
 		void registersHandler(void);
 		void immediatesHandler(std::string word);
 		int getAddressType(void);
-		void ParseOperandType(void);
+		void ParseOperandType(std::map<std::string, int>& labels, std::map<std::string, CoffSymbol>& symbols);
 };
 
 struct TableOpcode
 {
 	byte opcode;
-	std::string gasName;
+	std::string name;
+	std::string regOpcode;
 	std::vector<TableOperand> operands;
 
-	TableOpcode() : opcode(), gasName(""), operands() {}
-	TableOpcode(byte opcode, std::string gasName, std::vector<TableOperand> operands) : opcode(opcode), gasName(gasName), operands(operands) {}
+	TableOpcode() : opcode(), operands() {}
+	TableOpcode(byte opcode, std::string name, std::string regOpcode, std::vector<TableOperand> operands) : opcode(opcode), name(name), regOpcode(regOpcode), operands(operands) {}
 };
 
 struct Opcode
 {
 	byte opcode;
+	std::string name;
+	std::string regOpcode;
 	std::vector<Operand> operands;
 
 	Opcode() : opcode(), operands() {}
-	Opcode(byte opcode, std::vector<Operand> operands) : opcode(opcode), operands(operands) {}
+	Opcode(byte opcode, std::string name, std::string regOpcode, std::vector<Operand> operands) : opcode(opcode), name(name), regOpcode(regOpcode), operands(operands) {}
 };

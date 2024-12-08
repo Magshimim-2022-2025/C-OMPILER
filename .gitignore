@@ -487,3 +487,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Project testing files
+testing/
+test/
+includes.txt

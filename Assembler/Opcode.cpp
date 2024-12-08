@@ -2,36 +2,13 @@
 
 void Operand::registersHandler(void)
 {
-	size_t pos = this->_content.find('%');
+	for (const auto& reg : Globals::registers)
+		if (this->_content.find(Helper::toLower(reg.first)) != std::string::npos || this->_content.find(Helper::toUpper(reg.first)) != std::string::npos)
+			this->_type = "r" + std::to_string(reg.second.size);
 
-	if (pos != std::string::npos)
-	{
-		std::string registerName = "";
-
-		if (pos + 3 < this->_content.size())
-			registerName = this->_content.substr(pos + 1, 3);
-
-		else if (pos + 2 < this->_content.size())
-			registerName = this->_content.substr(pos + 1, 2);
-
-		registerName = toUpper(registerName);
-
-		if (Globals::registers.find(registerName) != Globals::registers.end())
-		{
-			if (Globals::registers.at(registerName).size == 32)
-				this->_type = "r32";
-
-			else if (Globals::registers.at(registerName).size == 16)
-				this->_type = "r16";
-
-			else
-				this->_type = "r8";
-		}
-
-		// Addresses with Registers handler
-		if (this->_content.find('(') != std::string::npos)
-			this->_type[0] = 'm';
-	}
+	// Addresses with Registers handler
+	if (this->_content.find('[') != std::string::npos)
+		this->_type[0] = 'm';
 }
 void Operand::immediatesHandler(std::string word)
 {
@@ -44,14 +21,14 @@ void Operand::immediatesHandler(std::string word)
 	else
 		num = stoi(word);
 
-	if (can1Byte(num))
-		this->_type = "m8";
+	if (Helper::can1Byte(num))
+		this->_type = "imm8";
 
-	else if (can2Bytes(num))
-		this->_type = "m16";
+	else if (Helper::can2Bytes(num))
+		this->_type = "imm16";
 
-	else if (can4Bytes(num))
-		this->_type = "m32";
+	else if (Helper::can4Bytes(num))
+		this->_type = "imm32";
 }
 
 int Operand::getAddressType(void)
@@ -61,8 +38,8 @@ int Operand::getAddressType(void)
 	for (const auto& pair : Globals::registers1Byte)
 	{
 		std::string registerName = pair.first;
-		std::string upper = toUpper(registerName);
-		std::string lower = toLower(registerName);
+		std::string upper = Helper::toUpper(registerName);
+		std::string lower = Helper::toLower(registerName);
 
 		if (this->_content.find(upper) != std::string::npos || this->_content.find(lower) != std::string::npos)
 			is1Byte = true;
@@ -71,8 +48,8 @@ int Operand::getAddressType(void)
 	for (const auto& pair : Globals::registers2Bytes)
 	{
 		std::string registerName = pair.first;
-		std::string upper = toUpper(registerName);
-		std::string lower = toLower(registerName);
+		std::string upper = Helper::toUpper(registerName);
+		std::string lower = Helper::toLower(registerName);
 
 		if (this->_content.find(upper) != std::string::npos || this->_content.find(lower) != std::string::npos)
 			is2Bytes = true;
@@ -81,14 +58,14 @@ int Operand::getAddressType(void)
 	for (const auto& pair : Globals::registers4Bytes)
 	{
 		std::string registerName = pair.first;
-		std::string upper = toUpper(registerName);
-		std::string lower = toLower(registerName);
+		std::string upper = Helper::toUpper(registerName);
+		std::string lower = Helper::toLower(registerName);
 
 		if (this->_content.find(upper) != std::string::npos || this->_content.find(lower) != std::string::npos)
 			is4Bytes = true;
 	}
 
-	std::vector<double> numbers = numbersInString(this->_content);
+	std::vector<double> numbers = Helper::numbersInString(this->_content);
 
 	if (is1Byte && is2Bytes || is1Byte && is4Bytes || is2Bytes && is4Bytes)
 		throw ("Illegal address usage. Different sizes");
@@ -98,13 +75,13 @@ int Operand::getAddressType(void)
 
 	for (const auto& number : numbers)
 	{
-		if (is4Bytes && !can4Bytes(number))
+		if (is4Bytes && !Helper::can4Bytes(number))
 			throw ("Illegal address usage. Different sizes");
 
-		else if (is2Bytes && !can2Bytes(number))
+		else if (is2Bytes && !Helper::can2Bytes(number))
 			throw ("Illegal address usage. Different sizes");
 
-		else if (is1Byte && !can1Byte(number))
+		else if (is1Byte && !Helper::can1Byte(number))
 			throw ("Illegal address usage. Different sizes");
 	}
 
@@ -118,7 +95,7 @@ int Operand::getAddressType(void)
 		this->_type = "m32";
 }
 
-void Operand::ParseOperandType(void)
+void Operand::ParseOperandType(std::map<std::string, int>& labels, std::map<std::string, CoffSymbol>& symbols)
 {
 	std::string word = "";
 
@@ -126,7 +103,7 @@ void Operand::ParseOperandType(void)
 
 	for (const auto& pair : Globals::registers)
 	{
-		if (toUpper(this->_content.substr(1)).find(pair.first) != std::string::npos)
+		if (Helper::toUpper(this->_content) == pair.first || Helper::toUpper(this->_content).find(pair.first) != std::string::npos && this->_content.find('[') != std::string::npos)
 		{
 			hasRegister = true;
 			break;
@@ -139,12 +116,27 @@ void Operand::ParseOperandType(void)
 
 
 	//	Immediates values handler
-	else if (!this->_content.empty() && std::all_of(this->_content.begin() + (this->_content.starts_with('$') ? 1 : 0), this->_content.end(), ::isdigit))
+	else if (!this->_content.empty() && ((this->_content[0] == '-' && this->_content.size() > 1 && std::all_of(this->_content.begin() + 1, this->_content.end(), ::isdigit)) || std::all_of(this->_content.begin(), this->_content.end(), ::isdigit)))
 		this->immediatesHandler(word);
 
 	//	Addresses handler
 	else if (this->_content.find('[') != std::string::npos)
 		this->getAddressType();
+
+	else if (this->_content.find("OFFSET FLAT:") != std::string::npos)
+	{
+		this->_type = "imm32";
+		std::string label = this->_content.substr(12);
+
+		if (labels.find(label) != labels.end())
+			this->_content = std::to_string(labels.at(label));
+	}
+
+	else if (symbols.find(this->_content) != symbols.end())
+		this->_type = "rel32";
+
+	else if (labels.find(this->_content) != labels.end())
+		this->_type = "rel8";
 
 	else
 		this->_type = "Unknown";

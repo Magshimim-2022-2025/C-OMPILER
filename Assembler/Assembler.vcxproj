@@ -136,6 +136,7 @@
     <ClCompile Include="SectionLoader.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AsmFile.h" />
     <ClInclude Include="Assembler.h" />
     <ClInclude Include="Globals.hpp" />
     <ClInclude Include="json.hpp" />

@@ -1,77 +1,105 @@
-.file	"test1.c"
-.text
-.globl	_MakeCalculation
-.def	_MakeCalculation;	.scl	2;	.type	32;	.endef
+	.file	"test1.c"
+	.intel_syntax noprefix
+	.text
+	.globl	_MakeCalculation
+	.def	_MakeCalculation;	.scl	2;	.type	32;	.endef
 _MakeCalculation:
-	pushl	%ebp
-	movl	%esp, %ebp
-	movl	12(%ebp), %eax
-	addl	%eax, 8(%ebp)
-	subl	$2, 8(%ebp)
-	movl	8(%ebp), %edx
-	movl	%edx, %eax
-	sall	$2, %eax
-	addl	%edx, %eax
-	movl	%eax, 8(%ebp)
-	movl	12(%ebp), %ecx
-	movl	$1717986919, %edx
-	movl	%ecx, %eax
-	imull	%edx, %eax
-	sarl	$1, %edx
-	movl	%ecx, %eax
-	sarl	$31, %eax
-	subl	%eax, %edx
-	movl	%edx, %eax
-	movl	%eax, 12(%ebp)
-	movl	$2, %eax
-	popl	%ebp
+LFB0:
+	.cfi_startproc
+	push	ebp
+	.cfi_def_cfa_offset 8
+	.cfi_offset 5, -8
+	mov	ebp, esp
+	.cfi_def_cfa_register 5
+	mov	eax, DWORD PTR [ebp+12]
+	add	DWORD PTR [ebp+8], eax
+	sub	DWORD PTR [ebp+8], 2
+	mov	edx, DWORD PTR [ebp+8]
+	mov	eax, edx
+	sal	eax, 2
+	add	eax, edx
+	mov	DWORD PTR [ebp+8], eax
+	mov	ecx, DWORD PTR [ebp+12]
+	mov	edx, 1717986919
+	mov	eax, ecx
+	imul	edx
+	sar	edx, 1
+	mov	eax, ecx
+	sar	eax, 31
+	sub	edx, eax
+	mov	eax, edx
+	mov	DWORD PTR [ebp+12], eax
+	mov	eax, 2
+	pop	ebp
+	.cfi_restore 5
+	.cfi_def_cfa 4, 4
 	ret
-.globl	_printString
-.def	_printString;	.scl	2;	.type	32;	.endef
+	.cfi_endproc
+LFE0:
+	.globl	_printString
+	.def	_printString;	.scl	2;	.type	32;	.endef
 _printString:
-	pushl	%ebp
-	movl	%esp, %ebp
-	subl	$16, %esp
-	movl	$0, -4(%ebp)
-	movl	$0, -8(%ebp)
+LFB1:
+	.cfi_startproc
+	push	ebp
+	.cfi_def_cfa_offset 8
+	.cfi_offset 5, -8
+	mov	ebp, esp
+	.cfi_def_cfa_register 5
+	sub	esp, 16
+	mov	DWORD PTR [ebp-4], 0
+	mov	DWORD PTR [ebp-8], 0
 	jmp	L4
 L5:
-	movl	-8(%ebp), %edx
-	movl	8(%ebp), %eax
-	addl	%edx, %eax
-	movzbl	(%eax), %eax
-	movsbl	%al, %eax
-	addl	%eax, -4(%ebp)
-	addl	$1, -8(%ebp)
+	mov	edx, DWORD PTR [ebp-8]
+	mov	eax, DWORD PTR [ebp+8]
+	add	eax, edx
+	movzx	eax, BYTE PTR [eax]
+	movsx	eax, al
+	add	DWORD PTR [ebp-4], eax
+	add	DWORD PTR [ebp-8], 1
 L4:
-	cmpl	$12, -8(%ebp)
+	cmp	DWORD PTR [ebp-8], 12
 	jle	L5
-	movl	-4(%ebp), %eax
+	mov	eax, DWORD PTR [ebp-4]
 	leave
+	.cfi_restore 5
+	.cfi_def_cfa 4, 4
 	ret
-.def	___main;	.scl	2;	.type	32;	.endef
-.section .rdata,"dr"
+	.cfi_endproc
+LFE1:
+	.def	___main;	.scl	2;	.type	32;	.endef
+	.section .rdata,"dr"
 LC0:
 	.ascii "hello, world!\0"
-.text
-.globl	_main
-.def	_main;	.scl	2;	.type	32;	.endef
+	.text
+	.globl	_main
+	.def	_main;	.scl	2;	.type	32;	.endef
 _main:
-	pushl	%ebp
-	movl	%esp, %ebp
-	andl	$-16, %esp
-	subl	$32, %esp
+LFB2:
+	.cfi_startproc
+	push	ebp
+	.cfi_def_cfa_offset 8
+	.cfi_offset 5, -8
+	mov	ebp, esp
+	.cfi_def_cfa_register 5
+	and	esp, -16
+	sub	esp, 32
 	call	___main
-	movl	$10, 28(%esp)
-	movl	$15, 24(%esp)
-	movl	$15, 4(%esp)
-	movl	$10, (%esp)
+	mov	DWORD PTR [esp+28], 10
+	mov	DWORD PTR [esp+24], 15
+	mov	DWORD PTR [esp+4], 15
+	mov	DWORD PTR [esp], 10
 	call	_MakeCalculation
-	movl	%eax, 28(%esp)
-	movl	$LC0, (%esp)
+	mov	DWORD PTR [esp+28], eax
+	mov	DWORD PTR [esp], OFFSET FLAT:LC0
 	call	_printString
-	movl	%eax, 24(%esp)
-	movl	$0, %eax
+	mov	DWORD PTR [esp+24], eax
+	mov	eax, 0
 	leave
+	.cfi_restore 5
+	.cfi_def_cfa 4, 4
 	ret
-.ident	"GCC: (MinGW.org GCC-6.3.0-1) 6.3.0"
+	.cfi_endproc
+LFE2:
+	.ident	"GCC: (MinGW.org GCC-6.3.0-1) 6.3.0"
