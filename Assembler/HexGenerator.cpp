@@ -609,9 +609,6 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				{
 					prevCommands++;
 
-					if (liness.str().find("OFFSET FLAT:") != std::string::npos)
-						std::cout << "";
-
 					std::vector<Operand> operands = HexGenerator::getOperands(liness, word, labels, symbols);
 
 					Opcode correctOpCode = HexGenerator::getCorrectOpCode(command, operands);
