@@ -458,12 +458,12 @@ std::vector<byte> HexGenerator::getBitsAddress(Opcode opcode, int i)
 	byte modrm((mod << 6) | (regOpcode << 3) | rm);
 	if (addressData[1] == -1)
 	{
-		addressData[1] = 0;
+		addressData[1] = 4;
 		addressData[2] = 0;
 	}
 
 	if (addressData[0] == -1)
-		addressData[0] = 0;
+		addressData[0] = 4;
 
 	byte sib((addressData[2] << 6) | (addressData[1] << 3) | addressData[0]);
 
