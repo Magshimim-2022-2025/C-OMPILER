@@ -1,12 +1,8 @@
 #pragma once
 
-#include "Tokens.hpp"
-#include "Helper.hpp"
-#include "Parser.h"
+#include "Globals.hpp"
 
-#include <string>
-#include <vector>
-#include <unordered_map>
+#include <sstream>
 
 static std::map<TokenType, int> bytes = {
 	{ TokenType::Int, 4 },
@@ -27,14 +23,13 @@ static std::vector<std::string> commands = {
 class Synthesizer
 {
 	private:
-		static void generateOffsets(std::map<std::string, TokenType> parserVariables);
 		static void addToCurrentBody(std::string name, std::string str);
 		static std::string generateOpCodes(TokenTreeNode* token);
 		static std::string getBodyName(std::string value);
 		static void generateOutput(TokenTreeNode* ttn, int i);
 
 	public:
-		static std::string synthesize(std::map<std::string, TokenType> parserVariables, TokenTreeNode* ttn);
+		static std::string synthesize(void);
 		
 };
 

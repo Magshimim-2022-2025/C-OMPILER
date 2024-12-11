@@ -1,7 +1,6 @@
 #pragma once
 
-#include "Tokens.hpp"
-
+#include "Globals.hpp"
 
 // A class which represents the tokenization stage (Lexer's first operation) in colpilation process.
 class Tokenizer

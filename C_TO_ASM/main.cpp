@@ -9,6 +9,31 @@
 #include <filesystem>
 #include <cstdlib>
 
+bool Globals::isArgs = false;
+bool Globals::wasKeyword = false;
+int Globals::parentheses = 0;
+int Globals::curledParentheses = 0;
+int Globals::brakets = 0;
+int Globals::line = 0;
+int Globals::command = 0;
+int Globals::tabs = 0;
+int Globals::offset = 0;
+int Globals::bodyCount = 0;
+
+std::vector<Token> Globals::tokens;
+
+TokenTreeNode* Globals::root = new TokenTreeNode(Token("root", TokenType::Unknown), false, 0);
+TokenTreeNode* Globals::currentParent = root;
+
+std::map<std::string, FunctionInfo> Globals::functions;
+std::vector<std::string> Globals::errors;
+
+
+std::vector<std::string> Globals::currentBody;
+std::vector<std::string> Globals::conditionsList;
+std::map<std::string, std::string> Globals::bodies;
+std::map<std::string, std::pair<TokenType, int>> Globals::variables;
+
 int main(void)
 {
 	std::string path = "./Tests/entry.c";
@@ -40,43 +65,40 @@ int main(void)
 	for (auto& line : res)
 		resStr += line + "\n";
 
-	std::vector<Token> tokens = Lexer::lexicalAnalize(resStr);
+	Globals::tokens = Lexer::lexicalAnalize(resStr);
 
 	if (Helper::vectorFind(options, Stages::Lexer))
 	{
 		std::cout << "\033[36mThe Lexer has generated: \033[0m" << std::endl<< std::endl;
-		Helper::vectorPrint(tokens);
+		Helper::vectorPrint(Globals::tokens);
 		std::cout << std::endl;
 	}
 	
-	TokenTreeNode* root = Parser::parse(tokens);
-	std::map<std::string, FunctionInfo> functions = Parser::getFunctions();
-	std::map<std::string, TokenType> variables = Parser::getVariables();
-	std::vector<std::string> errors = Parser::getErrors();
+	Parser::parse();
 
 	if (Helper::vectorFind(options, Stages::Parser))
 	{
 		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
 
-		if (root != nullptr)
-			root->printTree();
+		if (Globals::root != nullptr)
+			Globals::root->printTree();
 
 		std::cout << std::endl;
 
-		for (auto& it : variables)
-			std::cout << it.first << ": (" << TokenTypestr.at(it.second) << ", " << it.second << ")" << std::endl;
+		for (auto& it : Globals::variables)
+			std::cout << it.first << ": (" << stringTypes.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
 
 		std::cout << std::endl;
 	}
 
-	if (!errors.empty())
+	if (!Globals::errors.empty())
 	{
 		std::cout << "\033[33mCannot generate assembly code, please fix those issues and try again\033[0m" << std::endl;
-		Helper::vectorPrint(errors, true, "\033[31m");
+		Helper::vectorPrint(Globals::errors, true, "\033[31m");
 		return 0;
 	}
 
-	std::string output = Synthesizer::synthesize(variables, root);
+	std::string output = Synthesizer::synthesize();
 
 	if (Helper::vectorFind(options, Stages::Synthesizer))
 	{

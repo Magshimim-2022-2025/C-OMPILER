@@ -44,22 +44,20 @@ const enum TokenType {
 	Counter, Term, Action, Loop, Condition
 };
 
+static const std::map<enum TokenType, std::string> stringTypes = {
+	{TokenType::MathOp, "Math Operation"}, {TokenType::BitOp, "Bitwise Operation"}, {TokenType::LogOP, "Logical Operation"}, {TokenType::Assignment, "Assignment"},
+	{TokenType::Variable_Definition, "Variable Definition"}, {TokenType::Variable, "Variable"}, {TokenType::Function_Definition, "Function Definition"}, {TokenType::Function_Call, "Function Call"},
+	{TokenType::Open_Parentheses, "Open Parentheses"}, {TokenType::Close_Parentheses, "Close Parentheses"}, {TokenType::Open_Body, "Open Body"}, {TokenType::Close_Body, "Close Body"}, {TokenType::Arguments, "Arguments"}, {TokenType::Open_Bracket, "Open Bracket"}, {TokenType::Close_Bracket, "Close Bracket"},
+	{TokenType::Unknown, "Unknown"}, {TokenType::Type, "Type"}, {TokenType::Line_End, "Line End"}, {TokenType::Keyword, "Keyword"}, {TokenType::Comparison, "Comparison"},
+	{TokenType::Bool, "Boolean"}, {TokenType::Char, "Character"}, {TokenType::Int, "Integer"}, {TokenType::Double, "Double"}, {TokenType::Float, "Float"}, {TokenType::Void, "Void"}, {TokenType::Struct, "Struct"}, {TokenType::String, "String"}, {TokenType::Short, "Short"}, {TokenType::Long, "Long"}, {TokenType::LongLong, "Long Long"}, {TokenType::LongDouble, "Long Double"},
+	{TokenType::Counter, "Counter"}, {TokenType::Term, "Term"}, {TokenType::Action, "Action"}, {TokenType::Loop, "Loop"}, {TokenType::Condition, "Condition"}
+};
+
 const std::map<std::string, enum TokenType> strTypes = {
 	{ "bool", TokenType::Bool }, { "char", TokenType::Char },
 	{ "int", TokenType::Int }, { "double", TokenType::Double },
 	{ "float", TokenType::Float }, { "void", TokenType::Void},
 	{ "struct", TokenType::Struct}
-};
-
-
-// A vector which holds all possible token TokenType as strings.
-const std::vector<std::string> TokenTypestr = {
-	"MathOp", "BitOp", "LogOP", "Assignment",
-	"Variable_Definition", "Variable", "Function_Definition", "Function_Call",
-	"Open_Parentheses", "Close_Parentheses", "Open_Body", "Close_Body", "Arguments", "Open_Bracket", "Close_Bracket",
-	"Unknown", "Type", "Line_End", "Keyword", "Comparison",
-	"Bool", "Char", "Int", "Double", "Float", "Void", "Struct", "String", "Short", "Long", "LongLong", "LongDouble",
-	"Counter", "Term", "Action", "Loop", "Condition"
 };
 
 // A struct which represents the stracture of a token.
@@ -82,7 +80,7 @@ struct Token
 	*/
 	friend std::ostream& operator<<(std::ostream& os, const Token& t)
 	{
-		return os << "{" << TokenTypestr[t.generalType] << ", " << t.value << "}";
+		return os << "{" << stringTypes.at(t.generalType) << ", " << t.value << "}";
 	}
 };
 
@@ -187,7 +185,7 @@ class TokenTreeNode
 			if (node == nullptr)
 				return;
 
-			std::cout << std::string(level, '\t') << TokenTypestr[node->token.generalType] + ":" << node->token.value << std::endl;
+			std::cout << std::string(level, '\t') << stringTypes.at(node->token.generalType) + ":" << node->token.value << std::endl;
 
 			for (TokenTreeNode* child : node->children)
 				this->printTree(child, level + 1);

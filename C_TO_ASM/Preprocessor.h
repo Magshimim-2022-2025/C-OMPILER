@@ -1,7 +1,6 @@
 #pragma once
 
-#include <string>
-#include <vector>
+#include "Globals.hpp"
 
 // A class which represents the Preprocessing stage in compilation process.
 class Preprocessor
