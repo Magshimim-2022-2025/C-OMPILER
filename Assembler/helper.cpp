@@ -38,6 +38,22 @@ void Helper::toLowerRef(std::string& input)
     std::transform(input.begin(), input.end(), input.begin(), [](unsigned char c) { return std::tolower(c); });
 }
 
+// kudos to https://stackoverflow.com/a/3418285 for writing this, why tf isn't this the default replace function smh
+std::string Helper::replaceAll(std::string& str, const std::string& from, const std::string& to)
+{
+    if (from.empty() || from == "")
+        return "";
+
+    int start_pos = 0;
+    
+    while ((start_pos = str.find(from, start_pos)) != std::string::npos) {
+        str.replace(start_pos, from.length(), to);
+        start_pos += to.length(); // In case 'to' contains 'from', like replacing 'x' with 'yx'
+    }
+
+    return str; // useless, changes it anyways
+}
+
 bool Helper::can1Byte(int num)
 {
     return num >= std::numeric_limits<int8_t>::min() && num <= std::numeric_limits<int8_t>::max();

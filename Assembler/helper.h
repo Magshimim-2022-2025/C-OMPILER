@@ -31,6 +31,8 @@ namespace Helper
 
     bool isNumber(std::string str);
 
+    std::string replaceAll(std::string& str, const std::string& from, const std::string& to);
+
     bool isRegister(std::string str);
 
     std::vector<byte> convertToBytes(int value, int sizeInBytes = 0);

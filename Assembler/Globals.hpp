@@ -16,14 +16,15 @@ typedef std::bitset<8> byte;
 /// </summary>
 struct CoffSymbol
 {
-	std::string	symName;
-	uint	symValue;
-	ushort	sectNum;
-	ushort	symType;
-	byte	symClass;
-	byte	numAux;
+	std::string		symName;
+	uint			symValue;
+	ushort			sectNum;
+	ushort			symType;
+	byte			symClass;
+	byte			numAux;
+	bool			isDefined;
 
-	CoffSymbol(std::string name = "", uint value = 0, ushort num = 0, ushort type = 0, byte symclass = 0, byte aux = 0) : symName(name), symValue(value), sectNum(num), symType(type), symClass(symclass), numAux(aux) {}
+	CoffSymbol(std::string name = "", uint value = 0, ushort num = 0, ushort type = 0, byte symclass = 0, byte aux = 0, bool defined=false) : symName(name), symValue(value), sectNum(num), symType(type), symClass(symclass), numAux(aux), isDefined(defined) {}
 };
 
 /// <summary>
