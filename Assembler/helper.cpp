@@ -122,6 +122,24 @@ std::vector<byte> Helper::convertToBytes(int value, int sizeInBytes)
 
 }
 
+int Helper::findIndexOfSymbol(std::string name, const std::map<std::string, CoffSymbol>& syms)
+{
+    int i = 0;
+
+    for(const std::pair<std::string, CoffSymbol> pair : syms)
+    {
+        if(pair.first == name)
+        {
+            return i;
+        }
+
+        i++;
+    }
+
+    return -1;
+}
+
+
 std::vector<double> Helper::numbersInString(std::string input)
 {
     std::vector<double> numbers;

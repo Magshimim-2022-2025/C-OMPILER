@@ -527,7 +527,16 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 				temp = Helper::convertToBytes(labels.at(opcode.operands[i]._content), sizeByte);
 
 			if (symbols.find(opcode.operands[i]._content) != symbols.end())
-				temp = Helper::convertToBytes(symbols.at(opcode.operands[i]._content).symValue, sizeByte);
+			{
+				CoffSymbol sym = symbols.at(opcode.operands[i]._content);
+				if (sym.isDefined)
+					temp = Helper::convertToBytes(sym.symValue, sizeByte);
+				else
+				{
+					temp = Helper::convertToBytes(0, sizeByte);
+					Globals::relocs.push_back(CoffRelocation { (unsigned int)currByteCount, (unsigned int)Helper::findIndexOfSymbol(sym.symName, symbols), 0 });
+				}
+			}
 
 			bytes.insert(bytes.end(), temp.begin(), temp.end());
 		}
@@ -737,6 +746,14 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 			std::cout << std::hex << std::setfill('0') << std::setw(2) << (bite.to_ulong());
 		}
 		std::cout << std::dec << std::setfill(' ') << std::setw(0) << std::endl;
+	}
+
+	if(Globals::DEBUG)
+	{
+		for(CoffRelocation reloc : Globals::relocs)
+		{
+			std::cout << "relocation needed for symbol number " << reloc.SymInx << " at code location " << reloc.virtAddr << std::endl;
+		}
 	}
 
 }

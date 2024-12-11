@@ -72,6 +72,7 @@ class Globals
 		static std::map<std::string, std::pair<int, int>> registers_rm_disp8;
 		static std::map<std::string, std::pair<int, int>> registers_rm_disp32;
 
+		static std::vector<CoffRelocation> relocs;
+
 		static bool DEBUG;
 };
-

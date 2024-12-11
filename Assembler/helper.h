@@ -44,4 +44,6 @@ namespace Helper
     }
 
     std::vector<double> numbersInString(std::string input);
+
+    int findIndexOfSymbol(std::string name, const std::map<std::string, CoffSymbol>& syms);
 }

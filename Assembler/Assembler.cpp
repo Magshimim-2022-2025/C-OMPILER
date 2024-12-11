@@ -42,6 +42,8 @@ std::map<std::string, std::pair<int, int>> Globals::registers_rm_disp32 = {
 	{"SI", {2, 6}},  {"DI", {2, 7}},  {"BP", {2, 5}}
 };
 
+std::vector<CoffRelocation> Globals::relocs;
+
 void Assembler::parseArgument(std::string arg)
 {
 	if (arg == "-v")
