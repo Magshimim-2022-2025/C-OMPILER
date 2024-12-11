@@ -27,9 +27,10 @@ static std::vector<std::string> commands = {
 class Synthesizer
 {
 	private:
+		static void generateOffsets(std::map<std::string, TokenType> parserVariables);
 		static void addToCurrentBody(std::string name, std::string str);
 		static std::string generateOpCodes(TokenTreeNode* token);
-		static std::string getBodyName(std::string type);
+		static std::string getBodyName(std::string value);
 		static void generateOutput(TokenTreeNode* ttn, int i);
 
 	public:

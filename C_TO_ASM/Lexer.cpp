@@ -229,7 +229,7 @@ std::vector<Token> Lexer::lexicalAnalize(std::string input)
 
 	for (size_t i = 0; i < tokens.size(); i++)
 	{
-		tokens[i].type = Lexer::getTokenType(tokens[i].value);
+		tokens[i].generalType = Lexer::getTokenType(tokens[i].value);
 
 		if (i + 1 < tokens.size() && tokens[i].value == "else" && tokens[i + 1].value == "if")
 		{

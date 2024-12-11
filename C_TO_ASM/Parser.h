@@ -27,7 +27,7 @@ class Parser
 	private:
 		static void findErrors(TokenTreeNode* tempParent);
 		static TokenType findOprtatorType(TokenTreeNode* tempParent);
-		static void findAssignmentErrors(TokenTreeNode* tempParent, TokenType type);
+		static void findAssignmentErrors(TokenTreeNode* tempParent, TokenType generalType);
 
 		static void definitionsHander(int i);
 		static void callingHandler(int i);

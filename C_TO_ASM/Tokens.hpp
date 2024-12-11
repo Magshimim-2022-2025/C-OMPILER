@@ -66,15 +66,15 @@ const std::vector<std::string> TokenTypestr = {
 struct Token
 {
 	std::string value = "";
+	TokenType generalType = TokenType::Unknown;
 	TokenType type = TokenType::Unknown;
-
 	/*
 		This function is the constructor of a token.
 		@param value - The new token's value.
 		@param type - The new token's type.
 	*/
-	Token (std::string value, TokenType type=TokenType::Unknown) : value(value), type(type) {}
-	Token(void) : value(""), type(TokenType::Unknown) {}
+	Token (std::string value, TokenType generalType =TokenType::Unknown, TokenType type = TokenType::Unknown) : value(value), generalType(generalType), type(type) {}
+	Token(void) : value(""), generalType(TokenType::Unknown), type(TokenType::Unknown) {}
 
 	/*
 		This function returns the token as string.
@@ -82,7 +82,7 @@ struct Token
 	*/
 	friend std::ostream& operator<<(std::ostream& os, const Token& t)
 	{
-		return os << "{" << TokenTypestr[t.type] << ", " << t.value << "}";
+		return os << "{" << TokenTypestr[t.generalType] << ", " << t.value << "}";
 	}
 };
 
@@ -102,7 +102,7 @@ class TokenTreeNode
 			@param value - The new node's token value.
 			@param isArgument - A flag which is true if is argument, else false.
 		*/
-		TokenTreeNode (TokenType type, std::string value, bool isArgument, int line = 0) : token(Token(value, type)), parent(nullptr), isArgument(isArgument), line(line) {}
+		TokenTreeNode (Token token, bool isArgument, int line = 0) : token(token), parent(nullptr), isArgument(isArgument), line(line) {}
 
 		/*
 			This function is the constructor of the AST tree's node.
@@ -111,7 +111,7 @@ class TokenTreeNode
 		TokenTreeNode (TokenTreeNode* ttn)
 		{
 			this->line = ttn->line;
-			this->token = Token(ttn->token.value, ttn->token.type);
+			this->token = Token(ttn->token.value, ttn->token.generalType);
 			this->isArgument = ttn->isArgument;
 			this->parent = nullptr;
 		}
@@ -136,7 +136,7 @@ class TokenTreeNode
 			{
 				child->parent = this;
 
-				switch (child->token.type)
+				switch (child->token.generalType)
 				{
 					case TokenType::Line_End:
 						return;
@@ -159,7 +159,7 @@ class TokenTreeNode
 			if (ttn == nullptr || ttn->parent == nullptr)
 				return false;
 
-			if (ttn->token.type == TokenType::Open_Body && Helper::vectorFind({ TokenType::Loop, TokenType::Condition },ttn->parent->token.type))
+			if (ttn->token.generalType == TokenType::Open_Body && Helper::vectorFind({ TokenType::Loop, TokenType::Condition },ttn->parent->token.generalType))
 				return true;
 
 			return inBody(ttn->parent);
@@ -171,7 +171,7 @@ class TokenTreeNode
 		*/
 		std::string ToString(void) const
 		{
-			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->token.type) + "(" + this->token.value + ")";
+			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->token.generalType) + "(" + this->token.value + ")";
 		}
 
 		// This function call to printTree function because of "this" limitations.
@@ -187,7 +187,7 @@ class TokenTreeNode
 			if (node == nullptr)
 				return;
 
-			std::cout << std::string(level, '\t') << TokenTypestr[node->token.type] + ":" << node->token.value << std::endl;
+			std::cout << std::string(level, '\t') << TokenTypestr[node->token.generalType] + ":" << node->token.value << std::endl;
 
 			for (TokenTreeNode* child : node->children)
 				this->printTree(child, level + 1);
