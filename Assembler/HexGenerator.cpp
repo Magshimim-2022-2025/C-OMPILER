@@ -1,5 +1,6 @@
 #include "HexGenerator.h"
 
+
 std::map<std::string, std::vector<TableOpcode>> HexGenerator::HexGenerator::opcodes;
 
 std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(void)
@@ -754,6 +755,11 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 		{
 			std::cout << "relocation needed for symbol number " << reloc.SymInx << " at code location " << reloc.virtAddr << std::endl;
 		}
+	}
+
+	if(!getLabels)
+	{
+		CreateOutputFile("output.o", sectionBytes, symbols, Globals::relocs, {});
 	}
 
 }
