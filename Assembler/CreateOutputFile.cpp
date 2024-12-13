@@ -46,11 +46,17 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 
 #pragma region creating the file header
 
-	header.push_back(0x01);
-	header.push_back(0x4c);
+	std::vector<byte> a = Helper::convertToBytes((ushort)332, 2);
+	header.insert(header.end(), a.begin(), a.end());
 
-	std::vector<byte> sectionNum = Helper::convertToBytes(sections.size(), 2);
+	std::vector<byte> sectionNum = Helper::convertToBytes((ushort)sections.size(), 2);
 	header.insert(header.end(), sectionNum.begin(), sectionNum.end());
+
+	for (byte bite : sectionNum)
+	{
+		std::cout << bite << std::endl;
+	}
+	std::cout << std::endl;
 
 	std::vector<byte> timestamp = Helper::convertToBytes(0, 4);
 	header.insert(header.end(), timestamp.begin(), timestamp.end());
@@ -90,7 +96,7 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	std::vector<byte> symbolTableLocation = Helper::convertToBytes(symbolTableStart, 4);
 	header.insert(header.end(), symbolTableLocation.begin(), symbolTableLocation.end());
 
-	std::vector<byte> symbolNum = Helper::convertToBytes(symbols.size(), 2);
+	std::vector<byte> symbolNum = Helper::convertToBytes((ushort)symbols.size(), 2);
 	header.insert(header.end(), symbolNum.begin(), symbolNum.end());
 
 	std::vector<byte> optHeaderSize = Helper::convertToBytes(0, 2);
@@ -99,11 +105,6 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	std::vector<byte> flags = Helper::convertToBytes(0, 2);
 	header.insert(header.end(), flags.begin(), flags.end());
 
-	for(byte bit : header)
-	{
-		std::cout << std::hex << std::setfill('0') << std::setw(2) << (bit.to_ulong());
-	}
-	std::cout << std::dec << std::setfill(' ') << std::setw(0) << std::endl;
 
 	output.insert(output.end(), header.begin(), header.end());
 
@@ -155,8 +156,20 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 
 #pragma region write everything to the file
 
+	for (byte bit : output)
+	{
+		std::cout << std::hex << std::setfill('0') << std::setw(2) << (bit.to_ulong());
+	}
+	std::cout << std::dec << std::setfill(' ') << std::setw(0) << std::endl;
+
 	std::ofstream outfile(fileName, std::ios::out | std::ios::binary);
-	outfile.write((const char*) & output[0], output.size());
+
+	for (size_t i = 0; i < output.size(); ++i) {
+		outfile.write(reinterpret_cast<const char*>(&output[i]), 1);
+	}
+
+	// outfile.write(reinterpret_cast<const char*>(output.data()), output.size());
+	outfile.close();
 
 #pragma endregion
 }

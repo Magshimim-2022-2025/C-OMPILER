@@ -91,37 +91,6 @@ bool Helper::isRegister(std::string str)
     return Globals::registers.find(str) != Globals::registers.end();
 }
 
-std::vector<byte> Helper::convertToBytes(int value, int sizeInBytes)
-{
-    std::vector<byte> bitsets(4);
-
-    if (sizeInBytes == 0)
-    {
-        if (Helper::can1Byte(value))
-            return { byte(value) };
-
-        else if (Helper::can4Bytes(value))
-            sizeInBytes = 4;
-    }
-
-    if (sizeInBytes == 1)
-        return { byte(value) };
-
-    if (sizeInBytes == 2)
-        sizeInBytes = 4;
-
-    if (sizeInBytes == 4)
-    {
-        bitsets[0] = std::bitset<8>(value & 0xFF);
-        bitsets[1] = std::bitset<8>((value >> 8) & 0xFF);
-        bitsets[2] = std::bitset<8>((value >> 16) & 0xFF);
-        bitsets[3] = std::bitset<8>((value >> 24) & 0xFF);
-    }
-
-    return bitsets;
-
-}
-
 int Helper::findIndexOfSymbol(std::string name, const std::map<std::string, CoffSymbol>& syms)
 {
     int i = 0;
