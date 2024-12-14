@@ -43,14 +43,18 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	std::vector<byte> header;
 	std::vector<byte> sectionContents;
 	std::vector<COFF_SECTION_HEADER> sectionHeaders;
+	std::ofstream outfile(fileName, std::ios::out | std::ios::binary);
 
 #pragma region creating the file header
 
 	std::vector<byte> a = Helper::convertToBytes((ushort)332, 2);
-	header.insert(header.end(), a.begin(), a.end());
+	outfile.write(reinterpret_cast<const char*>(a.data()), 2);
+	//header.insert(header.end(), a.begin(), a.end());
 
 	std::vector<byte> sectionNum = Helper::convertToBytes((ushort)sections.size(), 2);
-	header.insert(header.end(), sectionNum.begin(), sectionNum.end());
+	outfile.write(reinterpret_cast<const char*>(sectionNum.data()), 2);
+	
+	//header.insert(header.end(), sectionNum.begin(), sectionNum.end());
 
 	for (byte bite : sectionNum)
 	{
@@ -59,7 +63,9 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	std::cout << std::endl;
 
 	std::vector<byte> timestamp = Helper::convertToBytes(0, 4);
-	header.insert(header.end(), timestamp.begin(), timestamp.end());
+	outfile.write(reinterpret_cast<const char*>(timestamp.data()), 4);
+	
+	//header.insert(header.end(), timestamp.begin(), timestamp.end());
 
 	int totalBytesLength = 0, textSectionIndex = 0, i = 0;
 	for(const std::pair<std::string, std::vector<byte>> section : sections)
@@ -94,19 +100,28 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	int symbolTableStart = sections.size() * SECTION_HEADER_SIZE + COFF_HEADER_SIZE + totalBytesLength + relocs.size() * RELOCATION_SIZE;
 
 	std::vector<byte> symbolTableLocation = Helper::convertToBytes(symbolTableStart, 4);
-	header.insert(header.end(), symbolTableLocation.begin(), symbolTableLocation.end());
+	outfile.write(reinterpret_cast<const char*>(symbolTableLocation.data()), 4);
+	
+	//header.insert(header.end(), symbolTableLocation.begin(), symbolTableLocation.end());
 
 	std::vector<byte> symbolNum = Helper::convertToBytes((ushort)symbols.size(), 2);
-	header.insert(header.end(), symbolNum.begin(), symbolNum.end());
+	outfile.write(reinterpret_cast<const char*>(symbolNum.data()), 2);
+	
+	//header.insert(header.end(), symbolNum.begin(), symbolNum.end());
 
-	std::vector<byte> optHeaderSize = Helper::convertToBytes(0, 2);
-	header.insert(header.end(), optHeaderSize.begin(), optHeaderSize.end());
+	std::vector<byte> optHeaderSize = Helper::convertToBytes(0, 4);
+	outfile.write(reinterpret_cast<const char*>(optHeaderSize.data()), 4);
+	
+	//header.insert(header.end(), optHeaderSize.begin(), optHeaderSize.end());
 
-	std::vector<byte> flags = Helper::convertToBytes(0, 2);
-	header.insert(header.end(), flags.begin(), flags.end());
+	std::vector<byte> flags = Helper::convertToBytes(0x0401, 2);
+	outfile.write(reinterpret_cast<const char*>(flags.data()), 2);
+
+	//header.insert(header.end(), flags.begin(), flags.end());
 
 
-	output.insert(output.end(), header.begin(), header.end());
+
+	//output.insert(output.end(), header.begin(), header.end());
 
 
 #pragma endregion
@@ -162,14 +177,15 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	}
 	std::cout << std::dec << std::setfill(' ') << std::setw(0) << std::endl;
 
-	std::ofstream outfile(fileName, std::ios::out | std::ios::binary);
+
+	std::cout << std::endl;
 
 	for (size_t i = 0; i < output.size(); ++i) {
 		outfile.write(reinterpret_cast<const char*>(&output[i]), 1);
 	}
 
-	// outfile.write(reinterpret_cast<const char*>(output.data()), output.size());
-	outfile.close();
+	//outfile.write(reinterpret_cast<const char*>(output.data()), output.size());
+	//outfile.close();
 
 #pragma endregion
 }
