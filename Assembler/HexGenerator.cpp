@@ -747,6 +747,16 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 			std::cout << std::hex << std::setfill('0') << std::setw(2) << (bite.to_ulong());
 		}
 		std::cout << std::dec << std::setfill(' ') << std::setw(0) << std::endl;
+	
+
+		std::cout <<  std::endl;
+
+		for (byte bite : sectionBytes[".text"])
+		{
+			std::cout << std::hex << std::setfill('0') << std::setw(2) << (bite.to_ulong());
+		}
+		std::cout << std::dec << std::setfill(' ') << std::setw(0) << std::endl;
+
 	}
 
 	if(Globals::DEBUG)

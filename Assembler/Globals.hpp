@@ -10,6 +10,34 @@ typedef unsigned int uint;
 typedef unsigned short ushort;
 typedef std::bitset<8> byte;
 
+template <typename T>
+std::vector<byte> convertToBytes(const T& value, int sizeInBytes = 0)
+{
+
+	if(sizeInBytes == 1)
+	{
+		return { value };
+	}
+
+	std::vector<byte> bytes(sizeInBytes);
+
+	auto min = [](size_t a, size_t b)
+	{
+		return a < b ? a : b;
+	};
+
+	if (sizeInBytes == 0 || sizeof(T) <= sizeInBytes) {
+
+		sizeInBytes = min(sizeInBytes, sizeof(T));
+		std::memcpy(bytes.data(), &value, sizeInBytes);
+		return bytes;
+	}
+
+	std::memset(bytes.data(), 0, sizeInBytes);
+	std::memcpy(bytes.data() + sizeInBytes - sizeof(T), &value, sizeof(T));
+
+	return bytes;
+}
 
 /// <summary>
 /// A structure that holds symbol's data for COFF object file.
@@ -25,6 +53,51 @@ struct CoffSymbol
 	bool			isDefined;
 
 	CoffSymbol(std::string name = "", uint value = 0, ushort num = 0, ushort type = 0, byte symclass = 0, byte aux = 0, bool defined=false) : symName(name), symValue(value), sectNum(num), symType(type), symClass(symclass), numAux(aux), isDefined(defined) {}
+
+	std::vector<byte> getAsBytes()
+	{
+		std::vector<byte> res;
+		 
+		if(!isDefined)
+		{
+			// undefined external
+			symClass = 2;
+			symValue = 0;
+			sectNum = 0;
+			symType = 0;
+			numAux = 0;
+		}
+
+		// add name
+		for(int i = 0; i < 8; i++)
+		{
+			if (symName.size() > i)
+				res.push_back(symName[i]);
+			else
+				res.push_back(0);
+		}
+		res[7] = 0;
+
+
+		std::vector<byte> tmp = convertToBytes(symValue, 4);
+		res.insert(res.end(), tmp.begin(), tmp.end());
+
+		tmp = convertToBytes(sectNum, 2);
+		res.insert(res.end(), tmp.begin(), tmp.end());
+		
+		tmp = convertToBytes(symType, 2);
+		res.insert(res.end(), tmp.begin(), tmp.end());
+
+		tmp = convertToBytes(symClass, 1);
+		res.insert(res.end(), tmp.begin(), tmp.end());
+
+		tmp = convertToBytes(numAux, 1);
+		res.insert(res.end(), tmp.begin(), tmp.end());
+
+		return res;
+
+	}
+
 };
 
 /// <summary>
