@@ -40,6 +40,11 @@ namespace Helper
     {
         std::vector<byte> bytes(sizeInBytes);
 
+        if(sizeInBytes == 1)
+        {
+            return { value };
+        }
+        
         auto min = [](size_t a, size_t b)
         {
             return a < b ? a : b;

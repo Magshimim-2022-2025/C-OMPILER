@@ -7,13 +7,12 @@ int MakeCalculation(int a, int b)
 	return 2;
 }
 
-int printString(char* str)
+int printString(void)
 {
 	int counter = 0;
-	for (int i = 0; i < 13; ++i)
-	{
-		counter += str[i];
-	}
+
+	counter += 100;
+
 	return counter;
 }
 
@@ -23,5 +22,6 @@ int main(int argc, char** argv)
 	int b = 15;
 
 	a = MakeCalculation(10, 15);
-	b = printString("hello, world!");
+	b = printString();
+	return MakeCalculation(1, 3);
 }

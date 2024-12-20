@@ -537,7 +537,7 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 				{
 					temp = Helper::convertToBytes(0, sizeByte);
 					if(!Globals::findingSyms)
-						Globals::relocs.push_back(CoffRelocation { (unsigned int)currByteCount, (unsigned int)Helper::findIndexOfSymbol(sym.symName, symbols), 0 });
+						Globals::relocs.push_back(CoffRelocation { (unsigned int)currByteCount + 1, (unsigned int)Helper::findIndexOfSymbol(sym.symName, symbols), 14 });
 				}
 			}
 

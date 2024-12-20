@@ -198,8 +198,6 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 
 	for(CoffRelocation reloc : relocs)
 	{
-		reloc.type = 0x14;
-		reloc.virtAddr += 1;
 		char* RelocationPtr = (char*)(&reloc);
 		std::vector<byte> bytes(RelocationPtr, RelocationPtr + RELOCATION_SIZE);
 		
