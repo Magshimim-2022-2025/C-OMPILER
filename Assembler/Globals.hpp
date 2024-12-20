@@ -64,7 +64,7 @@ struct CoffSymbol
 			symClass = 2;
 			symValue = 0;
 			sectNum = 0;
-			symType = 0;
+			symType = 0x200;
 			numAux = 0;
 		}
 
@@ -148,4 +148,6 @@ class Globals
 		static std::vector<CoffRelocation> relocs;
 
 		static bool DEBUG;
+
+		static bool findingSyms;
 };

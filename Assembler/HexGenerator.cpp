@@ -2,6 +2,7 @@
 
 
 std::map<std::string, std::vector<TableOpcode>> HexGenerator::HexGenerator::opcodes;
+bool Globals::findingSyms;
 
 std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(void)
 {
@@ -535,7 +536,8 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 				else
 				{
 					temp = Helper::convertToBytes(0, sizeByte);
-					Globals::relocs.push_back(CoffRelocation { (unsigned int)currByteCount, (unsigned int)Helper::findIndexOfSymbol(sym.symName, symbols), 0 });
+					if(!Globals::findingSyms)
+						Globals::relocs.push_back(CoffRelocation { (unsigned int)currByteCount, (unsigned int)Helper::findIndexOfSymbol(sym.symName, symbols), 0 });
 				}
 			}
 
@@ -587,6 +589,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 	int prevCommands = 0;
 	std::string prevCommand = "";
 	bool setLastWord = false;
+	Globals::findingSyms = getLabels;
 
 	for (auto& section : sections)
 	{
