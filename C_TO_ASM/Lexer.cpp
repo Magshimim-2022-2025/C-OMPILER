@@ -72,8 +72,8 @@ std::vector<Token> Tokenizer::tokenize(std::string input)
 	{
 		auto tkn = Tokenizer::getNextToken(input, pos);
 
-		if (tkn != "")
-			tokens.emplace_back(Token(tkn));
+		if (tkn != "" && tkn != "\\n")
+			tokens.push_back(Token(tkn, Globals::line));
 	}
 
 	std::vector<std::string> conditions = { "!", "<", ">", "=" };
@@ -83,7 +83,7 @@ std::vector<Token> Tokenizer::tokenize(std::string input)
 	{
 		Token curr = tokens[i];
 
-		if (i < tokens.size() - 1 && tokens[i + 1].value == "=")
+		if (i < tokens.size() - 1 && tokens[i + 1] == "=")
 		{
 			if (Helper::vectorFind(conditions, tokens[i].value))
 			{
@@ -159,67 +159,69 @@ bool Lexer::isFloat(std::string value)
 TokenType Lexer::getTokenType(const std::string& value)
 {
 	if (value == ";")
-		return TokenType::Line_End;
+		return Line_End;
 
 	else if (value == "(")
-		return TokenType::Open_Parentheses;
+		return Open_Parentheses;
 
 	else if (value == ")")
-		return TokenType::Close_Parentheses;
+		return Close_Parentheses;
 
 	else if (value == "{")
-		return TokenType::Open_Body;
+		return Open_Body;
 
 	else if (value == "}")
-		return TokenType::Close_Body;
+		return Close_Body;
 
 	else if (Helper::vectorFind({ "while", "for" }, value))
-		return TokenType::Loop;
+		return Loop;
 
 	else if (Helper::vectorFind({ "if", "else if", "else" }, value))
-		return TokenType::Condition;
+		return Condition;
 
 	else if (value == "true" || value == "false")
-		return TokenType::Bool;
+		return Bool;
 
 	else if (Helper::vectorFind(assignmentOperators, value))
-		return TokenType::Assignment;
+		return Assignment;
 
 	else if (Helper::vectorFind(types, value))
-		return TokenType::Type;
+		return Type;
 
 	else if (Helper::vectorFind(keywords, value))
-		return TokenType::Keyword;
+		return Keyword;
 
 	else if (Helper::vectorFind(arithmeticOperators, value))
-		return TokenType::MathOp;
+		return MathOp;
 
 	else if (Helper::vectorFind(bitwiseOperators, value))
-		return TokenType::BitOp;
+		return BitOp;
 
 	else if (Helper::vectorFind(logicalOperators, value))
-		return TokenType::LogOP;
+		return LogOP;
 
 	else if (Helper::vectorFind(comparisonOperators, value))
-		return TokenType::Comparison;
+		return Comparison;
 
 	else if (Helper::stringContains(value, '"'))
-		return TokenType::String;
+		return String;
 
 	else if (Lexer::isInt(value))
-		return TokenType::Int;
+		return Int;
 
 	else if (Lexer::isFloat(value))
-		return TokenType::Float;
+		return Float;
 
 	else if (Lexer::isIdentifier(value))
-		return TokenType::Variable;
+		return Variable;
 
-	return TokenType::Unknown;
+	return Unknown;
 }
 
 std::vector<Token> Lexer::lexicalAnalize(std::string input)
 {
+	Globals::line = 0;
+
 	std::vector<Token> tokens = Tokenizer::tokenize(input);
 
 	bool isCondition = false, isShort = false;
@@ -227,9 +229,15 @@ std::vector<Token> Lexer::lexicalAnalize(std::string input)
 
 	for (size_t i = 0; i < tokens.size(); i++)
 	{
+		if (tokens[i].value == "\\n")
+		{
+			Globals::line++;
+			continue;
+		}
+
 		tokens[i].generalType = Lexer::getTokenType(tokens[i].value);
 
-		if (i + 1 < tokens.size() && tokens[i].value == "else" && tokens[i + 1].value == "if")
+		if (i + 1 < tokens.size() && tokens[i] == "else" && tokens[i + 1] == "if")
 		{
 			tokens[i].value += " " + tokens[i + 1].value;
 			tokens.erase(tokens.begin() + i + 1);
@@ -241,28 +249,28 @@ std::vector<Token> Lexer::lexicalAnalize(std::string input)
 			isCondition = true;
 		}
 
-		if (counter && tokens[i].value == "(")
+		if (counter && tokens[i] == "(")
 			parentheses++;
 
-		if (counter && tokens[i].value == ")")
+		if (counter && tokens[i] == ")")
 			parentheses--;
 
-		if (counter && tokens[i].value == ")" && parentheses == 0)
+		if (counter && tokens[i] == ")" && parentheses == 0)
 		{
 			isCondition = false;
 
-			if (i + 2 < tokens.size() && tokens[i + 1].value == "\\n" && tokens[i + 2].value != "{")
-				tokens.insert(tokens.begin() + i + 1, Token("{", TokenType::Open_Body));
+			if (i + 2 < tokens.size() && tokens[i + 1] == "\\n" && tokens[i + 2].value != "{")
+				tokens.insert(tokens.begin() + i + 1, Token("{", Globals::line, Open_Body));
 			
 			else if (i + 1 < tokens.size() && tokens[i + 1].value != "{")
-				tokens.insert(tokens.begin() + i + 1, Token("{", TokenType::Open_Body));
+				tokens.insert(tokens.begin() + i + 1, Token("{", Globals::line, Open_Body));
 
 			isShort = true;
 		}
 
-		if (isShort && tokens[i].value == ";" && !isCondition && !Helper::vectorFind({ "for", "while", "if", "else if", "else" }, tokens[i].value))
+		if (isShort && tokens[i] == ";" && !isCondition && !Helper::vectorFind({ "for", "while", "if", "else if", "else" }, tokens[i].value))
 		{
-			tokens.insert(tokens.begin() + i, counter, Token("}", TokenType::Close_Body));
+			tokens.insert(tokens.begin() + i, counter, Token("}", Globals::line, Close_Body));
 			counter = 0;
 		}
 

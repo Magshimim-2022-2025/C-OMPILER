@@ -24,15 +24,15 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 
 	switch (ttn->token.generalType)
 	{
-		case TokenType::Assignment:
+		case Assignment:
 			return "mov";
 
-		case TokenType::Variable:
-		case TokenType::Variable_Definition:
+		case Variable:
+		case Variable_Definition:
 			ret = "[esp + " + std::to_string(Globals::variables.at(ttn->token.value).second) + "]";
 			return ret;
 
-		case TokenType::Function_Definition:
+		case Function_Definition:
 			ret = "_" + ttn->token.value.substr(ttn->token.value.find(' ') + 1);
 			Globals::currentBody.push_back(ret);
 
@@ -40,26 +40,26 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 			Globals::tabs = 1;
 
 			if (ret == "_main")
-				Synthesizer::addToCurrentBody(Globals::currentBody.back(), "\tpush ebp\n\tmov ebp, esp\n\tsub esp, " + std::to_string(Globals::offset) + "\n\n");
+				Synthesizer::addToCurrentBody(Globals::currentBody.back(), "\tpush ebp\n\tmov ebp, esp\n\n\n");
 
 			
 			return ret;
 
-		case TokenType::Void:
-		case TokenType::Int:
-		case TokenType::Float:
-		case TokenType::Double:
-		case TokenType::Char:
-		case TokenType::Bool:
-		case TokenType::String:
-		case TokenType::Short:
-		case TokenType::Long:
-		case TokenType::LongLong:
-		case TokenType::LongDouble:
+		case Void:
+		case Int:
+		case Float:
+		case Double:
+		case Char:
+		case Bool:
+		case String:
+		case Short:
+		case Long:
+		case LongLong:
+		case LongDouble:
 			ret = "$" + ttn->token.value;
 			return ret;
 
-		case TokenType::Comparison:
+		case Comparison:
 			ret = ttn->token.value;
 			if (ret == "==")
 				return "je";
@@ -81,7 +81,7 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 
 			return "";
 
-		case TokenType::MathOp:
+		case MathOp:
 			ret = ttn->token.value;
 
 			if (ret == "+")
@@ -98,13 +98,13 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 
 			break;
 
-		case TokenType::Keyword:
-			if (ttn->token.value == "return")
+		case Keyword:
+			if (ttn->token == "return")
 				return "";
 
 			break;
 
-		case TokenType::Close_Body:
+		case Close_Body:
 			Globals::tabs = 0;
 
 			if (ttn->inBody())
@@ -113,8 +113,8 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 			return "}";
 			break;
 
-		case TokenType::Open_Body:
-			if (Helper::vectorFind({ TokenType::Condition, TokenType::Loop }, ttn->parent->token.generalType))
+		case Open_Body:
+			if (Helper::vectorFind({ Condition, Loop }, ttn->parent->token.generalType))
 			{
 				ret = Synthesizer::getBodyName(ttn->parent->token.value);
 				return ret;
@@ -131,11 +131,11 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 	std::string name = "";
 	switch (ttn->token.generalType)
 	{
-		case TokenType::Function_Definition:
+		case Function_Definition:
 			Synthesizer::generateOpCodes(ttn);
 			break;
 
-		case TokenType::Assignment:
+		case Assignment:
 			res = "";
 
 			first = Synthesizer::generateOpCodes(ttn->children[0]);
@@ -146,8 +146,8 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 
 			break;
 
-		case TokenType::Comparison:
-			if (ttn->parent != nullptr && ttn->parent->parent != nullptr && ttn->parent->parent->token.generalType == TokenType::Condition)
+		case Comparison:
+			if (ttn->parent != nullptr && ttn->parent->parent != nullptr && ttn->parent->parent->token == Condition)
 			{
 				first = Synthesizer::generateOpCodes(ttn->children[0]);
 				second = Synthesizer::generateOpCodes(ttn->children[1]);
@@ -165,26 +165,26 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 			}
 			break;
 
-		case TokenType::Open_Body:
-			if (Helper::vectorFind({ TokenType::Loop, TokenType::Condition }, ttn->parent->token.generalType))
+		case Open_Body:
+			if (Helper::vectorFind({ Loop, Condition }, ttn->parent->token.generalType))
 			{
 				
 			}
 			break;
 
-		case TokenType::Close_Body:
+		case Close_Body:
 			break;
 
-		case TokenType::Condition:
-			if ((ttn->token.value == "else if" || ttn->token.value == "else") && Globals::currentBody.size() > 1)
+		case Condition:
+			if ((ttn->token == "else if" || ttn->token == "else") && Globals::currentBody.size() > 1)
 				Globals::currentBody.pop_back();
 			break;
 
-		case TokenType::Keyword:
-			if (ttn->token.value == "return")
+		case Keyword:
+			if (ttn->token == "return")
 			{
 
-				res = "\tmovl eax, " + Synthesizer::generateOpCodes(ttn->children[0]) + "\n\tjmp END";
+				res = "\tmov eax, " + Synthesizer::generateOpCodes(ttn->children[0]) + "\n\tjmp END";
 
 
 				if (!ttn->inBody())
@@ -211,18 +211,18 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 
 			break;
 
-		case TokenType::Open_Parentheses:
-			if (ttn->parent != nullptr && ttn->parent->token.generalType == TokenType::Term)
+		case Open_Parentheses:
+			if (ttn->parent != nullptr && ttn->parent->token == Term)
 			{
-				if (ttn->parent->parent != nullptr && ttn->parent->parent->token.generalType == TokenType::Condition)
+				if (ttn->parent->parent != nullptr && ttn->parent->parent->token == Condition)
 				{
 					int counter = 1, j = 0;
 					for (j = 0; j < ttn->children.size(); j++)
 					{
-						if (ttn->children[j]->token.generalType == TokenType::Open_Parentheses)
+						if (ttn->children[j]->token == Open_Parentheses)
 							counter++;
 
-						if (ttn->children[j]->token.generalType == TokenType::Close_Parentheses)
+						if (ttn->children[j]->token == Close_Parentheses)
 							counter--;
 
 						if (counter == 0)

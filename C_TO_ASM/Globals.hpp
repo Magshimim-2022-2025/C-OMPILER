@@ -12,10 +12,10 @@ struct FunctionInfo
 	int stage = 1;
 	int line = 0;
 	std::vector<std::string> arguments;
-	TokenType rType = TokenType::Void;
+	TokenType rType = Void;
 	TokenTreeNode* start;
 
-	FunctionInfo(int stage = 1, int line = 0, TokenType rType = TokenType::Void, TokenTreeNode* start = nullptr) : stage(stage), rType(rType), start(start) {}
+	FunctionInfo(int stage = 1, int line = 0, TokenType rType = Void, TokenTreeNode* start = nullptr) : stage(stage), rType(rType), start(start) {}
 
 	friend std::ostream& operator<<(std::ostream& os, const FunctionInfo info)
 	{

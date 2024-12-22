@@ -22,7 +22,7 @@ int Globals::bodyCount = 0;
 
 std::vector<Token> Globals::tokens;
 
-TokenTreeNode* Globals::root = new TokenTreeNode(Token("root", TokenType::Unknown), false, 0);
+TokenTreeNode* Globals::root = new TokenTreeNode(Token("root", 0), false);
 TokenTreeNode* Globals::currentParent = root;
 
 std::map<std::string, FunctionInfo> Globals::functions;
@@ -38,8 +38,8 @@ int main(void)
 {
 	std::string path = "./Tests/entry.c";
 
-	enum Stages { Input, PreProcessor, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
-	std::vector<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser, Stages::Synthesizer };
+	enum Stages { Input, PreProcessor, Lexer, Parser2, Optimizer, Synthesizer, Assembler, Linker };
+	std::vector<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser2, Stages::Synthesizer };
 	
 
 
@@ -76,7 +76,7 @@ int main(void)
 	
 	Parser::parse();
 
-	if (Helper::vectorFind(options, Stages::Parser))
+	if (Helper::vectorFind(options, Stages::Parser2))
 	{
 		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
 

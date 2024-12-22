@@ -5,15 +5,15 @@
 #include <sstream>
 
 static std::map<TokenType, int> bytes = {
-	{ TokenType::Int, 4 },
-	{ TokenType::Float, 4 },
-	{ TokenType::Double, 8 },
-	{ TokenType::Char, 1 },
-	{ TokenType::Bool, 1 },
-	{ TokenType::Short, 2 },
-	{ TokenType::Long, 4 },
-	{ TokenType::LongLong, 8 },
-	{ TokenType::LongDouble, 8 }
+	{ Int, 4 },
+	{ Float, 4 },
+	{ Double, 8 },
+	{ Char, 1 },
+	{ Bool, 1 },
+	{ Short, 2 },
+	{ Long, 4 },
+	{ LongLong, 8 },
+	{ LongDouble, 8 }
 };
 
 static std::vector<std::string> commands = {

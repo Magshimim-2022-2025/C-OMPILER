@@ -45,35 +45,63 @@ const enum TokenType {
 };
 
 static const std::map<enum TokenType, std::string> stringTypes = {
-	{TokenType::MathOp, "Math Operation"}, {TokenType::BitOp, "Bitwise Operation"}, {TokenType::LogOP, "Logical Operation"}, {TokenType::Assignment, "Assignment"},
-	{TokenType::Variable_Definition, "Variable Definition"}, {TokenType::Variable, "Variable"}, {TokenType::Function_Definition, "Function Definition"}, {TokenType::Function_Call, "Function Call"},
-	{TokenType::Open_Parentheses, "Open Parentheses"}, {TokenType::Close_Parentheses, "Close Parentheses"}, {TokenType::Open_Body, "Open Body"}, {TokenType::Close_Body, "Close Body"}, {TokenType::Arguments, "Arguments"}, {TokenType::Open_Bracket, "Open Bracket"}, {TokenType::Close_Bracket, "Close Bracket"},
-	{TokenType::Unknown, "Unknown"}, {TokenType::Type, "Type"}, {TokenType::Line_End, "Line End"}, {TokenType::Keyword, "Keyword"}, {TokenType::Comparison, "Comparison"},
-	{TokenType::Bool, "Boolean"}, {TokenType::Char, "Character"}, {TokenType::Int, "Integer"}, {TokenType::Double, "Double"}, {TokenType::Float, "Float"}, {TokenType::Void, "Void"}, {TokenType::Struct, "Struct"}, {TokenType::String, "String"}, {TokenType::Short, "Short"}, {TokenType::Long, "Long"}, {TokenType::LongLong, "Long Long"}, {TokenType::LongDouble, "Long Double"},
-	{TokenType::Counter, "Counter"}, {TokenType::Term, "Term"}, {TokenType::Action, "Action"}, {TokenType::Loop, "Loop"}, {TokenType::Condition, "Condition"}
+	{MathOp, "Math Operation"}, {BitOp, "Bitwise Operation"}, {LogOP, "Logical Operation"}, {Assignment, "Assignment"},
+	{Variable_Definition, "Variable Definition"}, {Variable, "Variable"}, {Function_Definition, "Function Definition"}, {Function_Call, "Function Call"},
+	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
+	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
+	{Bool, "Boolean"}, {Char, "Character"}, {Int, "Integer"}, {Double, "Double"}, {Float, "Float"}, {Void, "Void"}, {Struct, "Struct"}, {String, "String"}, {Short, "Short"}, {Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
+	{Counter, "Counter"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}
+};
+
+static std::map<TokenType, int> typeByteSize = {
+	{Bool, sizeof(bool)}, {Char, sizeof(char)}, {Int, sizeof(int)},
+	{Double, sizeof(double)}, {Float, sizeof(float)}, {Void, 0},
+	{Struct, 0}, {String, sizeof(std::string)}, {Short, sizeof(short)},
+	{Long, sizeof(long)}, {LongLong, sizeof(long long)},
+	{LongDouble, sizeof(long double)}
 };
 
 const std::map<std::string, enum TokenType> strTypes = {
-	{ "bool", TokenType::Bool }, { "char", TokenType::Char },
-	{ "int", TokenType::Int }, { "double", TokenType::Double },
-	{ "float", TokenType::Float }, { "void", TokenType::Void},
-	{ "struct", TokenType::Struct}
+	{ "bool", Bool }, { "char", Char },
+	{ "int", Int }, { "double", Double },
+	{ "float", Float }, { "void", Void},
+	{ "struct", Struct}
 };
 
 // A struct which represents the stracture of a token.
 struct Token
 {
 	std::string value = "";
-	TokenType generalType = TokenType::Unknown;
-	TokenType type = TokenType::Unknown;
+	size_t line = 0;
+	TokenType generalType = Unknown;
+	TokenType type = Unknown;
 	/*
 		This function is the constructor of a token.
 		@param value - The new token's value.
 		@param type - The new token's type.
 	*/
-	Token (std::string value, TokenType generalType =TokenType::Unknown, TokenType type = TokenType::Unknown) : value(value), generalType(generalType), type(type) {}
-	Token(void) : value(""), generalType(TokenType::Unknown), type(TokenType::Unknown) {}
+	Token (std::string value, size_t line, TokenType generalType = Unknown, TokenType type = Unknown) : value(value), line(line), generalType(generalType), type(type) {}
+	Token(void) : value(""), line(0), generalType(Unknown), type(Unknown) {}
 
+	/// <summary>
+	/// This function returns if a string is the same as the Token's value
+	/// </summary>
+	/// <param name="str"></param>
+	/// <returns></returns>
+	bool operator==(const std::string& str) const
+	{
+		return this->value == str;
+	}
+
+	/// <summary>
+	/// This function returns if a type is the same as the Token's generaltype
+	/// </summary>
+	/// <param name="type"></param>
+	/// <returns></returns>
+	bool operator==(const TokenType& type) const
+	{
+		return this->generalType == type;
+	}
 	/*
 		This function returns the token as string.
 		@return The token as string.
@@ -88,7 +116,6 @@ struct Token
 class TokenTreeNode
 {
 	public:
-		int line;
 		bool isArgument;
 		Token token;
 		TokenTreeNode* parent;
@@ -100,7 +127,7 @@ class TokenTreeNode
 			@param value - The new node's token value.
 			@param isArgument - A flag which is true if is argument, else false.
 		*/
-		TokenTreeNode (Token token, bool isArgument, int line = 0) : token(token), parent(nullptr), isArgument(isArgument), line(line) {}
+		TokenTreeNode (Token token, bool isArgument) : token(token), parent(nullptr), isArgument(isArgument) {}
 
 		/*
 			This function is the constructor of the AST tree's node.
@@ -108,10 +135,11 @@ class TokenTreeNode
 		*/
 		TokenTreeNode (TokenTreeNode* ttn)
 		{
-			this->line = ttn->line;
-			this->token = Token(ttn->token.value, ttn->token.generalType);
+			this->token = ttn->token;
 			this->isArgument = ttn->isArgument;
-			this->parent = nullptr;
+			this->parent = ttn->parent;
+
+			this->deepCopy(ttn);
 		}
 
 		/*
@@ -124,6 +152,12 @@ class TokenTreeNode
 				delete child;
 		}
 
+		void deepCopy(TokenTreeNode* ttn)
+		{
+			for (auto child : ttn->children)
+				this->addChild(new TokenTreeNode(child));
+		}
+
 		/*
 			This function adds a child to the current node.
 			@param child - The new child.
@@ -134,9 +168,10 @@ class TokenTreeNode
 			{
 				child->parent = this;
 
+				if (child->token == Line_End)
 				switch (child->token.generalType)
 				{
-					case TokenType::Line_End:
+					case Line_End:
 						return;
 
 					default:
@@ -157,7 +192,7 @@ class TokenTreeNode
 			if (ttn == nullptr || ttn->parent == nullptr)
 				return false;
 
-			if (ttn->token.generalType == TokenType::Open_Body && Helper::vectorFind({ TokenType::Loop, TokenType::Condition },ttn->parent->token.generalType))
+			if (ttn->token == Open_Body && Helper::vectorFind({ Loop, Condition },ttn->parent->token.generalType))
 				return true;
 
 			return inBody(ttn->parent);
