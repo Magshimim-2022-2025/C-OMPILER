@@ -126,6 +126,7 @@ void Operand::ParseOperandType(std::map<std::string, int>& labels, std::map<std:
 	else if (this->_content.find("OFFSET FLAT:") != std::string::npos)
 	{
 		this->_type = "imm32";
+		this->isSpecial = true;
 		std::string label = this->_content.substr(12);
 
 		if (labels.find(label) != labels.end())

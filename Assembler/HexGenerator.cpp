@@ -537,7 +537,7 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 				{
 					temp = Helper::convertToBytes(0, sizeByte);
 					if(!Globals::findingSyms)
-						Globals::relocs.push_back(CoffRelocation { (unsigned int)currByteCount + 1, (unsigned int)Helper::findIndexOfSymbol(sym.symName, symbols), 14 });
+						Globals::relocs.push_back(CoffRelocation { (unsigned int)currByteCount + 1, (unsigned int)Helper::findIndexOfSymbol(sym.symName, symbols), 0x14 });
 				}
 			}
 
@@ -549,8 +549,17 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 
 		else if(opcode.operands[i]._type.starts_with("imm") && Helper::isNumber(opcode.operands[i]._content))
 		{
-			std::vector<byte> temp = Helper::convertToBytes(std::stoi(opcode.operands[i]._content), std::stoi(opcode.operands[i]._type.substr(3)) / 8);
+
+			std::cout << "immediate size : " << opcode.operands[i]._content << std::endl;
+
+			std::vector<byte> temp = Helper::convertToBytes(std::stoi(opcode.operands[i]._content), (std::stoi(opcode.operands[i]._type.substr(3)) / 8) == 2 ? 4 : (std::stoi(opcode.operands[i]._type.substr(3)) / 8));
 			bytes.insert(bytes.end(), temp.begin(), temp.end());
+
+			std::cout << "size of temp array is " << temp.size() << std::endl;
+
+
+			if (opcode.operands[i].isSpecial && !getLabels)
+				Globals::relocs.push_back(CoffRelocation{ (unsigned int)currByteCount+3, 0, 0x6 });
 		}
 
 		else if (isRegister1 && isRegister2)

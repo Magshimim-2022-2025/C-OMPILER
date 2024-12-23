@@ -47,6 +47,15 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 
 	std::map<std::string, CoffSymbol> tempSymbols(symbols.begin(), symbols.end());
 
+
+	ushort offset = 0;
+	for (std::pair <std::string, std::vector<byte>> sect : sections)
+	{
+		tempSymbols[sect.first] = CoffSymbol{ sect.first, 0, offset++, 0, 3, 0, true };
+	}
+
+
+	
 #pragma region creating the file header
 
 	std::vector<byte> a = Helper::convertToBytes((ushort)332, 2);
@@ -143,7 +152,7 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	
 	//header.insert(header.end(), symbolTableLocation.begin(), symbolTableLocation.end());
 
-	std::vector<byte> symbolNum = Helper::convertToBytes((ushort)symbols.size(), 2);
+	std::vector<byte> symbolNum = Helper::convertToBytes((ushort)tempSymbols.size(), 2);
 	outfile.write(reinterpret_cast<const char*>(symbolNum.data()), 2);
 	
 	//header.insert(header.end(), symbolNum.begin(), symbolNum.end());
@@ -198,6 +207,19 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 
 	for(CoffRelocation reloc : relocs)
 	{
+
+		if(reloc.type == 6)
+		{
+			reloc.SymInx = (unsigned int)Helper::findIndexOfSymbol(".rdata", tempSymbols);
+		}
+		else
+		{
+			auto tmp = symbols.begin();
+			std::advance(tmp, reloc.SymInx);
+
+			reloc.SymInx = Helper::findIndexOfSymbol(tmp->first, tempSymbols);
+		}
+		
 		char* RelocationPtr = (char*)(&reloc);
 		std::vector<byte> bytes(RelocationPtr, RelocationPtr + RELOCATION_SIZE);
 		
@@ -217,12 +239,7 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 
 #pragma region appending symbols
 
-	//ushort offset = 0;
-	//for(std::pair <std::string, std::vector<byte>> sect : sections)
-	//{
-	//	tempSymbols[sect.first] = CoffSymbol{sect.first, 0, offset++, 0, 3, 0, true};
-	//}
-	
+
 	for (std::pair<std::string, CoffSymbol> sym : tempSymbols)
 	{
 

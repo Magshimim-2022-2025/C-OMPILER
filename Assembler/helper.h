@@ -38,6 +38,9 @@ namespace Helper
     template <typename T>
     std::vector<byte> convertToBytes(const T& value, int sizeInBytes = 0)
     {
+
+        std::cout << "the value passed to the function is " << value << std::endl;
+
         std::vector<byte> bytes(sizeInBytes);
 
         if(sizeInBytes == 1)
@@ -54,12 +57,21 @@ namespace Helper
 
             sizeInBytes = min(sizeInBytes, sizeof(T));
             std::memcpy(bytes.data(), &value, sizeInBytes);
+
+            // the tempest of fixes
+            if(value < 0 && value > -255)
+            {
+                for(int i = 0; i < 3; i++)
+                {
+                    bytes[1 + i] = 255;
+                }
+            }
             return bytes;
         }
 
         std::memset(bytes.data(), 0, sizeInBytes);
         std::memcpy(bytes.data() + sizeInBytes - sizeof(T), &value, sizeof(T));
-
+        
         return bytes;
     }
 
