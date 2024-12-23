@@ -42,13 +42,16 @@ void Parser::parse(size_t from, size_t to)
 			{
 				Globals::currentParent = Globals::currentParent->parent;
 
-				if (Helper::vectorFind({ Condition, Loop, LogOP, MathOp, BitOp}, Globals::currentParent->token.generalType))
+				if (Helper::vectorFind({ Condition, Loop, LogOP, MathOp, BitOp }, Globals::currentParent->token.generalType))
 					Globals::currentParent = Globals::currentParent->parent;
 			}
 		}
 
 		else if (Parser::handleDefinition(i) || Parser::handleCall(i) || Parser::handleOperand(i))
 			continue;
+
+		else if (Globals::tokens[i] == Comparison)
+			Parser::handleComparison(i);
 
 		else if (Globals::tokens[i] == Assignment)
 			Parser::handleAssignment(i);
@@ -150,13 +153,37 @@ void Parser::handleAssignment(size_t& i)
 	Globals::currentParent = child;
 
 	int j = i + 1;
-	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOp, BitOp, LogOP ,Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble }, Globals::tokens[j].generalType))
+	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOp, BitOp, LogOP ,Value }, Globals::tokens[j].generalType))
 		j++;
 
 	Parser::parse(i + 1, j);
 	i = j;
 
 	Globals::currentParent = child->parent;
+}
+
+void Parser::handleComparison(size_t& i)
+{
+	TokenTreeNode* parent = Globals::currentParent;
+	TokenTreeNode* child = new TokenTreeNode(Globals::tokens[i], false);
+	TokenTreeNode* before = parent->children.back();
+
+	parent->children.pop_back();
+	child->addChild(before);
+
+	parent->addChild(child);
+
+	Globals::currentParent = child;
+
+	int j = i + 1;
+	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOp, BitOp, LogOP, Variable, Value }, Globals::tokens[j].generalType))
+		j++;
+
+	i += 1;
+	Parser::parse(i, j);
+	i = j;
+
+	Globals::currentParent = parent;
 }
 
 void Parser::handleCondition(size_t& i)
@@ -169,9 +196,11 @@ void Parser::handleCondition(size_t& i)
 	Globals::currentParent->addChild(child);
 	Globals::currentParent = child;
 
-	i += 2;
+	i += 1;
+
 	Parser::handleParentheses(i);
 	Globals::currentParent = child->parent;
+	i--;
 }
 
 void Parser::checkParentheses(TokenTreeNode* currentParent)
@@ -183,13 +212,29 @@ void Parser::checkParentheses(TokenTreeNode* currentParent)
 	{
 		Parser::checkParentheses(currentParent->children[i]);
 
-		if (currentParent->children.back()->token == Close_Parentheses && currentParent->token == Open_Parentheses && currentParent->children.size() == 2)
+
+		if (currentParent->children[i]->token == Open_Parentheses)
 		{
-			TokenTreeNode* temp = currentParent->children.front();
+			TokenTreeNode* open = currentParent->children[i];
+
+			if (open->children.size() == 2 || open->children.size() == 1 && open->children.front()->token != Close_Parentheses)
+			{
+				TokenTreeNode* front = new TokenTreeNode(open->children.front());
+				delete currentParent->children[i];
+				currentParent->children[i] = front;
+			}
+
+			else if (open->children.size() == 1 && open->children.front()->token == Close_Parentheses || open->children.empty())
+			{
+				delete currentParent->children[i];
+				currentParent->children.erase(currentParent->children.begin() + i);
+			}
+		}
+
+		if (currentParent->token != Open_Parentheses && !currentParent->children.empty() && currentParent->children.back()->token == Close_Parentheses)
+		{
 			delete currentParent->children.back();
 			currentParent->children.pop_back();
-
-			current
 		}
 	}
 }
@@ -216,6 +261,8 @@ bool Parser::handleParentheses(size_t& i)
 
 	Parser::parse(i, j);
 	i = j;
+
+	Parser::checkParentheses(Globals::root);
 
 	return true;
 }

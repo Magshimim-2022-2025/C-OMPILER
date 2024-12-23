@@ -36,7 +36,7 @@ static const std::vector<std::string> assignmentOperators = { "=", "+=", "-=", "
 
 // An enum which holds all possible token types as indexes.
 const enum TokenType {
-	MathOp, BitOp, LogOP, Assignment,
+	MathOp, BitOp, LogOP, Assignment, Value,
 	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
@@ -45,7 +45,7 @@ const enum TokenType {
 };
 
 static const std::map<enum TokenType, std::string> stringTypes = {
-	{MathOp, "Math Operation"}, {BitOp, "Bitwise Operation"}, {LogOP, "Logical Operation"}, {Assignment, "Assignment"},
+	{MathOp, "Math Operation"}, {BitOp, "Bitwise Operation"}, {LogOP, "Logical Operation"}, {Assignment, "Assignment"}, {Value, "Value"},
 	{Variable_Definition, "Variable Definition"}, {Variable, "Variable"}, {Function_Definition, "Function Definition"}, {Function_Call, "Function Call"},
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},

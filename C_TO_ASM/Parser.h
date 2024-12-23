@@ -2,7 +2,7 @@
 
 #include "Tokens.hpp"
 
-static class Parser
+class Parser
 {
 	public:
 		static void parse(size_t from = 0, size_t to = -1);
@@ -12,6 +12,8 @@ static class Parser
 		static void handleArguments(size_t& i);
 
 		static void handleAssignment(size_t& i);
+		static void handleComparison(size_t& i);
+
 		static void handleCondition(size_t& i);
 
 		static void checkParentheses(TokenTreeNode* currentParent);

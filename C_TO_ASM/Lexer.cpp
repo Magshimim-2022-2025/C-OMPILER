@@ -203,14 +203,8 @@ TokenType Lexer::getTokenType(const std::string& value)
 	else if (Helper::vectorFind(comparisonOperators, value))
 		return Comparison;
 
-	else if (Helper::stringContains(value, '"'))
-		return String;
-
-	else if (Lexer::isInt(value))
-		return Int;
-
-	else if (Lexer::isFloat(value))
-		return Float;
+	else if (Helper::stringContains(value, '"') || Lexer::isInt(value) || Lexer::isFloat(value))
+		return Value;
 
 	else if (Lexer::isIdentifier(value))
 		return Variable;
@@ -236,6 +230,18 @@ std::vector<Token> Lexer::lexicalAnalize(std::string input)
 		}
 
 		tokens[i].generalType = Lexer::getTokenType(tokens[i].value);
+
+		if (Helper::vectorFind({ Value, Variable, Variable_Definition }, tokens[i].generalType))
+		{
+			 if (Helper::stringContains(tokens[i].value, '"'))
+				 tokens[i].type = String;
+
+			else if (Lexer::isInt(tokens[i].value))
+				 tokens[i].type = Int;
+
+			else if (Lexer::isFloat(tokens[i].value))
+				 tokens[i].type = Float;
+		}
 
 		if (i + 1 < tokens.size() && tokens[i] == "else" && tokens[i + 1] == "if")
 		{
