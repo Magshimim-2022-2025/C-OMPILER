@@ -12,5 +12,9 @@ class Preprocessor
 			@return The preprocessed file's content.
 		*/
 		static std::deque<std::string> preparse(std::deque<std::string> lines);
+
+	private:
+		static bool canBeMacro(const std::string& str, size_t pos);
+		static std::string replaceMacro(std::string str, std::string name, std::string value);
 };
 

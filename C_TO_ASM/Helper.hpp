@@ -5,6 +5,7 @@
 #include <deque>
 #include <algorithm>
 #include <fstream>
+#include <sstream>
 
 // A namespace to organize all usefull functions.
 namespace Helper
@@ -109,5 +110,27 @@ namespace Helper
 		file.close();
 
 		return lines;
+	}
+
+	static std::deque<std::string> wordsInString(std::string str)
+	{
+		std::stringstream ss(str);
+		std::deque<std::string> words;
+		std::string word;
+
+		while (ss >> word)
+			words.push_back(word);
+
+		return words;
+	}
+
+	static std::string wordsToString(const std::deque<std::string>& words)
+	{
+		std::string str = "";
+
+		for (const std::string& word : words)
+			str += word + " ";
+
+		return str;
 	}
 }

@@ -159,14 +159,15 @@ void Parser::handleAssignment(size_t& i)
 
 	Globals::currentParent = child;
 
-	int j = i + 1;
-	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOp, BitOp, LogOP ,Value }, Globals::tokens[j].generalType))
+	size_t j = i + 1;
+	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOp, BitOp, LogOP ,Value, Variable }, Globals::tokens[j].generalType))
 		j++;
 
-	Parser::generateAST(i + 1, j);
+	Parser::generateAST(i + 1, j + 1);
 	i = j;
 
 	Globals::currentParent = child->parent;
+	Globals::root->printTree();
 }
 
 void Parser::handleComparison(size_t& i)
@@ -182,8 +183,8 @@ void Parser::handleComparison(size_t& i)
 
 	Globals::currentParent = child;
 
-	int j = i + 1;
-	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOp, BitOp, LogOP, Variable, Value }, Globals::tokens[j].generalType))
+	size_t j = i + 1;
+	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOp, BitOp, Variable, Value, Variable }, Globals::tokens[j].generalType))
 		j++;
 
 	i += 1;
@@ -191,6 +192,8 @@ void Parser::handleComparison(size_t& i)
 	i = j;
 
 	Globals::currentParent = parent;
+
+	i--;
 }
 
 void Parser::handleCondition(size_t& i)
@@ -217,7 +220,7 @@ bool Parser::handleParentheses(size_t& i)
 
 	int counter = 1;
 
-	int j = 0;
+	size_t j = 0;
 	for (j = i + 1; j < Globals::tokens.size() && counter != 0; j++)
 	{
 		if (Globals::tokens[j] == Open_Parentheses)
@@ -270,6 +273,9 @@ bool Parser::handleOperand(size_t& i)
 	if (!Helper::vectorFind({ "||", "&&" }, Globals::tokens[i].value))
 		return false;
 
+	while (!Helper::vectorFind({ Term, Open_Parentheses, Open_Body }, Globals::currentParent->token.generalType))
+		Globals::currentParent = Globals::currentParent->parent;
+
 	TokenTreeNode* temp = Globals::currentParent->children[0];
 	Globals::currentParent->children.pop_back();
 
@@ -287,6 +293,7 @@ void Parser::finalCorrections(void)
 {
 	Parser::correctParentheses(Globals::root);
 	Parser::correctOperands(Globals::root);
+	//Parser::correctParrents(Globals::root);
 }
 
 void Parser::correctParentheses(TokenTreeNode* currentParent)
@@ -354,7 +361,7 @@ void Parser::correctAnd(TokenTreeNode* currentParent, size_t i)
 
 	delete currentParent->children[i];
 
-	first->parent = currentParent->children[i];
+	first->parent = currentParent;
 	currentParent->children[i] = first;
 
 	if (currentParent->token == Term)

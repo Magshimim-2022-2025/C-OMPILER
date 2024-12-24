@@ -6,6 +6,8 @@
 #include <regex>
 #include <sstream>
 
+static std::map<std::string, std::string> macros;
+
 std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 {
 	std::deque<std::string> included;
@@ -13,14 +15,20 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 
 	for (size_t i = 0; i < lines.size(); ++i)
 	{
-		if (lines[i].find("#define") != std::string::npos)
+		std::deque<std::string> words = Helper::wordsInString(lines[i]);
+		
+		for (const std::pair<std::string, std::string>& pair : macros)
 		{
-			size_t pos = lines[i].find(' ');
-			std::string key = lines[i].substr(pos + 1, lines[i].find(' ', pos + 1) - pos - 1);
-			std::string value = lines[i].substr(lines[i].find_last_of(' ') + 1);
+			lines[i] = Preprocessor::replaceMacro(lines[i], pair.first, pair.second);
+		}
 
-			for (std::string l : lines)
-				l = std::regex_replace(l, std::regex(key), value);
+		if (!words.empty() && words[0] == "#define")
+		{
+			words.pop_front();
+			std::string name = words[0];
+			words.pop_front();
+
+			macros[name] = Helper::wordsToString(words);
 
 			lines[i] = "";
 		}
@@ -51,4 +59,24 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 	}
 
 	return lines;
+}
+
+bool Preprocessor::canBeMacro(const std::string& str, size_t pos)
+{
+	return (pos == 0 || pos - 1 >= 0 && !std::isalnum(str[pos - 1]) && str[pos - 1] != '_') &&
+		(pos == str.size() - 1 || pos + 1 < str.size() && !std::isalnum(str[pos + 1]) && str[pos + 1] != '_');
+}
+
+std::string Preprocessor::replaceMacro(std::string str, std::string name, std::string value)
+{
+	size_t pos = 0;
+	while ((pos = str.find(name, pos)) != std::string::npos)
+	{
+		if (Preprocessor::canBeMacro(str, pos))
+			str.replace(pos, name.length(), value);
+
+		pos += name.length();
+	}
+
+	return str;
 }

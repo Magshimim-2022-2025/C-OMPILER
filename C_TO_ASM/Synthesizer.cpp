@@ -234,7 +234,6 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 
 	for (int j = 0; j < ttn->children.size(); j++)
 		Synthesizer::generateOutput(ttn->children[j], j);
-
 }
 
 std::string Synthesizer::synthesize()
