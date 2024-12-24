@@ -256,7 +256,7 @@ std::string Synthesizer::synthesize()
 		Globals::bodies[key] = value;
 	}
 
-	for (auto& var : Globals::bodies)
+	for (std::pair<std::string, std::string> var : Globals::bodies)
 		output += var.first + ":\n" + var.second + "\n";
 
 	return output;

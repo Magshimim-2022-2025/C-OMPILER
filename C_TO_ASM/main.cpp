@@ -20,17 +20,17 @@ int Globals::tabs = 0;
 int Globals::offset = 0;
 int Globals::bodyCount = 0;
 
-std::vector<Token> Globals::tokens;
+std::deque<Token> Globals::tokens;
 
 TokenTreeNode* Globals::root = new TokenTreeNode(Token("root", 0), false);
 TokenTreeNode* Globals::currentParent = root;
 
 std::map<std::string, FunctionInfo> Globals::functions;
-std::vector<std::string> Globals::errors;
+std::deque<std::string> Globals::errors;
 
 
-std::vector<std::string> Globals::currentBody;
-std::vector<std::string> Globals::conditionsList;
+std::deque<std::string> Globals::currentBody;
+std::deque<std::string> Globals::conditionsList;
 std::map<std::string, std::string> Globals::bodies;
 std::map<std::string, std::pair<TokenType, int>> Globals::variables;
 
@@ -39,7 +39,7 @@ int main(void)
 	std::string path = "./Tests/entry.c";
 
 	enum Stages { Input, PreProcessor, Lexer, Parser2, Optimizer, Synthesizer, Assembler, Linker };
-	std::vector<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser2, Stages::Synthesizer };
+	std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser2, Stages::Synthesizer };
 	
 
 
@@ -49,7 +49,7 @@ int main(void)
 		std::cout << Helper::fileReader(path) << std::endl << std::endl;
 	}
 
-	std::vector<std::string> res = Preprocessor::preparse(Helper::fileReaderLines(path));
+	std::deque<std::string> res = Preprocessor::preparse(Helper::fileReaderLines(path));
 
 	if (Helper::vectorFind(options, Stages::PreProcessor))
 	{
@@ -62,7 +62,7 @@ int main(void)
 	}
 	
 	std::string resStr = "";
-	for (auto& line : res)
+	for (const std::string& line : res)
 		resStr += line + "\n";
 
 	Globals::tokens = Lexer::lexicalAnalize(resStr);
@@ -85,7 +85,7 @@ int main(void)
 
 		std::cout << std::endl;
 
-		for (auto& it : Globals::variables)
+		for (std::pair<std::string, std::pair<TokenType, int>> it : Globals::variables)
 			std::cout << it.first << ": (" << stringTypes.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
 
 		std::cout << std::endl;

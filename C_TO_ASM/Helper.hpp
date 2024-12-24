@@ -2,7 +2,7 @@
 
 #include <iostream>
 #include <string>
-#include <vector>
+#include <deque>
 #include <algorithm>
 #include <fstream>
 
@@ -34,7 +34,7 @@ namespace Helper
 		@param vec - The generic vector to print.
 	*/
 	template <typename T>
-	static void vectorPrint(const std::vector<T> vec, bool newLine = false, std::string colour = "\033[0m")
+	static void vectorPrint(const std::deque<T> vec, bool newLine = false, std::string colour = "\033[0m")
 	{
 		if (vec.empty())
 		{
@@ -70,7 +70,7 @@ namespace Helper
 		@return true / false.
 	*/
 	template <typename T>
-	static bool vectorFind(const std::vector<T> vec, T val)
+	static bool vectorFind(const std::deque<T> vec, T val)
 	{
 		return std::find(vec.begin(), vec.end(), val) != vec.end();
 	}
@@ -93,14 +93,14 @@ namespace Helper
 		return lines;
 	}
 
-	static std::vector<std::string> fileReaderLines(const std::string& path)
+	static std::deque<std::string> fileReaderLines(const std::string& path)
 	{
 		std::ifstream file(path);
 
 		if (!file.is_open())
 			throw std::runtime_error("Couldn't find file in " + path);
 
-		std::vector<std::string> lines;
+		std::deque<std::string> lines;
 		std::string line = "";
 
 		while (std::getline(file, line))

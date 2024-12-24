@@ -4,14 +4,14 @@
 
 #include <iostream>
 #include <string>
-#include <vector>
+#include <deque>
 #include <map>
 
 struct FunctionInfo
 {
 	int stage = 1;
 	int line = 0;
-	std::vector<std::string> arguments;
+	std::deque<std::string> arguments;
 	TokenType rType = Void;
 	TokenTreeNode* start;
 
@@ -38,16 +38,16 @@ class Globals
 		static int offset;
 		static int bodyCount;
 
-		static std::vector<Token> tokens;
+		static std::deque<Token> tokens;
 
 		static TokenTreeNode* root;
 		static TokenTreeNode* currentParent;
 
 		static std::map<std::string, FunctionInfo> functions;
-		static std::vector<std::string> errors;
+		static std::deque<std::string> errors;
 
-		static std::vector<std::string> currentBody;
-		static std::vector<std::string> conditionsList;
+		static std::deque<std::string> currentBody;
+		static std::deque<std::string> conditionsList;
 		static std::map<std::string, std::string> bodies;
 		static std::map<std::string, std::pair<TokenType, int>> variables;
 };

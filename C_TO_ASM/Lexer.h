@@ -29,7 +29,7 @@ class Tokenizer
 			@param input - The file's content.
 			@return A vector of all tokens in file.
 		*/
-		static std::vector<Token> tokenize(std::string input);
+		static std::deque<Token> tokenize(std::string input);
 };
 
 //	This class represents the lexer stage (lexical anlysis).
@@ -94,6 +94,6 @@ class Lexer
 		static TokenType getTokenType(const std::string& value);
 
 	public:
-		static std::vector<Token> lexicalAnalize(std::string input);
+		static std::deque<Token> lexicalAnalize(std::string input);
 };
 

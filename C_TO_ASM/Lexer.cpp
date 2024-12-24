@@ -55,29 +55,29 @@ std::string Tokenizer::getNextToken(std::string input, int& pos)
 }
 
 
-std::vector<Token> Tokenizer::tokenize(std::string input)
+std::deque<Token> Tokenizer::tokenize(std::string input)
 {
 	int pos = 0;
 
-	std::vector<std::string> words;
+	std::deque<std::string> words;
 	std::istringstream stream(input);
 	std::string word;
 
 	while (stream >> word)
 		words.push_back(word);
 
-	std::vector<Token> tokens;
+	std::deque<Token> tokens;
 
 	while (Tokenizer::hasNext(input, pos))
 	{
-		auto tkn = Tokenizer::getNextToken(input, pos);
+		std::string tkn = Tokenizer::getNextToken(input, pos);
 
 		if (tkn != "" && tkn != "\\n")
 			tokens.push_back(Token(tkn, Globals::line));
 	}
 
-	std::vector<std::string> conditions = { "!", "<", ">", "=" };
-	std::vector<Token> newTokens;
+	std::deque<std::string> conditions = { "!", "<", ">", "=" };
+	std::deque<Token> newTokens;
 
 	for (size_t i = 0; i < tokens.size(); ++i)
 	{
@@ -212,11 +212,11 @@ TokenType Lexer::getTokenType(const std::string& value)
 	return Unknown;
 }
 
-std::vector<Token> Lexer::lexicalAnalize(std::string input)
+std::deque<Token> Lexer::lexicalAnalize(std::string input)
 {
 	Globals::line = 0;
 
-	std::vector<Token> tokens = Tokenizer::tokenize(input);
+	std::deque<Token> tokens = Tokenizer::tokenize(input);
 
 	bool isCondition = false, isShort = false;
 	int parentheses = 0, counter = 0;

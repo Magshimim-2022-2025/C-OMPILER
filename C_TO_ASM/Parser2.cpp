@@ -6,7 +6,7 @@ void Parser2::handleIfParentheses(TokenTreeNode* currentParent)
 {
 	if (currentParent != nullptr)
 	{
-		std::vector<TokenTreeNode*>& children = currentParent->children;
+		std::deque<TokenTreeNode*>& children = currentParent->children;
 
 		if (!children.empty() && children.back()->token == Close_Parentheses && !Helper::vectorFind({Open_Parentheses, Unknown}, currentParent->token.generalType))
 		{
@@ -20,7 +20,7 @@ void Parser2::handleIfParentheses(TokenTreeNode* currentParent)
 
 			if (children[i]->token == Open_Parentheses)
 			{
-				std::vector<TokenTreeNode*>& parChildren = children[i]->children;
+				std::deque<TokenTreeNode*>& parChildren = children[i]->children;
 
 				if (parChildren.size() == 2 && parChildren.back()->token == Close_Parentheses)
 				{
@@ -145,7 +145,7 @@ bool Parser2::handleIfBody(size_t& i)
 			std::string name = Globals::currentParent->parent->token.value;
 
 			if (Globals::currentParent->token == Arguments && Globals::currentParent->parent != nullptr && Globals::currentParent->parent->token == Function_Definition)
-				for (auto& it : Globals::currentParent->children)
+				for (TokenTreeNode* it : Globals::currentParent->children)
 					Globals::functions.at(name.substr(name.find(' ') + 1)).arguments.push_back(it->token.value);
 
 			Globals::currentParent = Globals::currentParent->parent;
@@ -337,7 +337,7 @@ void Parser2::parse(size_t from, size_t to)
 	int endPart = 0;
 	int tempParentheses = 0;
 
-	std::vector<std::string> twoChildren = operators;
+	std::deque<std::string> twoChildren = operators;
 	twoChildren.insert(twoChildren.end(), comparisonOperators.begin(), comparisonOperators.end());
 	twoChildren.insert(twoChildren.end(), logicalOperators.begin(), logicalOperators.end());
 	twoChildren.insert(twoChildren.end(), assignmentOperators.begin(), assignmentOperators.end());
@@ -517,7 +517,7 @@ void Parser2::parse(size_t from, size_t to)
 	if (from == 0)
 		Parser2::handleIfParentheses(Globals::root);
 
-	for (auto& it : Globals::functions)
+	for (std::pair<std::string, FunctionInfo> it : Globals::functions)
 		if (it.second.stage == 1)
 			Globals::errors.push_back("Line " + std::to_string(it.second.line) + ": Coudld not find \"" + it.first + "\"'s body");
 }

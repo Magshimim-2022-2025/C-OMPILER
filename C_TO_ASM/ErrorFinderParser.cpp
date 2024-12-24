@@ -21,7 +21,7 @@ TokenType ErrorFinderParser::findOprtatorType(TokenTreeNode* tempParent)
 
 void ErrorFinderParser::findErrors(TokenTreeNode* tempParent)
 {
-	for (auto* child : tempParent->children)
+	for (TokenTreeNode* child : tempParent->children)
 	{
 		ErrorFinderParser::findErrors(child);
 
@@ -79,7 +79,7 @@ void ErrorFinderParser::countParenthesis(void)
 	Globals::curledParentheses = 0;
 	Globals::brakets = 0;
 
-	for (auto& token : Globals::tokens)
+	for (const Token& token : Globals::tokens)
 	{
 		switch (token.generalType)
 		{

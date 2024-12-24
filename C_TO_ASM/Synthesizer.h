@@ -16,7 +16,7 @@ static std::map<TokenType, int> bytes = {
 	{ LongDouble, 8 }
 };
 
-static std::vector<std::string> commands = {
+static std::deque<std::string> commands = {
 	"movl", "pushl", "popl", "leal", "xchgl", "addl", "subl", "imull", "idivl", "adcl", "sbbl", "andl", "orl", "xorl", "notl", "shll", "shrl", "cmpl", "testl", "jmpl", "je", "jne", "jgl", "jll", "call", "ret", "movsb", "movsw", "repe"
 };
 
