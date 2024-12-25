@@ -167,7 +167,6 @@ void Parser::handleAssignment(size_t& i)
 	i = j;
 
 	Globals::currentParent = child->parent;
-	Globals::root->printTree();
 }
 
 void Parser::handleComparison(size_t& i)
@@ -292,8 +291,11 @@ bool Parser::handleOperand(size_t& i)
 void Parser::finalCorrections(void)
 {
 	Parser::correctParentheses(Globals::root);
+
 	Parser::correctOperands(Globals::root);
-	//Parser::correctParrents(Globals::root);
+	Parser::correctOperands(Globals::root);	//	Doing it again because when fixing operands it continues from the last part which skips on the first condition
+
+	Parser::correctParents(Globals::root);
 }
 
 void Parser::correctParentheses(TokenTreeNode* currentParent)
@@ -342,11 +344,10 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 				Parser::correctAnd(currentParent, i);
 
 			else if (currentParent->children[i]->token == "||")
-				Parser::correctOr(currentParent);
+				Parser::correctOr(currentParent, i);
 		}
 
 		Parser::correctOperands(currentParent->children[i]);
-
 	}
 }
 
@@ -393,6 +394,50 @@ void Parser::correctAnd(TokenTreeNode* currentParent, size_t i)
 	}
 }
 
-void Parser::correctOr(TokenTreeNode* currentParent)
+void Parser::correctOr(TokenTreeNode* currentParent, size_t i)
 {
+	if (currentParent->children[i]->children.size() < 2)
+		return;
+
+
+	TokenTreeNode* first = new TokenTreeNode(currentParent->children[i]->children[0]);
+	TokenTreeNode* second = new TokenTreeNode(currentParent->children[i]->children[1]);
+
+	delete currentParent->children[i];
+
+	currentParent->children[i] = first;
+	first->parent = currentParent;
+
+	if (currentParent->token == Term)
+	{
+		TokenTreeNode* body = new TokenTreeNode(currentParent->parent->children[1]);
+		size_t index = currentParent->parent->i;;
+
+		currentParent = currentParent->parent->parent;
+
+		TokenTreeNode* child = new TokenTreeNode(Token("else if", currentParent->token.line, Condition), false);
+		currentParent->parent = currentParent;
+		currentParent->children.insert(currentParent->children.begin() + index + 1, child);
+		currentParent = child;
+
+		child = new TokenTreeNode(Token("", currentParent->token.line, Term), false);
+		currentParent->addChild(child);
+		child->addChild(second);
+
+		currentParent->addChild(body);
+
+		TokenTreeNode* startBody = body->parent;
+
+		child = new TokenTreeNode(Token("}", currentParent->token.line, Close_Body), false);
+		startBody->addChild(child);
+	}
+}
+
+void Parser::correctParents(TokenTreeNode* currentParent)
+{
+	for (TokenTreeNode* child : currentParent->children)
+	{
+		child->parent = currentParent;
+		Parser::correctParents(child);
+	}
 }
