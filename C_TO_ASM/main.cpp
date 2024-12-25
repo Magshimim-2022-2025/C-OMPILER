@@ -1,4 +1,5 @@
 #include "Preprocessor.h"
+#include "Tokenizer.h"
 #include "Lexer.h"
 #include "Parser.h"
 #include "Synthesizer.h"
@@ -40,8 +41,6 @@ int main(void)
 
 	enum Stages { Input, PreProcessor, Lexer, Parser2, Optimizer, Synthesizer, Assembler, Linker };
 	std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser2, Stages::Synthesizer };
-	
-
 
 	if (Helper::vectorFind(options, Stages::Input))
 	{
@@ -65,7 +64,9 @@ int main(void)
 	for (const std::string& line : res)
 		resStr += line + "\n";
 
-	Globals::tokens = Lexer::lexicalAnalize(resStr);
+	std::deque<Token> tokens = Tokenizer::tokenize(resStr);
+
+	Globals::tokens = Lexer::lexicalAnalize(tokens);
 
 	if (Helper::vectorFind(options, Stages::Lexer))
 	{

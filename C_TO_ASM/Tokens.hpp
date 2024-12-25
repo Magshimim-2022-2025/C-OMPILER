@@ -1,5 +1,4 @@
 #pragma once
-
 #include "Helper.hpp"
 
 #include <iostream>

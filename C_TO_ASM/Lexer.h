@@ -1,99 +1,20 @@
 #pragma once
-
 #include "Globals.hpp"
 
-// A class which represents the tokenization stage (Lexer's first operation) in colpilation process.
-class Tokenizer
-{
-	private:
-		/*
-		This function checks if there is another token after the current.
-		@param input - The file's content.
-		@param pos - The current position.
-		@return true / false.
-	*/
-		static bool hasNext(std::string input, int pos) { return pos < input.length(); }
-
-		/*
-			This function returns the next token if exists.
-			@param input - The file's content.
-			@param pos - The current position.
-			@return The next token / "".
-		*/
-		static std::string getNextToken(std::string input, int& pos);
-
-
-	public:
-		/*
-			This function returns all tokens inside a file.
-			@param input - The file's content.
-			@return A vector of all tokens in file.
-		*/
-		static std::deque<Token> tokenize(std::string input);
-};
-
-//	This class represents the lexer stage (lexical anlysis).
 class Lexer
 {
+	public:
+		static std::deque<Token> lexicalAnalize(std::deque<Token> tokens);
+
 	private:
-		/*
-		This function checks whether the value is an identifer.
-		@param value - The token's value.
-		@return true / false.
-	*/
-		static bool isIdentifier(std::string value);
-
-		/*
-			This function checks whether the value is a type.
-			@param value - The token's value.
-			@return true / false.
-		*/
-		static bool isType(std::string value);
-
-		/*
-			This function checks whether the value is a keyword.
-			@param value - The token's value.
-			@return true / false.
-		*/
-		static bool isKeyword(std::string value);
-
-		/*
-			This function checks whether the value is an integer number.
-			@param value - The token's value.
-			@return true/ false.
-		*/
-		static bool isInt(std::string value);
-
-		/*
-			This function checks whether the value is a float number.
-			@param value - The token's value.
-			@return true/ false.
-		*/
-		static bool isFloat(std::string value);
-
-		/*
-			This function checks whether the value is a arithmetic or bitwise operator.
-			@param value - The token's value.
-			@return true / false.
-		*/
-		static bool isCalculation(std::string value);
-
-
-		/*
-			This funciton checks whether the value is a comparison operator.
-			@param value - The token's value.
-			@return true / false.
-		*/
-		static bool isComparison(std::string value);
-
-		/*
-			This function returns the type of the given token using its value.
-			@param value - The token's value.
-			@return The type of the token.
-		*/
 		static TokenType getTokenType(const std::string& value);
 
-	public:
-		static std::deque<Token> lexicalAnalize(std::string input);
+		static bool isIdentifier(std::string value);
+		static bool isType(std::string value);
+		static bool isKeyword(std::string value);
+		static bool isInt(std::string value);
+		static bool isFloat(std::string value);
+		static bool isCalculation(std::string value);
+		static bool isComparison(std::string value);
 };
 

@@ -11,15 +11,6 @@ void Parser::parse(void)
 
 void Parser::generateAST(size_t from, size_t to)
 {
-	bool isFor = false;
-	int endPart = 0;
-	int tempParentheses = 0;
-
-	std::deque<std::string> twoChildren = operators;
-	twoChildren.insert(twoChildren.end(), comparisonOperators.begin(), comparisonOperators.end());
-	twoChildren.insert(twoChildren.end(), logicalOperators.begin(), logicalOperators.end());
-	twoChildren.insert(twoChildren.end(), assignmentOperators.begin(), assignmentOperators.end());
-
 	if (from == 0)
 		ErrorFinderParser::checkParenthesis();
 
@@ -63,12 +54,12 @@ void Parser::generateAST(size_t from, size_t to)
 		else if (Globals::tokens[i] == Assignment)
 			Parser::handleAssignment(i);
 
-		else if (Helper::vectorFind({ "if", "else", "else if" }, Globals::tokens[i].value))
+		else if (Helper::vectorFind({ "if", "else", "else if"}, Globals::tokens[i].value))
 			Parser::handleCondition(i);
 
 		else if (Parser::handleOperator(i))
 		{
-			if (isFor && Helper::vectorFind({ "++", "--" }, Globals::currentParent->children.front()->token.value))
+			if (false && Helper::vectorFind({ "++", "--" }, Globals::currentParent->children.front()->token.value))
 				i--;
 
 			continue;
