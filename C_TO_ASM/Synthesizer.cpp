@@ -25,11 +25,11 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 	switch (ttn->token.generalType)
 	{
 		case Assignment:
-			return "mov";
+			return "MOV";
 
 		case Variable:
 		case Variable_Definition:
-			ret = "[esp + " + std::to_string(Globals::variables.at(ttn->token.value).second) + "]";
+			ret = "[ESP + " + std::to_string(Globals::variables.at(ttn->token.value).second) + "]";
 			return ret;
 
 		case Function_Definition:
@@ -39,8 +39,7 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 			Globals::bodies[ret] = "";
 			Globals::tabs = 1;
 
-			if (ret == "_main")
-				Synthesizer::addToCurrentBody(Globals::currentBody.back(), "\tpush ebp\n\tmov ebp, esp\n\n\n");
+			Synthesizer::addToCurrentBody(Globals::currentBody.back(), "\tPUSH EBP\n\tMOV EBP, ESP\n\n\n");
 
 			
 			return ret;
@@ -62,22 +61,22 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 		case Comparison:
 			ret = ttn->token.value;
 			if (ret == "==")
-				return "je";
+				return "JE";
 
 			else if (ret == "!=")
-				return "jne";
+				return "JNE";
 
 			else if (ret == ">=")
-				return "jge";
+				return "JGE";
 
 			else if (ret == ">")
-				return "jg";
+				return "JG";
 
 			else if (ret == "<=")
-				return "jle";
+				return "JLE";
 
 			else if (ret == "<")
-				return "jl";
+				return "JL";
 
 			return "";
 
@@ -85,16 +84,16 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 			ret = ttn->token.value;
 
 			if (ret == "+")
-				return "add";
+				return "ADD";
 
 			else if (ret == "-")
-				return "sub";
+				return "SUB";
 
 			else if (ret == "*")
-				return "mul";
+				return "MUL";
 
 			else if (ret == "/")
-				return "div";
+				return "DIV";
 
 			break;
 
@@ -124,7 +123,7 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 	return "";
 }
 
-void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
+void Synthesizer::generateOutput(TokenTreeNode* ttn)
 {
 	std::string first = "", second = "";
 	std::string res = "";
@@ -140,7 +139,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 
 			first = Synthesizer::generateOpCodes(ttn->children[0]);
 			second = Synthesizer::generateOpCodes(ttn->children[1]);
-			res = std::string(Globals::tabs, '\t') + "mov " + first + ", " + second  + "\n";
+			res = std::string(Globals::tabs, '\t') + "MOV " + first + ", " + second  + "\n";
 
 			Synthesizer::addToCurrentBody(Globals::currentBody.back(), res);
 
@@ -153,8 +152,8 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 				second = Synthesizer::generateOpCodes(ttn->children[1]);
 
 				name = Synthesizer::getBodyName(ttn->parent->parent->token.value);
-				res = std::string(Globals::tabs, '\t') + "mov eax, " + second + "\n";
-				res += std::string(Globals::tabs, '\t') + "cmp eax, " + first + "\n";
+				res = std::string(Globals::tabs, '\t') + "MOV EAX, " + second + "\n";
+				res += std::string(Globals::tabs, '\t') + "CMP EAX, " + first + "\n";
 				res += std::string(Globals::tabs, '\t') + Synthesizer::generateOpCodes(ttn) + " " + name + "\n\n";
 
 				Globals::conditionsList.push_back(name);
@@ -184,7 +183,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 			if (ttn->token == "return")
 			{
 
-				res = "\tmov eax, " + Synthesizer::generateOpCodes(ttn->children[0]) + "\n\tjmp END";
+				res = "\tMOV EAX, " + Synthesizer::generateOpCodes(ttn->children[0]) + "\n\tJMP END";
 
 
 				if (!ttn->inBody())
@@ -233,13 +232,13 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn, int i)
 	}
 
 	for (int j = 0; j < ttn->children.size(); j++)
-		Synthesizer::generateOutput(ttn->children[j], j);
+		Synthesizer::generateOutput(ttn->children[j]);
 }
 
 std::string Synthesizer::synthesize()
 {
-	Globals::bodies["END"] = "\tadd esp, " + std::to_string(Globals::offset) + "\n\tpop ebp\n\tret\n";
-	Synthesizer::generateOutput(Globals::root, 0);
+	Globals::bodies["END"] = "\tADD ESP, " + std::to_string(Globals::offset) + "\n\tPOP EBP\n\tRET\n";
+	Synthesizer::generateOutput(Globals::root);
 	std::string output = ".global _main\n";
 
 	output += "\n";
