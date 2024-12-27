@@ -2,6 +2,8 @@
 
 #include "ErrorFinderParser.h"
 
+size_t Parser::operandsCounter = 0;
+
 void Parser::parse(void)
 {
 	Parser::generateAST();
@@ -263,6 +265,8 @@ bool Parser::handleOperand(size_t& i)
 	if (!Helper::vectorFind({ "||", "&&" }, Globals::tokens[i].value))
 		return false;
 
+	Parser::operandsCounter++;
+
 	while (!Helper::vectorFind({ Term, Open_Parentheses, Open_Body }, Globals::currentParent->token.generalType))
 		Globals::currentParent = Globals::currentParent->parent;
 
@@ -283,8 +287,14 @@ void Parser::finalCorrections(void)
 {
 	Parser::correctParentheses(Globals::root);
 
-	Parser::correctOperands(Globals::root);
-	Parser::correctOperands(Globals::root);	//	Doing it again because when fixing operands it continues from the last part which skips on the first condition
+	/*	When there is a complex term the worst case is an OR term because it's splitting the tree into 2
+	*	different cases and the code can handle only 1 at a time. Therefore there is a need to redo the proccess
+	*	of handling the operands n times to assure that all the tree is being parsed correctly.
+	*/
+
+	for (size_t i = 0; i < Parser::operandsCounter; i++)
+		Parser::correctOperands(Globals::root);
+
 
 	Parser::correctParents(Globals::root);
 }
@@ -332,20 +342,20 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 		if (currentParent->children[i]->token == LogOP)
 		{
 			if (currentParent->children[i]->token == "&&")
-				Parser::correctAnd(currentParent, i);
+				currentParent = Parser::correctAnd(currentParent, i);
 
 			else if (currentParent->children[i]->token == "||")
-				Parser::correctOr(currentParent, i);
+				currentParent = Parser::correctOr(currentParent, i);
 		}
 
 		Parser::correctOperands(currentParent->children[i]);
 	}
 }
 
-void Parser::correctAnd(TokenTreeNode* currentParent, size_t i)
+TokenTreeNode* Parser::correctAnd(TokenTreeNode* currentParent, size_t i)
 {
 	if (currentParent->children[i]->children.size() < 2)
-		return;
+		return currentParent;
 
 
 	TokenTreeNode* first = new TokenTreeNode(currentParent->children[i]->children[0]);
@@ -382,14 +392,17 @@ void Parser::correctAnd(TokenTreeNode* currentParent, size_t i)
 
 		child = new TokenTreeNode(Token("}", currentParent->token.line, Close_Body), false);
 		startBody->addChild(child);
+
+		return body;
 	}
+
+	return currentParent;
 }
 
-void Parser::correctOr(TokenTreeNode* currentParent, size_t i)
+TokenTreeNode* Parser::correctOr(TokenTreeNode* currentParent, size_t i)
 {
 	if (currentParent->children[i]->children.size() < 2)
-		return;
-
+		return currentParent;
 
 	TokenTreeNode* first = new TokenTreeNode(currentParent->children[i]->children[0]);
 	TokenTreeNode* second = new TokenTreeNode(currentParent->children[i]->children[1]);
@@ -421,7 +434,11 @@ void Parser::correctOr(TokenTreeNode* currentParent, size_t i)
 
 		child = new TokenTreeNode(Token("}", currentParent->token.line, Close_Body), false);
 		startBody->addChild(child);
+
+		return body;
 	}
+
+	return currentParent;
 }
 
 void Parser::correctParents(TokenTreeNode* currentParent)

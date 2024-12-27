@@ -8,6 +8,8 @@ class Parser
 		static void parse(void);
 
 	private:
+		static size_t operandsCounter;
+
 		static void generateAST(size_t from = 0, size_t to = -1);
 
 		static bool handleDefinition(size_t& i);
@@ -24,8 +26,8 @@ class Parser
 
 		static void correctParentheses(TokenTreeNode* currentParent);
 		static void correctOperands(TokenTreeNode* currentParent);
-		static void correctAnd(TokenTreeNode* currentParent, size_t i);
-		static void correctOr(TokenTreeNode* currentParent, size_t i);
+		static TokenTreeNode* correctAnd(TokenTreeNode* currentParent, size_t i);
+		static TokenTreeNode* correctOr(TokenTreeNode* currentParent, size_t i);
 		static void correctParents(TokenTreeNode* currentParent);
 };
 
