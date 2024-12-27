@@ -295,6 +295,7 @@ void Parser::finalCorrections(void)
 	for (size_t i = 0; i < Parser::operandsCounter; i++)
 		Parser::correctOperands(Globals::root);
 
+	Parser::correctOneChildCondition(Globals::root);
 
 	Parser::correctParents(Globals::root);
 }
@@ -439,6 +440,22 @@ TokenTreeNode* Parser::correctOr(TokenTreeNode* currentParent, size_t i)
 	}
 
 	return currentParent;
+}
+
+void Parser::correctOneChildCondition(TokenTreeNode* currentParent)
+{
+	if (currentParent->token == Term && currentParent->children.size() == 1 && currentParent->children[0]->token == Value)
+	{
+		TokenTreeNode* child = new TokenTreeNode(Token(">", currentParent->token.line, Comparison), false);
+		child->addChild(currentParent->children[0]);
+		child->addChild(new TokenTreeNode(Token("0", currentParent->token.line, Value, currentParent->children[0]->token.type), false));
+		currentParent->children.pop_front();
+
+		currentParent->addChild(child, true);
+	}
+
+	for (TokenTreeNode* child : currentParent->children)
+		Parser::correctOneChildCondition(child);
 }
 
 void Parser::correctParents(TokenTreeNode* currentParent)
