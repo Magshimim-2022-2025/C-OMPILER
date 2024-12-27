@@ -18,7 +18,7 @@ void Synthesizer::addToCurrentBody(std::string name, std::string str)
 		Globals::bodies[name] += str;
 }
 
-std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
+std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn, std::deque<std::string> currentBody)
 {
 	std::string ret = "";
 
@@ -34,29 +34,33 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 
 		case Function_Definition:
 			ret = "_" + ttn->token.value.substr(ttn->token.value.find(' ') + 1);
-			Globals::currentBody.push_back(ret);
+			currentBody.push_back(ret);
 
 			Globals::bodies[ret] = "";
 			Globals::tabs = 1;
 
-			Synthesizer::addToCurrentBody(Globals::currentBody.back(), "\tPUSH EBP\n\tMOV EBP, ESP\n\n\n");
+			Synthesizer::addToCurrentBody(currentBody.back(), "\tPUSH EBP\n\tMOV EBP, ESP\n\n\n");
 
 			
 			return ret;
 
-		case Void:
-		case Int:
-		case Float:
-		case Double:
-		case Char:
-		case Bool:
-		case String:
-		case Short:
-		case Long:
-		case LongLong:
-		case LongDouble:
-			ret = "$" + ttn->token.value;
-			return ret;
+		case Value:
+			switch (ttn->token.type)
+			{
+				case Void:
+				case Int:
+				case Float:
+				case Double:
+				case Char:
+				case Bool:
+				case String:
+				case Short:
+				case Long:
+				case LongLong:
+				case LongDouble:
+					ret = ttn->token.value;
+					return ret;
+			}
 
 		case Comparison:
 			ret = ttn->token.value;
@@ -106,9 +110,6 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 		case Close_Body:
 			Globals::tabs = 0;
 
-			if (ttn->inBody())
-				Globals::currentBody.pop_back();
-
 			return "}";
 			break;
 
@@ -123,45 +124,57 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 	return "";
 }
 
-void Synthesizer::generateOutput(TokenTreeNode* ttn)
+void Synthesizer::generateOutput(TokenTreeNode* ttn, std::deque<std::string> currentBody)
 {
 	std::string first = "", second = "";
 	std::string res = "";
 	std::string name = "";
+
+	if (ttn->token == Close_Body)
+	{
+		std::system("cls");
+		ttn->printTree();
+	}
+
+	if (ttn->token == Condition)
+	{
+		std::system("cls");
+		ttn->printTree();
+	}
+
 	switch (ttn->token.generalType)
 	{
 		case Function_Definition:
-			Synthesizer::generateOpCodes(ttn);
+			Synthesizer::generateOpCodes(ttn, currentBody);
 			break;
 
 		case Assignment:
 			res = "";
 
-			first = Synthesizer::generateOpCodes(ttn->children[0]);
-			second = Synthesizer::generateOpCodes(ttn->children[1]);
+			first = Synthesizer::generateOpCodes(ttn->children[0], currentBody);
+			second = Synthesizer::generateOpCodes(ttn->children[1], currentBody);
 			res = std::string(Globals::tabs, '\t') + "MOV " + first + ", " + second  + "\n";
 
-			Synthesizer::addToCurrentBody(Globals::currentBody.back(), res);
+			Synthesizer::addToCurrentBody(currentBody.back(), res);
 
 			break;
 
 		case Comparison:
 			if (ttn->parent != nullptr && ttn->parent->parent != nullptr && ttn->parent->parent->token == Condition)
 			{
-				first = Synthesizer::generateOpCodes(ttn->children[0]);
-				second = Synthesizer::generateOpCodes(ttn->children[1]);
+				first = Synthesizer::generateOpCodes(ttn->children[0], currentBody);
+				second = Synthesizer::generateOpCodes(ttn->children[1], currentBody);
 
 				name = Synthesizer::getBodyName(ttn->parent->parent->token.value);
 				res = std::string(Globals::tabs, '\t') + "MOV EAX, " + second + "\n";
 				res += std::string(Globals::tabs, '\t') + "CMP EAX, " + first + "\n";
-				res += std::string(Globals::tabs, '\t') + Synthesizer::generateOpCodes(ttn) + " " + name + "\n\n";
+				res += std::string(Globals::tabs, '\t') + Synthesizer::generateOpCodes(ttn, currentBody) + " " + name + "\n\n";
 
-				Globals::conditionsList.push_back(name);
+				Synthesizer::addToCurrentBody(currentBody.back(), res);
 
-				Synthesizer::addToCurrentBody(Globals::currentBody.back(), res);
-
-				Globals::currentBody.push_back(name);
+				currentBody.push_back(name);
 			}
+
 			break;
 
 		case Open_Body:
@@ -172,39 +185,41 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 			break;
 
 		case Close_Body:
+			if (ttn->i == ttn->parent->children.size() - 1)
+				currentBody.pop_back();
 			break;
 
 		case Condition:
-			if ((ttn->token == "else if" || ttn->token == "else") && Globals::currentBody.size() > 1)
-				Globals::currentBody.pop_back();
+			//if ((ttn->token == "else if" || ttn->token == "else") && Globals::currentBody.size() > 1)
+				//Globals::currentBody.pop_back();
 			break;
 
 		case Keyword:
 			if (ttn->token == "return")
 			{
 
-				res = "\tMOV EAX, " + Synthesizer::generateOpCodes(ttn->children[0]) + "\n\tJMP END";
+				res = "\tMOV EAX, " + Synthesizer::generateOpCodes(ttn->children[0], currentBody) + "\n\tJMP END";
 
 
 				if (!ttn->inBody())
 				{
-					for (int i = 2; i <= Globals::currentBody.size(); i++)
+					for (int i = 2; i <= currentBody.size(); i++)
 					{
-						name = Globals::bodies[Globals::currentBody[Globals::currentBody.size() - i]];
+						name = Globals::bodies[currentBody[currentBody.size() - i]];
 						name = name.substr(name.rfind(' ') + 1);
 
-						if (Globals::currentBody[Globals::currentBody.size() - i] == "END")
+						if (currentBody[currentBody.size() - i] == "END")
 							continue;
 
 						if (!name.starts_with("L"))
 							break;
 
-						Synthesizer::addToCurrentBody(Globals::currentBody[Globals::currentBody.size() - i], res);
+						Synthesizer::addToCurrentBody(currentBody[currentBody.size() - i], res);
 					}
 				}
 					
 				else
-					Synthesizer::addToCurrentBody(Globals::currentBody.back(), res);
+					Synthesizer::addToCurrentBody(currentBody.back(), res);
 					
 			}
 
@@ -232,13 +247,18 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 	}
 
 	for (int j = 0; j < ttn->children.size(); j++)
-		Synthesizer::generateOutput(ttn->children[j]);
+	{
+		if (ttn->children[j]->token == "else if")
+			std::cout;
+
+		Synthesizer::generateOutput(ttn->children[j], currentBody);
+	}
 }
 
 std::string Synthesizer::synthesize()
 {
 	Globals::bodies["END"] = "\tADD ESP, " + std::to_string(Globals::offset) + "\n\tPOP EBP\n\tRET\n";
-	Synthesizer::generateOutput(Globals::root);
+	Synthesizer::generateOutput(Globals::root, {});
 	std::string output = ".global _main\n";
 
 	output += "\n";

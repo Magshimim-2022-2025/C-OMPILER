@@ -29,25 +29,52 @@ TokenTreeNode* Globals::currentParent = root;
 std::map<std::string, FunctionInfo> Globals::functions;
 std::deque<std::string> Globals::errors;
 
-
-std::deque<std::string> Globals::currentBody;
-std::deque<std::string> Globals::conditionsList;
+//std::deque<std::string> Globals::currentBody;
 std::map<std::string, std::string> Globals::bodies;
 std::map<std::string, std::pair<TokenType, int>> Globals::variables;
+
+
+void printOriginalFile(const std::string path);
+std::string preprocess(const std::string& path);
+void lexicalAnalize(const std::string& res);
+void parse(void);
+const std::string& generateCode(void);
+
+
+enum Stages { Input, PreProcessor, Lexer, Parser2, Optimizer, Synthesizer, Assembler, Linker };
+std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser2, Stages::Synthesizer };
+
 
 int main(void)
 {
 	std::string path = "./Tests/entry.c";
 
-	enum Stages { Input, PreProcessor, Lexer, Parser2, Optimizer, Synthesizer, Assembler, Linker };
-	std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser2, Stages::Synthesizer };
 
 	if (Helper::vectorFind(options, Stages::Input))
+		printOriginalFile(path);
+
+	const std::string& res = preprocess(path);
+	lexicalAnalize(res);
+	parse();
+
+	if (!Globals::errors.empty())
 	{
-		std::cout << "\033[36mThe source file:\033[0m" << std::endl;
-		std::cout << Helper::fileReader(path) << std::endl << std::endl;
+		std::cout << "\033[33mCannot generate assembly code, please fix those issues and try again\033[0m" << std::endl;
+		Helper::vectorPrint(Globals::errors, true, "\033[31m");
+		return 0;
 	}
 
+	const std::string& output = generateCode();
+}
+
+void printOriginalFile(const std::string path)
+{
+	std::cout << "\033[36mThe source file:\033[0m" << std::endl;
+	std::cout << Helper::fileReader(path) << std::endl << std::endl;
+}
+
+std::string preprocess(const std::string& path)
+{
 	std::deque<std::string> res = Preprocessor::preparse(Helper::fileReaderLines(path));
 
 	if (Helper::vectorFind(options, Stages::PreProcessor))
@@ -59,22 +86,29 @@ int main(void)
 
 		std::cout << std::endl;
 	}
-	
+
 	std::string resStr = "";
 	for (const std::string& line : res)
 		resStr += line + "\n";
 
-	std::deque<Token> tokens = Tokenizer::tokenize(resStr);
+	return resStr;
+}
 
+void lexicalAnalize(const std::string& res)
+{
+	std::deque<Token> tokens = Tokenizer::tokenize(res);
 	Globals::tokens = Lexer::lexicalAnalize(tokens);
 
 	if (Helper::vectorFind(options, Stages::Lexer))
 	{
-		std::cout << "\033[36mThe Lexer has generated: \033[0m" << std::endl<< std::endl;
+		std::cout << "\033[36mThe Lexer has generated: \033[0m" << std::endl << std::endl;
 		Helper::vectorPrint(Globals::tokens);
 		std::cout << std::endl;
 	}
-	
+}
+
+void parse(void)
+{
 	Parser::parse();
 
 	if (Helper::vectorFind(options, Stages::Parser2))
@@ -91,14 +125,10 @@ int main(void)
 
 		std::cout << std::endl;
 	}
+}
 
-	if (!Globals::errors.empty())
-	{
-		std::cout << "\033[33mCannot generate assembly code, please fix those issues and try again\033[0m" << std::endl;
-		Helper::vectorPrint(Globals::errors, true, "\033[31m");
-		return 0;
-	}
-
+const std::string& generateCode(void)
+{
 	std::string output = Synthesizer::synthesize();
 
 	if (Helper::vectorFind(options, Stages::Synthesizer))
@@ -107,10 +137,5 @@ int main(void)
 		std::cout << output << std::endl;
 	}
 
-	std::ofstream file("Tests/output.S");
-	if (file.is_open())
-	{
-		file << output;
-		file.close();
-	}
+	return output;
 }

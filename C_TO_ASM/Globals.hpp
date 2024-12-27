@@ -46,8 +46,7 @@ class Globals
 		static std::map<std::string, FunctionInfo> functions;
 		static std::deque<std::string> errors;
 
-		static std::deque<std::string> currentBody;
-		static std::deque<std::string> conditionsList;
+		//static std::deque<std::string> currentBody;
 		static std::map<std::string, std::string> bodies;
 		static std::map<std::string, std::pair<TokenType, int>> variables;
 };

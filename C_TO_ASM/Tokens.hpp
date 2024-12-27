@@ -237,7 +237,12 @@ class TokenTreeNode
 			if (node == nullptr)
 				return;
 
-			std::cout << std::string(level, '\t') << stringTypes.at(node->token.generalType) + ":" << node->token.value << std::endl;
+			std::cout << std::string(level, '\t') << stringTypes.at(node->token.generalType) + ":" << node->token.value;
+
+			if (node->token.type != Unknown)
+				std::cout << "\t[ " + stringTypes.at(node->token.type) + " ]";
+
+			std::cout << std::endl;
 
 			for (TokenTreeNode* child : node->children)
 				this->printTree(child, level + 1);
