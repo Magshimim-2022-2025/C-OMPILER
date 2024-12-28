@@ -110,8 +110,8 @@ bool Parser::handleDefinition(size_t& i)
 
 	else
 	{
-		Globals::variables[temp.value] = std::make_pair(temp.type, Globals::offset);
 		Globals::offset += typeByteSize.at(temp.type);
+		Globals::variables[temp.value] = std::make_pair(temp.type, Globals::offset);
 	}
 
 	i++;

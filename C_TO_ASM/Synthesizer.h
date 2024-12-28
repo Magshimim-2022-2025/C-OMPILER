@@ -26,7 +26,7 @@ class Synthesizer
 		static void addToCurrentBody(std::string name, std::string str);
 		static std::string generateOpCodes(TokenTreeNode* token);
 		static std::string getBodyName(void);
-		static void generateOutput(TokenTreeNode* ttn, size_t from = 0);
+		static void generateOutput(TokenTreeNode* ttn);
 
 	public:
 		static std::string synthesize(void);
