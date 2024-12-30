@@ -29,6 +29,7 @@ class Globals
 	public:
 		static bool isArgs;
 		static bool wasKeyword;
+		static bool inFor;
 		static int parentheses;
 		static int curledParentheses;
 		static int brakets;

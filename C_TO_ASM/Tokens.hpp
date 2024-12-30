@@ -40,7 +40,7 @@ const enum TokenType {
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
 	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble,
-	Counter, Term, Action, Loop, Condition
+	Innitializer, Term, Action, Loop, Condition
 };
 
 static const std::map<enum TokenType, std::string> stringTypes = {
@@ -49,7 +49,7 @@ static const std::map<enum TokenType, std::string> stringTypes = {
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
 	{Bool, "Boolean"}, {Char, "Character"}, {Int, "Integer"}, {Double, "Double"}, {Float, "Float"}, {Void, "Void"}, {Struct, "Struct"}, {String, "String"}, {Short, "Short"}, {Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
-	{Counter, "Counter"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}
+	{Innitializer, "Counter"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}
 };
 
 static std::map<TokenType, int> typeByteSize = {
@@ -112,6 +112,7 @@ class TokenTreeNode
 {
 	public:
 		bool isArgument;
+		bool inFor;
 		size_t i;
 		Token token;
 		TokenTreeNode* parent;
@@ -123,7 +124,7 @@ class TokenTreeNode
 			@param value - The new node's token value.
 			@param isArgument - A flag which is true if is argument, else false.
 		*/
-		TokenTreeNode (Token token, bool isArgument) : token(token), parent(nullptr), isArgument(isArgument), i(0) {}
+		TokenTreeNode (Token token, bool isArgument, bool inFor) : token(token), parent(nullptr), isArgument(isArgument), inFor(inFor), i(0) {}
 
 		/*
 			This function is the constructor of the AST tree's node.
@@ -149,6 +150,7 @@ class TokenTreeNode
 			this->isArgument = ttn->isArgument;
 			this->parent = ttn->parent;
 			this->i = ttn->i;
+			this->inFor = ttn->inFor;
 
 			for (TokenTreeNode* child : ttn->children)
 				this->addChild(child);

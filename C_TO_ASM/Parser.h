@@ -21,6 +21,7 @@ class Parser
 		static bool handleCall(size_t& i);
 		static bool handleOperator(size_t& i);
 		static bool handleOperand(size_t& i);
+		static void handleFor(size_t& i);
 
 		static void finalCorrections(void);
 

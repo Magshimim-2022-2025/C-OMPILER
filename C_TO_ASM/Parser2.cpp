@@ -59,7 +59,7 @@ bool Parser2::handleIfDefinition(size_t& i)
 	if (Globals::variables.find(Globals::tokens[i + 1].value) != Globals::variables.end())
 		Globals::errors.push_back("Line " + std::to_string(Globals::line) + ": Multiple variable or function definition for name: " + Globals::tokens[i + 1].value);
 
-	TokenTreeNode* child = new TokenTreeNode(Token(value, Globals::line, generalType), Globals::isArgs);
+	TokenTreeNode* child = new TokenTreeNode(Token(value, Globals::line, generalType), Globals::isArgs, Globals::inFor);
 	Globals::currentParent->addChild(child);
 
 	if (generalType == Function_Definition)
@@ -88,11 +88,11 @@ bool Parser2::handleIfCall(size_t& i)
 		if (i - 1 > 0 && Globals::tokens[i - 1].generalType != Type)
 			return false;
 
-	TokenTreeNode* child = new TokenTreeNode(Token(Globals::tokens[i].value, Globals::line, Function_Call), false);
+	TokenTreeNode* child = new TokenTreeNode(Token(Globals::tokens[i].value, Globals::line, Function_Call), Globals::isArgs, Globals::inFor);
 	Globals::currentParent->addChild(child);
 	Globals::currentParent = child;
 
-	child = new TokenTreeNode(Token("", Globals::line, Arguments), false);
+	child = new TokenTreeNode(Token("", Globals::line, Arguments), Globals::isArgs, Globals::inFor);
 	Globals::currentParent->addChild(child);
 	Globals::currentParent = child;
 
@@ -110,17 +110,17 @@ bool Parser2::handleIfOperator(size_t& i)
 	TokenTreeNode* temp = Globals::currentParent->children.back();
 	Globals::currentParent->children.pop_back();
 
-	TokenTreeNode* child = new TokenTreeNode(Globals::tokens[i], Globals::isArgs);
+	TokenTreeNode* child = new TokenTreeNode(Globals::tokens[i], Globals::isArgs, Globals::inFor);
 	Globals::currentParent->addChild(child);
 	Globals::currentParent = child;
 
 	Globals::currentParent->addChild(temp);
 
 	if (Globals::tokens[i] == "++" || Globals::tokens[i] == "--")
-		child = new TokenTreeNode(Token("1", Int), false);
+		child = new TokenTreeNode(Token("1", Int), Globals::isArgs, Globals::inFor);
 
 	else
-		child = new TokenTreeNode(Globals::tokens[i + 1], Globals::isArgs);
+		child = new TokenTreeNode(Globals::tokens[i + 1], Globals::isArgs, Globals::inFor);
 
 	Globals::currentParent->addChild(child);
 
@@ -240,15 +240,15 @@ bool Parser2::handleIfAndOperand(size_t& i)
 {
 	Globals::currentParent = Globals::currentParent->parent;
 	
-	TokenTreeNode* newTerm = new TokenTreeNode(Token("{", Globals::currentParent->token.line, Open_Body), false);
+	TokenTreeNode* newTerm = new TokenTreeNode(Token("{", Globals::currentParent->token.line, Open_Body), Globals::isArgs, Globals::inFor);
 	Globals::currentParent->addChild(newTerm);
 	Globals::currentParent = newTerm;
 
-	newTerm = new TokenTreeNode(Token("if", Globals::currentParent->token.line, Condition), false);
+	newTerm = new TokenTreeNode(Token("if", Globals::currentParent->token.line, Condition), Globals::isArgs, Globals::inFor);
 	Globals::currentParent->addChild(newTerm);
 	Globals::currentParent = newTerm;
 
-	newTerm = new TokenTreeNode(Token("(", Globals::currentParent->token.line, Term), false);
+	newTerm = new TokenTreeNode(Token("(", Globals::currentParent->token.line, Term), Globals::isArgs, Globals::inFor);
 	Globals::currentParent->addChild(newTerm);
 	Globals::currentParent = newTerm;
 
@@ -270,11 +270,11 @@ bool Parser2::handleIfOrOperand(size_t& i)
 
 	Globals::currentParent = Globals::currentParent->parent->parent;
 
-	TokenTreeNode* newTerm = new TokenTreeNode(Token("else if", Globals::currentParent->token.line, Condition), false);
+	TokenTreeNode* newTerm = new TokenTreeNode(Token("else if", Globals::currentParent->token.line, Condition), Globals::isArgs, Globals::inFor);
 	Globals::currentParent->addChild(newTerm);
 	Globals::currentParent = newTerm;
 
-	newTerm = new TokenTreeNode(Token("(", Globals::currentParent->token.line, Term), false);
+	newTerm = new TokenTreeNode(Token("(", Globals::currentParent->token.line, Term), Globals::isArgs, Globals::inFor);
 	Globals::currentParent->addChild(newTerm);
 	Globals::currentParent = newTerm;
 
@@ -396,7 +396,7 @@ void Parser2::parse(size_t from, size_t to)
 			if (Globals::tokens[i] == Open_Parentheses && i - 1 > 0 && Globals::tokens[i - 1] == Condition)
 				Globals::tokens[i].generalType = Term;
 
-			TokenTreeNode* child = new TokenTreeNode(Globals::tokens[i], false);
+			TokenTreeNode* child = new TokenTreeNode(Globals::tokens[i], Globals::isArgs, Globals::inFor);
 			Globals::currentParent->addChild(child);
 
 			if (!isFor)
@@ -418,7 +418,7 @@ void Parser2::parse(size_t from, size_t to)
 			endPart = 0;
 			tempParentheses = 0;
 
-			TokenTreeNode* child = new TokenTreeNode(Token("", Globals::line, Counter), false);
+			TokenTreeNode* child = new TokenTreeNode(Token("", Globals::line, Innitializer), Globals::isArgs, Globals::inFor);
 			Globals::currentParent->addChild(child);
 			Globals::currentParent = child;
 
@@ -442,7 +442,7 @@ void Parser2::parse(size_t from, size_t to)
 				switch (endPart)
 				{
 					case 1:
-						while (Counter != Globals::currentParent->token.generalType)
+						while (Innitializer != Globals::currentParent->token.generalType)
 							Globals::currentParent = Globals::currentParent->parent;
 
 						Globals::currentParent = Globals::currentParent->parent;
@@ -456,7 +456,7 @@ void Parser2::parse(size_t from, size_t to)
 						if (Globals::currentParent->token.generalType != Loop)
 							Globals::currentParent = Globals::currentParent->parent;
 
-						child = new TokenTreeNode(Token("", Globals::line, Term), false);
+						child = new TokenTreeNode(Token("", Globals::line, Term), Globals::isArgs, Globals::inFor);
 						Globals::currentParent->addChild(child);
 						Globals::currentParent = child;
 						break;
@@ -473,7 +473,7 @@ void Parser2::parse(size_t from, size_t to)
 							Globals::currentParent->children.pop_back();
 						}
 
-						child = new TokenTreeNode(Token("", Globals::line, Action), false);
+						child = new TokenTreeNode(Token("", Globals::line, Action), Globals::isArgs, Globals::inFor);
 						Globals::currentParent->addChild(child);
 						Globals::currentParent = child;
 						break;

@@ -12,6 +12,7 @@
 
 bool Globals::isArgs = false;
 bool Globals::wasKeyword = false;
+bool Globals::inFor = false;
 int Globals::parentheses = 0;
 int Globals::curledParentheses = 0;
 int Globals::brakets = 0;
@@ -23,7 +24,7 @@ int Globals::bodyCount = 0;
 
 std::deque<Token> Globals::tokens;
 
-TokenTreeNode* Globals::root = new TokenTreeNode(Token("root", 0), false);
+TokenTreeNode* Globals::root = new TokenTreeNode(Token("root", 0), false, false);
 TokenTreeNode* Globals::currentParent = root;
 
 std::map<std::string, FunctionInfo> Globals::functions;
