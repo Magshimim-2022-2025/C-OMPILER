@@ -110,10 +110,10 @@ TokenType Lexer::getTokenType(const std::string& value) {
 		return Keyword;
 
 	if (Helper::vectorFind(arithmeticOperators, value))
-		return MathOp;
+		return MathOP;
 
 	if (Helper::vectorFind(bitwiseOperators, value))
-		return BitOp;
+		return BitOP;
 
 	if (Helper::vectorFind(logicalOperators, value))
 		return LogOP;

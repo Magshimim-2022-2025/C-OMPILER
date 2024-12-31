@@ -102,7 +102,7 @@ bool Parser2::handleIfCall(size_t& i)
 
 bool Parser2::handleIfOperator(size_t& i)
 {
-	if (!Helper::vectorFind({ Assignment, Comparison, MathOp, BitOp }, Globals::tokens[i].generalType))
+	if (!Helper::vectorFind({ Assignment, Comparison, MathOP, BitOP }, Globals::tokens[i].generalType))
 		return false;
 
 	TokenTreeNode* parent = Globals::currentParent;

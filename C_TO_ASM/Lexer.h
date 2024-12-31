@@ -5,10 +5,9 @@ class Lexer
 {
 	public:
 		static std::deque<Token> lexicalAnalize(std::deque<Token> tokens);
-
-	private:
 		static TokenType getTokenType(const std::string& value);
 
+	private:
 		static bool isIdentifier(std::string value);
 		static bool isType(std::string value);
 		static bool isKeyword(std::string value);

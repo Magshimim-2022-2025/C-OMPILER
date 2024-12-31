@@ -1,4 +1,36 @@
 #include "Synthesizer.h"
+#include  "Lexer.h"
+
+std::string Synthesizer::synthesize()
+{
+	Globals::bodies["END"] = "\tSUB ESP, " + std::to_string(Globals::offset) + "\n\tPOP EBP\n\tRET\n";
+	Synthesizer::generateOutput(Globals::root);
+	std::string output = ".global _main\n";
+
+	output += "\n";
+
+	if (Globals::bodies.begin()->first == "END")
+	{
+		auto first = Globals::bodies.begin();
+
+		std::string key = first->first;
+		std::string value = first->second;
+
+		Globals::bodies.erase(first);
+		Globals::bodies[key] = value;
+	}
+
+	for (std::pair<std::string, std::string> var : Globals::bodies)
+		output += var.first + ":\n" + var.second + "\n";
+
+	return output;
+}
+
+void Synthesizer::addToCurrentBody(std::string name, std::string str)
+{
+	if (Globals::bodies.find(name) != Globals::bodies.end())
+		Globals::bodies[name] += str;
+}
 
 std::string Synthesizer::getBodyName(void)
 {
@@ -9,10 +41,72 @@ std::string Synthesizer::getBodyName(void)
 	return name;
 }
 
-void Synthesizer::addToCurrentBody(std::string name, std::string str)
+std::string Synthesizer::getTokenAsm(TokenTreeNode* ttn)
 {
-	if (Globals::bodies.find(name) != Globals::bodies.end())
-		Globals::bodies[name] += str;
+	switch (ttn->token.generalType)
+	{
+		case Variable_Definition:
+		case Variable:
+			return "[ESP - " + std::to_string(Globals::variables.at(ttn->token.value).second) + "]";
+
+		case Function_Definition:
+			return "_" + ttn->token.value.substr(ttn->token.value.find(' ') + 1);
+
+		case Assignment:
+			Synthesizer::handleAssignment(ttn);
+			break;
+
+		case Value:
+			return ttn->token.value;
+
+		case MathOP:
+			if (ttn->token.value == "+")
+				return "ADD";
+
+			else if (ttn->token.value == "-")
+				return "SUB";
+
+			else if (ttn->token.value == "*")
+				return "MUL";
+
+			else if (ttn->token.value == "/")
+				return "DIV";
+			break;
+
+		case BitOP:
+			break;
+
+		case LogOP:
+			if (ttn->token.value == "==")
+				return "JE";
+
+			else if (ttn->token.value == "!=")
+				return "JNE";
+
+			else if (ttn->token.value == ">=")
+				return "JGE";
+
+			else if (ttn->token.value == ">")
+				return "JG";
+
+			else if (ttn->token.value == "<=")
+				return "JLE";
+
+			else if (ttn->token.value == "<")
+				return "JL";
+
+			break;
+	}
+	return std::string();
+}
+
+std::string Synthesizer::handleAssignment(TokenTreeNode* ttn)
+{
+	if (Helper::vectorFind({ Comparison, LogOP, MathOP, BitOP }, ttn->children[1]->token.generalType))
+	{
+		std::string type = Synthesizer::
+	}
+	return "";
 }
 
 std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
@@ -21,94 +115,94 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 
 	switch (ttn->token.generalType)
 	{
-		case Assignment:
-			return "MOV";
+	case Assignment:
+		return "MOV";
 
-		case Variable:
-		case Variable_Definition:
-			ret = "[ESP - " + std::to_string(Globals::variables.at(ttn->token.value).second) + "]";
-			return ret;
+	case Variable:
+	case Variable_Definition:
+		ret = "[ESP - " + std::to_string(Globals::variables.at(ttn->token.value).second) + "]";
+		return ret;
 
-		case Function_Definition:
-			ret = "_" + ttn->token.value.substr(ttn->token.value.find(' ') + 1);
-			Globals::currentBody.push_back(ret);
+	case Function_Definition:
+		ret = "_" + ttn->token.value.substr(ttn->token.value.find(' ') + 1);
+		Globals::currentBody.push_back(ret);
 
-			Globals::bodies[ret] = "";
-			Globals::tabs = 1;
+		Globals::bodies[ret] = "";
+		Globals::tabs = 1;
 
-			Synthesizer::addToCurrentBody(Globals::currentBody.back(), "\tPUSH EBP\n\tMOV EBP, ESP\n\n\n");
+		Synthesizer::addToCurrentBody(Globals::currentBody.back(), "\tPUSH EBP\n\tMOV EBP, ESP\n\n\n");
 
-			
-			return ret;
 
-		case Value:
-			switch (ttn->token.type)
-			{
-				case Void:
-				case Int:
-				case Float:
-				case Double:
-				case Char:
-				case Bool:
-				case String:
-				case Short:
-				case Long:
-				case LongLong:
-				case LongDouble:
-					ret = ttn->token.value;
-					return ret;
-			}
+		return ret;
 
-			break;
-
-		case Comparison:
+	case Value:
+		switch (ttn->token.type)
+		{
+		case Void:
+		case Int:
+		case Float:
+		case Double:
+		case Char:
+		case Bool:
+		case String:
+		case Short:
+		case Long:
+		case LongLong:
+		case LongDouble:
 			ret = ttn->token.value;
-			if (ret == "==")
-				return "JE";
+			return ret;
+		}
 
-			else if (ret == "!=")
-				return "JNE";
+		break;
 
-			else if (ret == ">=")
-				return "JGE";
+	case Comparison:
+		ret = ttn->token.value;
+		if (ret == "==")
+			return "JE";
 
-			else if (ret == ">")
-				return "JG";
+		else if (ret == "!=")
+			return "JNE";
 
-			else if (ret == "<=")
-				return "JLE";
+		else if (ret == ">=")
+			return "JGE";
 
-			else if (ret == "<")
-				return "JL";
+		else if (ret == ">")
+			return "JG";
 
+		else if (ret == "<=")
+			return "JLE";
+
+		else if (ret == "<")
+			return "JL";
+
+		return "";
+
+	case MathOP:
+		ret = ttn->token.value;
+
+		if (ret == "+")
+			return "ADD";
+
+		else if (ret == "-")
+			return "SUB";
+
+		else if (ret == "*")
+			return "MUL";
+
+		else if (ret == "/")
+			return "DIV";
+
+		break;
+
+	case Keyword:
+		if (ttn->token == "return")
 			return "";
 
-		case MathOp:
-			ret = ttn->token.value;
+		break;
 
-			if (ret == "+")
-				return "ADD";
-
-			else if (ret == "-")
-				return "SUB";
-
-			else if (ret == "*")
-				return "MUL";
-
-			else if (ret == "/")
-				return "DIV";
-
-			break;
-
-		case Keyword:
-			if (ttn->token == "return")
-				return "";
-
-			break;
-
-		case Close_Body:
-			Globals::tabs = 0;
-			break;
+	case Close_Body:
+		Globals::tabs = 0;
+		break;
 
 		/*
 		case Open_Body:
@@ -119,7 +213,7 @@ std::string Synthesizer::generateOpCodes(TokenTreeNode* ttn)
 			}
 		*/
 	}
-	
+
 	return "";
 }
 
@@ -232,29 +326,4 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 		Synthesizer::generateOutput(ttn->children[j]);
 
 
-}
-
-std::string Synthesizer::synthesize()
-{
-	Globals::bodies["END"] = "\tSUB ESP, " + std::to_string(Globals::offset) + "\n\tPOP EBP\n\tRET\n";
-	Synthesizer::generateOutput(Globals::root);
-	std::string output = ".global _main\n";
-
-	output += "\n";
-
-	if (Globals::bodies.begin()->first == "END")
-	{
-		auto first = Globals::bodies.begin();
-
-		std::string key = first->first;
-		std::string value = first->second;
-
-		Globals::bodies.erase(first);
-		Globals::bodies[key] = value;
-	}
-
-	for (std::pair<std::string, std::string> var : Globals::bodies)
-		output += var.first + ":\n" + var.second + "\n";
-
-	return output;
 }

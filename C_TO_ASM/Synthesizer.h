@@ -22,14 +22,15 @@ static std::deque<std::string> commands = {
 
 class Synthesizer
 {
-	private:
-		static void addToCurrentBody(std::string name, std::string str);
-		static std::string generateOpCodes(TokenTreeNode* token);
-		static std::string getBodyName(void);
-		static void generateOutput(TokenTreeNode* ttn);
-
 	public:
 		static std::string synthesize(void);
-		
+
+	private:
+		static void addToCurrentBody(std::string name, std::string str);
+		static std::string getBodyName(void);
+		static std::string getTokenAsm(TokenTreeNode* ttn);
+		static std::string handleAssignment(TokenTreeNode* ttn);
+		static std::string generateOpCodes(TokenTreeNode* ttn);
+		static void generateOutput(TokenTreeNode* ttn);
 };
 

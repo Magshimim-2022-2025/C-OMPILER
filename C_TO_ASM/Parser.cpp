@@ -45,7 +45,7 @@ void Parser::generateAST(size_t from, size_t to)
 			{
 				Globals::currentParent = Globals::currentParent->parent;
 
-				if (Helper::vectorFind({ Condition, Loop, LogOP, MathOp, BitOp }, Globals::currentParent->token.generalType))
+				if (Helper::vectorFind({ Condition, Loop, LogOP, MathOP, BitOP }, Globals::currentParent->token.generalType))
 					Globals::currentParent = Globals::currentParent->parent;
 			}
 
@@ -161,7 +161,7 @@ void Parser::handleAssignment(size_t& i)
 	Globals::currentParent = child;
 
 	size_t j = i + 1;
-	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOp, BitOp, LogOP ,Value, Variable }, Globals::tokens[j].generalType))
+	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOP, BitOP, LogOP ,Value, Variable }, Globals::tokens[j].generalType))
 		j++;
 
 	Parser::generateAST(i + 1, j + 1);
@@ -184,7 +184,7 @@ void Parser::handleComparison(size_t& i)
 	Globals::currentParent = child;
 
 	size_t j = i + 1;
-	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOp, BitOp, Variable, Value, Variable }, Globals::tokens[j].generalType))
+	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOP, BitOP, Variable, Value, Variable }, Globals::tokens[j].generalType))
 		j++;
 
 	i += 1;
@@ -422,7 +422,7 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 	{
 		TokenTreeNode* parent = currentParent;
 
-		while (Helper::vectorFind({ Assignment, Comparison, LogOP, MathOp, BitOp, Loop, Term, Condition, Innitializer, Action }, parent->token.generalType) && parent->parent->token != Open_Body && parent->parent->parent->token != Function_Definition)
+		while (Helper::vectorFind({ Assignment, Comparison, LogOP, MathOP, BitOP, Loop, Term, Condition, Innitializer, Action }, parent->token.generalType) && parent->parent->token != Open_Body && parent->parent->parent->token != Function_Definition)
 			parent = parent->parent;
 
 		size_t index = parent->i;
@@ -449,7 +449,7 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 			{
 				TokenTreeNode* parent = temp;
 
-				while (Helper::vectorFind({ Assignment, Comparison, LogOP, MathOp, BitOp, Loop, Term, Condition, Innitializer, Action }, parent->token.generalType) && parent->parent->token != Open_Body && parent->parent->parent->token != Function_Definition)
+				while (Helper::vectorFind({ Assignment, Comparison, LogOP, MathOP, BitOP, Loop, Term, Condition, Innitializer, Action }, parent->token.generalType) && parent->parent->token != Open_Body && parent->parent->parent->token != Function_Definition)
 					parent = parent->parent;
 
 				size_t index = parent->i;
