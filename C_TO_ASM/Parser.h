@@ -27,6 +27,8 @@ class Parser
 
 		static void correctParentheses(TokenTreeNode* currentParent);
 		static void correctOperands(TokenTreeNode* currentParent);
+		static void correctAssignment(TokenTreeNode* currentParent);
+		static void correctOperandsMoreTerms(TokenTreeNode* currentParent);
 		static TokenTreeNode* correctAnd(TokenTreeNode* currentParent, size_t i);
 		static TokenTreeNode* correctOr(TokenTreeNode* currentParent, size_t i);
 		static void correctOneChildCondition(TokenTreeNode* currentParent);

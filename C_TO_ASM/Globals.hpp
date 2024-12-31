@@ -38,6 +38,7 @@ class Globals
 		static int tabs;
 		static int offset;
 		static int bodyCount;
+		static int tempVars;
 
 		static std::deque<Token> tokens;
 

@@ -4,8 +4,8 @@ int main()
 {
     int a = A;
     
-    for (int i = 0; ((i < 5) && (1 != 2) || 123); i++)
-        return i;
+    if (1 != 5 || a != 5 && (a > 19))
+        return 7;
 
     return 0;
 }

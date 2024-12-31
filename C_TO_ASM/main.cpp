@@ -21,6 +21,7 @@ int Globals::command = 0;
 int Globals::tabs = 0;
 int Globals::offset = 0;
 int Globals::bodyCount = 0;
+int Globals::tempVars = 0;
 
 std::deque<Token> Globals::tokens;
 

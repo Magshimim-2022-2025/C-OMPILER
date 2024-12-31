@@ -340,11 +340,13 @@ void Parser::finalCorrections(void)
 	*	of handling the operands n times to assure that all the tree is being parsed correctly.
 	*/
 
-	for (size_t i = 0; i < Parser::operandsCounter; i++)
-		Parser::correctOperands(Globals::root);
+	//for (size_t i = 0; i < Parser::operandsCounter; i++)
+		//Parser::correctOperandsMoreTerms(Globals::root);
 
+	Parser::correctParents(Globals::root);
+	Parser::correctOperands(Globals::root);
 	Parser::correctOneChildCondition(Globals::root);
-
+	Parser::correctAssignment(Globals::root);
 	Parser::correctParents(Globals::root);
 }
 
@@ -357,7 +359,6 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 	{
 		Parser::correctParentheses(currentParent->children[i]);
 
-
 		if (currentParent->children[i]->token == Open_Parentheses)
 		{
 			TokenTreeNode* open = currentParent->children[i];
@@ -367,6 +368,7 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 				TokenTreeNode* front = new TokenTreeNode(open->children.front());
 				delete open;
 				currentParent->children[i] = front;
+				front->parent = currentParent;
 			}
 
 			else if (open->children.size() == 1 && open->children.front()->token == Close_Parentheses || open->children.empty())
@@ -386,6 +388,48 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 
 void Parser::correctOperands(TokenTreeNode* currentParent)
 {
+	for (TokenTreeNode* child : currentParent->children)
+		Parser::correctOperands(child);
+
+	if (Helper::vectorFind({ LogOP, Comparison }, currentParent->token.generalType))
+	{
+		Globals::tempVars++;
+		Globals::offset += typeByteSize.at(Int);
+
+		std::string name = "$temp" + std::to_string(Globals::tempVars);
+
+		TokenTreeNode* assignment = new TokenTreeNode(Token("=", currentParent->token.line, Assignment), Globals::isArgs, Globals::inFor);
+		TokenTreeNode* temp = new TokenTreeNode(Token(name, currentParent->token.line, Variable), Globals::isArgs, Globals::inFor);
+		Globals::variables[name] = std::make_pair(Int, Globals::offset);
+
+		TokenTreeNode* parent = currentParent->parent;
+		size_t i = currentParent->i;
+
+		assignment->addChild(temp);
+		assignment->addChild(currentParent);
+
+		parent->children[i] = assignment;
+		assignment->parent = parent;
+	}
+}
+
+void Parser::correctAssignment(TokenTreeNode* currentParent)
+{
+	for (TokenTreeNode* child : currentParent->children)
+		Parser::correctAssignment(child);
+
+	if (currentParent->token == Assignment)
+		std::cout << "";
+
+	if (currentParent->token == Assignment && !Helper::vectorFind({ Value, Variable }, currentParent->children[1]->token.generalType))
+	{
+		TokenTreeNode* temp = currentParent->children[1]->children[1];
+		currentParent->children[1] = currentParent->children[1]->children[0];
+	}
+}
+
+void Parser::correctOperandsMoreTerms(TokenTreeNode* currentParent)
+{
 	for (int i = 0; i < currentParent->children.size(); i++)
 	{
 		if (currentParent->children[i]->token == LogOP && !currentParent->children[i]->inFor)
@@ -397,7 +441,7 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 				currentParent = Parser::correctOr(currentParent, i);
 		}
 
-		Parser::correctOperands(currentParent->children[i]);
+		Parser::correctOperandsMoreTerms(currentParent->children[i]);
 	}
 }
 
@@ -458,8 +502,8 @@ TokenTreeNode* Parser::correctOr(TokenTreeNode* currentParent, size_t i)
 
 	delete currentParent->children[i];
 
-	currentParent->children[i] = first;
 	first->parent = currentParent;
+	currentParent->children[i] = first;
 
 	if (currentParent->token == Term)
 	{
@@ -469,8 +513,9 @@ TokenTreeNode* Parser::correctOr(TokenTreeNode* currentParent, size_t i)
 		currentParent = currentParent->parent->parent;
 
 		TokenTreeNode* child = new TokenTreeNode(Token("else if", currentParent->token.line, Condition), Globals::isArgs, Globals::inFor);
-		currentParent->parent = currentParent;
+		//currentParent->parent = currentParent;
 		currentParent->children.insert(currentParent->children.begin() + index + 1, child);
+		//currentParent->children.front()->parent = currentParent;
 		currentParent = child;
 
 		child = new TokenTreeNode(Token("", currentParent->token.line, Term), Globals::isArgs, Globals::inFor);
@@ -510,7 +555,12 @@ void Parser::correctParents(TokenTreeNode* currentParent)
 {
 	for (TokenTreeNode* child : currentParent->children)
 	{
-		child->parent = currentParent;
+		if (child->parent != currentParent)
+		{
+			currentParent->printTree();
+			child->parent = currentParent;
+		}
+
 		Parser::correctParents(child);
 	}
 }

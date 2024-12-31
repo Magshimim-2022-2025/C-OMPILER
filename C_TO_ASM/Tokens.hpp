@@ -176,6 +176,14 @@ class TokenTreeNode
 			return this->token == str;
 		}
 
+		TokenTreeNode* operator[](size_t index)
+		{
+			if (index < this->children.size())
+				return this->children[index];
+
+			return nullptr;
+		}
+
 		/*
 			This function adds a child to the current node.
 			@param child - The new child.
