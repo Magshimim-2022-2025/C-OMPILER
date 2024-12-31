@@ -49,7 +49,7 @@ static const std::map<enum TokenType, std::string> stringTypes = {
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
 	{Bool, "Boolean"}, {Char, "Character"}, {Int, "Integer"}, {Double, "Double"}, {Float, "Float"}, {Void, "Void"}, {Struct, "Struct"}, {String, "String"}, {Short, "Short"}, {Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
-	{Innitializer, "Counter"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}
+	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}
 };
 
 static std::map<TokenType, int> typeByteSize = {
@@ -111,11 +111,11 @@ struct Token
 class TokenTreeNode
 {
 	public:
+		Token token;
+		TokenTreeNode* parent;
 		bool isArgument;
 		bool inFor;
 		size_t i;
-		Token token;
-		TokenTreeNode* parent;
 		std::deque<TokenTreeNode*> children;
 
 		/*
@@ -193,7 +193,6 @@ class TokenTreeNode
 			if (child != nullptr)
 			{
 				child->parent = this;
-				child->i = this->children.size();
 
 				if (child->token == Line_End)
 					return;
@@ -203,6 +202,25 @@ class TokenTreeNode
 
 				else
 					this->children.push_back(child);
+
+				for (size_t j = 0; j < this->children.size(); j++)
+					this->children[j]->i = j;
+			}
+		}
+
+		void addChild(TokenTreeNode* child, size_t i)
+		{
+			if (child != nullptr)
+			{
+				child->parent = this;
+
+				if (child->token == Line_End)
+					return;
+
+				this->children.insert(this->children.begin() + i, child);
+
+				for (size_t j = 0; j < this->children.size(); j++)
+					this->children[j]->i = j;
 			}
 		}
 
@@ -216,7 +234,7 @@ class TokenTreeNode
 			if (ttn == nullptr || ttn->parent == nullptr)
 				return false;
 
-			if (ttn->token == Open_Body && Helper::vectorFind({ Loop, Condition },ttn->parent->token.generalType))
+			if (Helper::vectorFind({ Loop, Condition }, ttn->parent->token.generalType))
 				return true;
 
 			return inBody(ttn->parent);
@@ -247,14 +265,19 @@ class TokenTreeNode
 			if (node == nullptr)
 				return;
 
-			std::cout << std::string(level, '\t') << stringTypes.at(node->token.generalType) + ":" << node->token.value;
+			std::cout << std::string(level, '\t') << stringTypes.at(node->token.generalType) + ": " << node->token.value;
 
 			if (node->token.type != Unknown)
 				std::cout << "\t[ " + stringTypes.at(node->token.type) + " ]";
 
 			std::cout << std::endl;
 
-			for (TokenTreeNode* child : node->children)
-				this->printTree(child, level + 1);
+			for (size_t i = 0; i < node->children.size(); i++)
+			{
+				this->printTree(node->children[i], level + 1);
+
+				if (i == node->children.size() - 1)
+					std::cout << std::endl;
+			}
 		}
 };

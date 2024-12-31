@@ -4,7 +4,7 @@ int main()
 {
     int a = A;
     
-    if (1 != 5 || a != 5 && (a > 19))
+    for (int i = 0; i < 123; i++)
         return 7;
 
     return 0;
