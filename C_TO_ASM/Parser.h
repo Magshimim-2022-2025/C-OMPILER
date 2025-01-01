@@ -29,5 +29,6 @@ class Parser
 		static void correctOperands(TokenTreeNode* currentParent);
 		static void correctAssignment(TokenTreeNode* currentParent);
 		static void correctOneChildCondition(TokenTreeNode* currentParent);
+		static void changeValuesToBool(TokenTreeNode* currentParent);
 };
 

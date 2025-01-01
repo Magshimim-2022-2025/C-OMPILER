@@ -344,6 +344,7 @@ void Parser::finalCorrections(void)
 	Parser::correctAssignment(Globals::root);
 
 	Parser::correctOneChildCondition(Globals::root);
+	Parser::changeValuesToBool(Globals::root);
 }
 
 void Parser::correctParentheses(TokenTreeNode* currentParent)
@@ -489,4 +490,14 @@ void Parser::correctOneChildCondition(TokenTreeNode* currentParent)
 
 		currentParent->addChild(child, true);
 	}
+}
+
+void Parser::changeValuesToBool(TokenTreeNode* currentParent)
+{
+	for (TokenTreeNode* child : currentParent->children)
+		Parser::changeValuesToBool(child);
+
+	if (currentParent->token == Value && currentParent->parent != nullptr && Helper::vectorFind({ LogOP, BitOP, MathOP }, currentParent->parent->token.generalType))
+		if (Helper::vectorFind({ Int, Double, Float, Short, Long, LongLong, LongDouble }, currentParent->token.type))
+			std::stoi(currentParent->token.value) > 0 ? currentParent->token.value = "1" : currentParent->token.value = "0";
 }
