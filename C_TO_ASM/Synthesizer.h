@@ -26,10 +26,12 @@ class Synthesizer
 		static std::string synthesize(void);
 
 	private:
-		static void addToCurrentBody(std::string name, std::string str);
+		static void addToBody(std::string name, std::string str);
+		static void addToCurrentBody(std::string str);
 		static std::string getBodyName(void);
 		static std::string getTokenAsm(TokenTreeNode* ttn);
-		static std::string handleAssignment(TokenTreeNode* ttn);
+		static void handleFunctionDefinition(TokenTreeNode* ttn);
+		static void handleAssignment(TokenTreeNode* ttn);
 		static std::string generateOpCodes(TokenTreeNode* ttn);
 		static void generateOutput(TokenTreeNode* ttn);
 };

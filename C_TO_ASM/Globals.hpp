@@ -6,6 +6,7 @@
 #include <string>
 #include <deque>
 #include <map>
+#include <unordered_map>
 
 struct FunctionInfo
 {
@@ -49,6 +50,6 @@ class Globals
 		static std::deque<std::string> errors;
 
 		static std::deque<std::string> currentBody;
-		static std::map<std::string, std::string> bodies;
+		static std::unordered_map<std::string, std::string> bodies;
 		static std::map<std::string, std::pair<TokenType, int>> variables;
 };

@@ -7,7 +7,7 @@ std::deque<Token> Lexer::lexicalAnalize(std::deque<Token> tokens)
 	int parentheses = 0, counter = 0;
 
 	for (size_t i = 0; i < tokens.size(); i++) {
-		if (tokens[i].value == "\\n") {
+		if (tokens[i] == "\\n") {
 			Globals::line++;
 			continue;
 		}
