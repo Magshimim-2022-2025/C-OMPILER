@@ -32,6 +32,7 @@ class Synthesizer
 		static std::string getTokenAsm(TokenTreeNode* ttn);
 		static void handleFunctionDefinition(TokenTreeNode* ttn);
 		static void handleAssignment(TokenTreeNode* ttn);
+		static void handleTerms(TokenTreeNode* ttn);
 		static std::string generateOpCodes(TokenTreeNode* ttn);
 		static void generateOutput(TokenTreeNode* ttn);
 };
