@@ -139,8 +139,6 @@
     <ClInclude Include="Synthesizer.h" />
     <ClInclude Include="Tokenizer.h" />
     <ClInclude Include="Tokens.hpp" />
-    <ClInclude Include="Deque.hpp" />
-    <ClInclude Include="Unordered_Map.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ErrorFinderParser.cpp" />
