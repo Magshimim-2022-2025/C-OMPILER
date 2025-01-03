@@ -46,6 +46,19 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	std::ofstream outfile(fileName, std::ios::out | std::ios::binary);
 
 	std::map<std::string, CoffSymbol> tempSymbols(symbols.begin(), symbols.end());
+	std::map<std::string, std::vector<byte>> tempSections(sections.begin(), sections.end());
+
+
+	// creating the phantom sections
+
+	std::string mandatorySections[] = {".text", ".data", ".rdata"};
+	for(std::string sectName :  mandatorySections)
+	{
+		if(sections.find(sectName) == sections.end())
+		{
+			tempSections[sectName] = {};
+		}
+	}
 
 
 	ushort offset = 0;
@@ -53,7 +66,9 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	{
 		tempSymbols[sect.first] = CoffSymbol{ sect.first, 0, offset++, 0, 3, 0, true };
 	}
+	
 
+	
 
 	
 #pragma region creating the file header
@@ -62,7 +77,7 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	outfile.write(reinterpret_cast<const char*>(a.data()), 2);
 	//header.insert(header.end(), a.begin(), a.end());
 
-	std::vector<byte> sectionNum = Helper::convertToBytes((ushort)sections.size(), 2);
+	std::vector<byte> sectionNum = Helper::convertToBytes((ushort)tempSections.size(), 2);
 	outfile.write(reinterpret_cast<const char*>(sectionNum.data()), 2);
 	
 	//header.insert(header.end(), sectionNum.begin(), sectionNum.end());
@@ -79,7 +94,7 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	//header.insert(header.end(), timestamp.begin(), timestamp.end());
 
 	int totalBytesLength = 0, textSectionIndex = 0, i = 0;
-	for(const std::pair<std::string, std::vector<byte>> section : sections)
+	for(const std::pair<std::string, std::vector<byte>> section : tempSections)
 	{
 		bool isTextSection = (section.first == ".text"), isData = section.first == ".data" || section.first == ".rdata";
 		textSectionIndex =  isTextSection ? i : textSectionIndex;
@@ -101,13 +116,13 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 		std::cout << "the name string's contents are as follows: ";
 		for(int i = 0; i < 8; i++)
 		{
-			std::cout << str[i];
+			std::cout << (int)str[i] << " ";
 		}
 
 		// creation and initializing of header
 		long virtAddr = 0, pAddr = 0;
 		long sectSize = section.second.size();
-		long sectContentOffset = sections.size() * SECTION_HEADER_SIZE + COFF_HEADER_SIZE + totalBytesLength;
+		long sectContentOffset = sectSize != 0 ? tempSections.size() * SECTION_HEADER_SIZE + COFF_HEADER_SIZE + totalBytesLength : 0;
 		long relocationPtr = 0; // temp, after loop end change text's value to the addr of the reloc table
 		long lineNumberPtr = 0;
 		ushort relocNumber = 0, lineNumberNum = 0;
@@ -116,20 +131,22 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 		COFF_SECTION_HEADER hdr = {str, pAddr, virtAddr, sectSize, sectContentOffset, relocationPtr, lineNumberPtr, relocNumber, lineNumberNum, flags};
 		sectionHeaders.push_back(hdr);
 
+		if(Globals::DEBUG)
+		{
+			std::cout << "created section header for section \"" << hdr.sectionName << "\", its contents are the following: { " <<
+				"vAddr: " << virtAddr <<
+				", pAddr: " << pAddr <<
+				", size: " << sectSize <<
+				", scnptr: " << sectContentOffset <<
+				", relptr: " << 0 <<
+				", lnnoptr: " << 0 <<
+				", relocNum: " << 0 <<
+				", lineNumAmount: " << 0 <<
+				", flags: " << flags << " };" << std::endl;
 
-		std::cout << "created section header for section \"" << hdr.sectionName << "\", its contents are the following: { " <<
-			"vAddr: " << virtAddr <<
-			", pAddr: " << pAddr <<
-			", size: " << sectSize <<
-			", scnptr: " << sectContentOffset <<
-			", relptr: " << 0 <<
-			", lnnoptr: " << 0 <<
-			", relocNum: " << 0 <<
-			", lineNumAmount: " << 0 <<
-			", flags: " << flags << " };" << std::endl;
-		
-		std::cout << std::endl;
-		
+			std::cout << std::endl;
+		}
+				
 		// joining all section data
 		totalBytesLength += section.second.size();
 		sectionContents.insert(sectionContents.end(), section.second.begin(), section.second.end());
@@ -138,13 +155,13 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	}
 
 	// update text section data
-	sectionHeaders[textSectionIndex].sectionRelocationPtr = sections.size() * SECTION_HEADER_SIZE + COFF_HEADER_SIZE + totalBytesLength;
+	sectionHeaders[textSectionIndex].sectionRelocationPtr = tempSections.size() * SECTION_HEADER_SIZE + COFF_HEADER_SIZE + totalBytesLength;
 	sectionHeaders[textSectionIndex].sectionRelocationCount = relocs.size();
 
 
-	int symbolTableStart = sections.size() * SECTION_HEADER_SIZE + COFF_HEADER_SIZE + totalBytesLength + relocs.size() * RELOCATION_SIZE;
+	int symbolTableStart = tempSections.size() * SECTION_HEADER_SIZE + COFF_HEADER_SIZE + totalBytesLength + relocs.size() * RELOCATION_SIZE;
 
-	std::cout << sections.size() << "," << SECTION_HEADER_SIZE << ", " << totalBytesLength << ", " << relocs.size() << ", " << RELOCATION_SIZE << std::endl;
+	std::cout << tempSections.size() << "," << SECTION_HEADER_SIZE << ", " << totalBytesLength << ", " << relocs.size() << ", " << RELOCATION_SIZE << std::endl;
 
 
 	std::vector<byte> symbolTableLocation = Helper::convertToBytes(symbolTableStart, 4);
@@ -181,7 +198,13 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 		// turn the created struct into bytes
 		char* headerPtr = (char*)(&sectionHeaders[i]);
 		std::vector<byte> bytes(headerPtr, headerPtr + SECTION_HEADER_SIZE);
-	
+		
+		// look, I do not know why, but the text section's name always has 0xFE appended after the null terminator, many parts of the code attempt fixing of this, non do. this is the best way I found to fix this, please fix it in a different way if you know how to.
+		if(bytes[6] == 0xFE)
+		{
+			bytes[6] = 0;
+		}
+
 		output.insert(output.end(), bytes.begin(), bytes.end());
 
 
@@ -274,7 +297,7 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 	}
 
 	//outfile.write(reinterpret_cast<const char*>(output.data()), output.size());
-	//outfile.close();
+	outfile.close();
 
 #pragma endregion
 }
