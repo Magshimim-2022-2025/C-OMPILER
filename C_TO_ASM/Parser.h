@@ -27,6 +27,7 @@ class Parser
 
 		static void finalCorrections(void);
 
+		static void correctMathPriorities(TokenTreeNode* currentParent);
 		static void correctParentheses(TokenTreeNode* currentParent);
 		static void correctOperands(TokenTreeNode* currentParent);
 		static void correctAssignment(TokenTreeNode* currentParent);

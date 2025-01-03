@@ -269,8 +269,6 @@ bool Parser::handleParentheses(size_t& i)
 	Parser::generateAST(i, j);
 	i = j;
 
-	Parser::correctParentheses(Globals::root);
-
 	return true;
 }
 
@@ -397,6 +395,10 @@ void Parser::finalCorrections(void)
 	Parser::correctOneChildCondition(Globals::root);
 	Parser::correctOperands(Globals::root);
 	Parser::correctAssignment(Globals::root);
+}
+
+void Parser::correctMathPriorities(TokenTreeNode* currentParent)
+{
 }
 
 void Parser::correctParentheses(TokenTreeNode* currentParent)

@@ -33,11 +33,15 @@ class Synthesizer
 		static std::string getOpposite(TokenTreeNode* ttn);
 		static void handleFunctionDefinition(TokenTreeNode* ttn);
 		static void handleAssignment(TokenTreeNode* ttn);
+		static void handleAddSub(TokenTreeNode* ttn);
+		static void handleMulDiv(TokenTreeNode* ttn);
+		static void handleModulo(TokenTreeNode* ttn);
+		static void handleBitwise(TokenTreeNode* ttn);
+		static void handleMath(TokenTreeNode* ttn);
 		static void handleAnd(TokenTreeNode* ttn);
 		static void handleOr(TokenTreeNode* ttn);
 		static void handleComparison(TokenTreeNode* ttn);
 		static void handleTerms(TokenTreeNode* ttn);
-		static std::string generateOpCodes(TokenTreeNode* ttn);
 		static void generateOutput(TokenTreeNode* ttn);
 };
 
