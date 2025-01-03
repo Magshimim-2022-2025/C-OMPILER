@@ -94,6 +94,7 @@ bool Parser::handleDefinition(size_t& i)
 
 	if (Globals::tokens[i + 2] == Open_Parentheses)
 		temp.generalType = Function_Definition;
+
 	if (Globals::variables.find(Globals::tokens[i + 1].value) != Globals::variables.end())
 		Globals::errors.push_back("Line " + std::to_string(Globals::line) + ": Multiple variable or function definition for name: " + Globals::tokens[i + 1].value);
 
@@ -337,14 +338,11 @@ void Parser::handleFor(size_t& i)
 void Parser::finalCorrections(void)
 {
 	Parser::correctParentheses(Globals::root);
+	Parser::correctOneChildCondition(Globals::root);
 
 	Parser::correctOperands(Globals::root);
-	Parser::correctOneChildCondition(Globals::root);
 
 	Parser::correctAssignment(Globals::root);
-
-	Parser::correctOneChildCondition(Globals::root);
-	Parser::changeValuesToBool(Globals::root);
 }
 
 void Parser::correctParentheses(TokenTreeNode* currentParent)
@@ -481,14 +479,15 @@ void Parser::correctOneChildCondition(TokenTreeNode* currentParent)
 	for (TokenTreeNode* child : currentParent->children)
 		Parser::correctOneChildCondition(child);
 
-	if (currentParent->token == Term && currentParent->children.size() == 1 && currentParent->children[0]->token == Value)
+	if (currentParent->token == LogOP && currentParent->children[1]->token == Value)
 	{
-		TokenTreeNode* child = new TokenTreeNode(Token(">", currentParent->token.line, Comparison), Globals::isArgs, Globals::inFor);
-		child->addChild(currentParent->children[0]);
-		child->addChild(new TokenTreeNode(Token("0", currentParent->token.line, Value, currentParent->children[0]->token.type), Globals::isArgs, Globals::inFor));
-		currentParent->children.pop_front();
+		TokenTreeNode* temp = currentParent->children.back();
+		currentParent->children.pop_back();
 
-		currentParent->addChild(child, true);
+		TokenTreeNode* child = new TokenTreeNode(Token(">", currentParent->token.line, Comparison), Globals::isArgs, Globals::inFor);
+		child->addChild(temp);
+		child->addChild(new TokenTreeNode(Token("0", currentParent->token.line, Value, temp->token.type), Globals::isArgs, Globals::inFor));
+		currentParent->addChild(child);
 	}
 }
 
