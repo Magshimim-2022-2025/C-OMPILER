@@ -26,9 +26,9 @@ class Synthesizer
 		static std::string synthesize(void);
 
 	private:
-		static void addToBody(std::string name, std::string str);
-		static void addToCurrentBody(std::string str);
-		static std::string getBodyName(void);
+		static void addToBody(std::string name, std::string str) { Globals::bodies[name] += str; }
+		static void addToCurrentBody(std::string str) { Synthesizer::addToBody(Globals::currentBody.back(), str); }
+		static std::string getBodyName(void) { return "L" + std::to_string(++Globals::bodyCount); }
 		static std::string getTokenAsm(TokenTreeNode* ttn);
 		static std::string getOpposite(TokenTreeNode* ttn);
 		static void handleFunctionDefinition(TokenTreeNode* ttn);

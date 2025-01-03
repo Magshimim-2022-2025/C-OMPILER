@@ -10,7 +10,7 @@ class Parser
 	private:
 		static size_t operandsCounter;
 
-		static void generateAST(size_t from = 0, size_t to = -1);
+		static size_t generateAST(size_t from = 0, size_t to = -1);
 
 		static void handleTwoChildCommands(void);
 		static bool handleDefinition(size_t& i);

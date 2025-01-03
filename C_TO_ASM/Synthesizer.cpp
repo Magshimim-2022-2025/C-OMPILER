@@ -15,22 +15,6 @@ std::string Synthesizer::synthesize()
 	return output;
 }
 
-void Synthesizer::addToBody(std::string name, std::string str)
-{
-	Globals::bodies[name] += str;
-}
-
-void Synthesizer::addToCurrentBody(std::string str)
-{
-	Synthesizer::addToBody(Globals::currentBody.back(), str);
-}
-
-std::string Synthesizer::getBodyName(void)
-{
-	std::string name = "L" + std::to_string(++Globals::bodyCount);
-	return name;
-}
-
 std::string Synthesizer::getTokenAsm(TokenTreeNode* ttn)
 {
 	switch (ttn->token.generalType)
