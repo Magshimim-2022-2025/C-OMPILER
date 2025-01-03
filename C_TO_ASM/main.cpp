@@ -134,32 +134,7 @@ void parse(void)
 		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
 
 		if (Globals::root != nullptr)
-			Globals::root->
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			
-			();
+			Globals::root->printTree();
 
 		std::cout << std::endl;
 
