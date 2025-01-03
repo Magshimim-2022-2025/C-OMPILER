@@ -54,7 +54,7 @@ bool Parser2::handleIfDefinition(size_t& i)
 
 	std::string value = Globals::tokens[i + 1].value;
 	TokenType generalType = Globals::tokens[i + 2] == Open_Parentheses ? Function_Definition : Variable_Definition;
-	TokenType type = strTypes.at(Globals::tokens[i].value);
+	VariableType type = strTypes.at(Globals::tokens[i].value);
 
 	if (Globals::variables.find(Globals::tokens[i + 1].value) != Globals::variables.end())
 		Globals::errors.push_back("Line " + std::to_string(Globals::line) + ": Multiple variable or function definition for name: " + Globals::tokens[i + 1].value);
@@ -64,7 +64,7 @@ bool Parser2::handleIfDefinition(size_t& i)
 
 	if (generalType == Function_Definition)
 	{
-		FunctionInfo info(1, Globals::line, Globals::tokens[i].generalType, child);
+		FunctionInfo info(1, Globals::line, type, child);
 		Globals::functions[Globals::tokens[i + 1].value] = info;
 		Globals::currentParent = child;
 	}
@@ -358,6 +358,7 @@ void Parser2::parse(size_t from, size_t to)
 			Globals::line++;
 			continue;
 		}
+
 
 		if (Parser2::handleIfDefinition(i) || Parser2::handleIfCall(i) || Parser2::handleIfOperand(i))
 			continue;

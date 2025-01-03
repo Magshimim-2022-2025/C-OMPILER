@@ -18,7 +18,6 @@ std::string Synthesizer::synthesize()
 void Synthesizer::addToBody(std::string name, std::string str)
 {
 	Globals::bodies[name] += str;
-
 }
 
 void Synthesizer::addToCurrentBody(std::string str)
@@ -100,7 +99,33 @@ std::string Synthesizer::getTokenAsm(TokenTreeNode* ttn)
 
 			break;
 	}
-	return std::string();
+	return "";
+}
+
+std::string Synthesizer::getOpposite(TokenTreeNode* ttn)
+{
+	if (ttn->token == Comparison)
+	{
+		if (ttn->token == "==")
+			return "JNE";
+
+		else if (ttn->token == "!=")
+			return "JE";
+
+		else if (ttn->token == ">=")
+			return "JL";
+
+		else if (ttn->token == ">")
+			return "JLE";
+
+		else if (ttn->token == "<=")
+			return "JG";
+
+		else if (ttn->token == "<")
+			return "JGE";
+	}
+
+	return "";
 }
 
 void Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
@@ -117,7 +142,16 @@ void Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
 void Synthesizer::handleAssignment(TokenTreeNode* ttn)
 {
 	std::string str = "";
-	if (Helper::vectorFind({ LogOP, MathOP, BitOP }, ttn->children[1]->token.generalType))
+	if (ttn->children[1]->token == LogOP)
+	{
+		if (ttn->children[1]->token == "&&")
+			Synthesizer::handleAnd(ttn);
+
+		else if (ttn->children[1]->token == "||")
+			Synthesizer::handleOr(ttn);
+	}
+
+	else if (Helper::vectorFind({MathOP, BitOP }, ttn->children[1]->token.generalType))
 	{
 		for (size_t i = 0; i < 2; i++)
 		{
@@ -146,19 +180,7 @@ void Synthesizer::handleAssignment(TokenTreeNode* ttn)
 
 	else if (ttn->children[1]->token == Comparison)
 	{
-		std::string name = Synthesizer::getBodyName();
-		str += "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) + "\n";
-		str += "\tCMP EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) + "\n";
-		str += "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", 1\n";
-		str += "\t" + Synthesizer::getTokenAsm(ttn->children[1]) + " " + name + "\n";
-		str += "\tJMP .false" + name + "\n\n";
-		Synthesizer::addToCurrentBody(str);
-		str = "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", 0\n";
-		str += "\tJMP " + name + "\n";
-		Synthesizer::addToBody(".false" + name, str);
-
-		Synthesizer::addToBody(name, "");
-		Globals::currentBody.push_back(name);
+		Synthesizer::handleComparison(ttn);
 	} 
 
 	else if (Helper::vectorFind({ Variable, Value }, ttn->children[1]->token.generalType))
@@ -168,6 +190,51 @@ void Synthesizer::handleAssignment(TokenTreeNode* ttn)
 		Synthesizer::addToCurrentBody(str);
 
 	}
+}
+
+void Synthesizer::handleAnd(TokenTreeNode* ttn)
+{
+	std::string name = Synthesizer::getBodyName();
+	std::string str = "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", 0\n";
+	str += "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) + "\n";
+	str += "\tCMP EAX, 0\n";
+	str += "\tJLE " + name + "\n\n";
+	str += "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) + "\n";
+	str += "\tCMP EAX, 0\n";
+	str += "\tJLE " + name + "\n\n";
+	str += "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", 1\n";
+	str += "\tJMP " + name + "\n\n";
+	Synthesizer::addToCurrentBody(str);
+	Globals::currentBody.push_back(name);
+}
+
+void Synthesizer::handleOr(TokenTreeNode* ttn)
+{
+	std::string name = Synthesizer::getBodyName();
+	std::string str = "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", 1\n";
+	str += "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) + "\n";
+	str += "\tCMP EAX, 0\n";
+	str += "\tJG " + name + "\n\n";
+	str += "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) + "\n";
+	str += "\tCMP EAX, 0\n";
+	str += "\tJG " + name + "\n\n";
+	str += "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", 0\n";
+	str += "\tJMP " + name + "\n\n";
+	Synthesizer::addToCurrentBody(str);
+	Globals::currentBody.push_back(name);
+}
+
+void Synthesizer::handleComparison(TokenTreeNode* ttn)
+{
+	std::string name = Synthesizer::getBodyName();
+	std::string str = "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", 1\n";
+	str += "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) + "\n";
+	str += "\tCMP EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) + "\n";
+	str += "\t" + Synthesizer::getTokenAsm(ttn->children[1]) + " " + name + "\n\n";
+	str += "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", 0\n";
+	str += "\tJMP " + name + "\n";
+	Synthesizer::addToCurrentBody(str);
+	Globals::currentBody.push_back(name);
 }
 
 void Synthesizer::handleTerms(TokenTreeNode* ttn)
@@ -347,30 +414,8 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 		case Keyword:
 			if (ttn->token == "return")
 			{
-
 				res = "\tMOV EAX, " + Synthesizer::generateOpCodes(ttn->children[0]) + "\n\tJMP END";
-
-
-				if (!ttn->inBody())
-				{
-					for (int i = 1; i <= Globals::currentBody.size(); i++)
-					{
-						name = Globals::bodies.at(Globals::currentBody.at(Globals::currentBody.size() - i));
-						name = name.substr(name.rfind(' ') + 1);
-
-						if (Globals::currentBody[Globals::currentBody.size() - i] == "END")
-							continue;
-
-						if (!name.starts_with("L"))
-							break;
-
-						Synthesizer::addToBody(Globals::currentBody[Globals::currentBody.size() - i], res);
-					}
-				}
-
-				else
-					Synthesizer::addToCurrentBody(res);
-
+				Synthesizer::addToCurrentBody(res);
 			}
 
 			break;

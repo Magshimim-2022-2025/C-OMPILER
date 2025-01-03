@@ -12,8 +12,8 @@ class ErrorFinderParser
 	private:
 		static void countParenthesis(void);
 
-		static TokenType findOprtatorType(TokenTreeNode* tempParent);
-		static void findAssignmentErrors(TokenTreeNode* currentParent, TokenType generalType);
+		static VariableType findOprtatorType(TokenTreeNode* tempParent);
+		static void findAssignmentErrors(TokenTreeNode* currentParent, VariableType type);
 		static void findOperatorErrors(TokenTreeNode* currentParent);
 };
 

@@ -1,6 +1,51 @@
 #include "Tokenizer.h"
 #include "Globals.hpp"
 
+std::deque<Token> Tokenizer::tokenize(std::string input)
+{
+	int pos = 0;
+
+	std::deque<std::string> words;
+	std::istringstream stream(input);
+	std::string word;
+
+	while (stream >> word)
+		words.push_back(word);
+
+	std::deque<Token> tokens;
+
+	while (Tokenizer::hasNext(input, pos))
+	{
+		std::string tkn = Tokenizer::getNextToken(input, pos);
+
+		if (tkn == "\\n")
+			Globals::line++;
+
+		if (tkn != "" && tkn != "\\n")
+			tokens.push_back(Token(tkn, Globals::line));
+	}
+
+	std::deque<std::string> conditions = { "!", "<", ">", "=" };
+	std::deque<Token> newTokens;
+
+	for (size_t i = 0; i < tokens.size(); ++i)
+	{
+		Token curr = tokens[i];
+
+		if (i < tokens.size() - 1 && tokens[i + 1] == "=")
+		{
+			if (Helper::vectorFind(conditions, tokens[i].value))
+			{
+				++i;
+				curr.value += "=";
+			}
+		}
+
+		newTokens.push_back(curr);
+	}
+
+	return newTokens;
+}
 
 std::string Tokenizer::getNextToken(std::string input, int& pos)
 {
@@ -50,49 +95,4 @@ std::string Tokenizer::getNextToken(std::string input, int& pos)
 		pos++;
 
 	return input.substr(start, pos - start);
-}
-
-
-
-std::deque<Token> Tokenizer::tokenize(std::string input)
-{
-	int pos = 0;
-
-	std::deque<std::string> words;
-	std::istringstream stream(input);
-	std::string word;
-
-	while (stream >> word)
-		words.push_back(word);
-
-	std::deque<Token> tokens;
-
-	while (Tokenizer::hasNext(input, pos))
-	{
-		std::string tkn = Tokenizer::getNextToken(input, pos);
-
-		if (tkn != "" && tkn != "\\n")
-			tokens.push_back(Token(tkn, Globals::line));
-	}
-
-	std::deque<std::string> conditions = { "!", "<", ">", "=" };
-	std::deque<Token> newTokens;
-
-	for (size_t i = 0; i < tokens.size(); ++i)
-	{
-		Token curr = tokens[i];
-
-		if (i < tokens.size() - 1 && tokens[i + 1] == "=")
-		{
-			if (Helper::vectorFind(conditions, tokens[i].value))
-			{
-				++i;
-				curr.value += "=";
-			}
-		}
-
-		newTokens.push_back(curr);
-	}
-
-	return newTokens;
 }

@@ -33,18 +33,19 @@ std::deque<std::string> Globals::errors;
 
 std::deque<std::string> Globals::currentBody;
 std::unordered_map<std::string, std::string> Globals::bodies;
-std::map<std::string, std::pair<TokenType, int>> Globals::variables;
+std::map<std::string, std::pair<VariableType, int>> Globals::variables;
 
 
 void printOriginalFile(const std::string path);
 std::string preprocess(const std::string& path);
-void lexicalAnalize(const std::string& res);
+std::deque<Token> tokenize(const std::string& res);
+void lexicalAnalize(std::deque<Token> tokens);
 void parse(void);
 const std::string& generateCode(void);
 
 
-enum Stages { Input, PreProcessor, Lexer, Parser2, Optimizer, Synthesizer, Assembler, Linker };
-std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Lexer, Stages::Parser2, Stages::Synthesizer };
+enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser2, Optimizer, Synthesizer, Assembler, Linker };
+std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Tokenizer, Stages::Lexer, Stages::Parser2, Stages::Synthesizer };
 
 
 int main(void)
@@ -56,7 +57,9 @@ int main(void)
 		printOriginalFile(path);
 
 	const std::string& res = preprocess(path);
-	lexicalAnalize(res);
+	std::deque<Token> tokens = tokenize(res);
+
+	lexicalAnalize(tokens);
 	parse();
 
 	if (!Globals::errors.empty())
@@ -96,9 +99,22 @@ std::string preprocess(const std::string& path)
 	return resStr;
 }
 
-void lexicalAnalize(const std::string& res)
+std::deque<Token> tokenize(const std::string& res)
 {
 	std::deque<Token> tokens = Tokenizer::tokenize(res);
+
+	if (Helper::vectorFind(options, Stages::Tokenizer))
+	{
+		std::cout << "\033[36mThe Tokenizer has generated: \033[0m" << std::endl << std::endl;
+		Helper::vectorPrint(tokens);
+		std::cout << std::endl;
+	}
+
+	return tokens;
+}
+
+void lexicalAnalize(std::deque<Token> tokens)
+{
 	Globals::tokens = Lexer::lexicalAnalize(tokens);
 
 	if (Helper::vectorFind(options, Stages::Lexer))
@@ -118,12 +134,37 @@ void parse(void)
 		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
 
 		if (Globals::root != nullptr)
-			Globals::root->printTree();
+			Globals::root->
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			();
 
 		std::cout << std::endl;
 
-		for (std::pair<std::string, std::pair<TokenType, int>> it : Globals::variables)
-			std::cout << it.first << ": (" << stringTypes.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
+		for (std::pair<std::string, std::pair<VariableType, int>> it : Globals::variables)
+			std::cout << it.first << ": (" << variableStringTypes.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
 
 		std::cout << std::endl;
 	}

@@ -1,11 +1,13 @@
 #include "Parser.h"
 
 #include "ErrorFinderParser.h"
+#include "Lexer.h"
 
 size_t Parser::operandsCounter = 0;
 
 void Parser::parse(void)
 {
+	Globals::tabs = 0;
 	Parser::generateAST();
 
 	Parser::finalCorrections();
@@ -21,6 +23,9 @@ void Parser::generateAST(size_t from, size_t to)
 
 	for (size_t i = from; i < Globals::tokens.size() && i < to; i++)
 	{
+		if (Globals::tokens[i] == Line_End && Globals::currentParent->parent != nullptr && Globals::currentParent->parent->parent != nullptr && Globals::currentParent->parent->parent->token != Loop)
+			Parser::handleTwoChildCommands();
+
 		if (Globals::currentParent->token == Variable && Globals::variables.find(Globals::currentParent->token.value) != Globals::variables.end())
 			Globals::currentParent->token.type = Globals::variables.at(Globals::currentParent->token.value).first;
 
@@ -53,7 +58,7 @@ void Parser::generateAST(size_t from, size_t to)
 				Globals::inFor = false;
 		}
 
-		else if (Parser::handleDefinition(i) || Parser::handleCall(i) || Parser::handleOperand(i))
+		else if (Parser::handleDefinition(i) || Parser::handleCall(i) || Parser::handleOperand(i) || Parser::handleOperator(i))
 			continue;
 
 		else if (Globals::tokens[i] == Comparison)
@@ -85,6 +90,17 @@ void Parser::generateAST(size_t from, size_t to)
 	}
 }
 
+void Parser::handleTwoChildCommands(void)
+{
+	std::deque<std::string> twoChildren = operators;
+	twoChildren.insert(twoChildren.end(), comparisonOperators.begin(), comparisonOperators.end());
+	twoChildren.insert(twoChildren.end(), logicalOperators.begin(), logicalOperators.end());
+	twoChildren.insert(twoChildren.end(), assignmentOperators.begin(), assignmentOperators.end());
+
+	while (Helper::vectorFind(twoChildren, Globals::currentParent->token.value))
+		Globals::currentParent = Globals::currentParent->parent;
+}
+
 bool Parser::handleDefinition(size_t& i)
 {
 	if (!(i + 1 < Globals::tokens.size() && Globals::tokens[i] == Type && Globals::tokens[i + 1] == Variable))
@@ -103,7 +119,7 @@ bool Parser::handleDefinition(size_t& i)
 
 	if (temp == Function_Definition)
 	{
-		FunctionInfo info(1, Globals::line, Globals::tokens[i].generalType, child);
+		FunctionInfo info(1, Globals::line, temp.type, child);
 		Globals::functions[Globals::tokens[i + 1].value] = info;
 		Globals::currentParent = child;
 
@@ -162,13 +178,29 @@ void Parser::handleAssignment(size_t& i)
 	Globals::currentParent = child;
 
 	size_t j = i + 1;
-	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOP, BitOP, LogOP ,Value, Variable }, Globals::tokens[j].generalType))
+	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOP, BitOP, LogOP ,Value, Variable, Open_Parentheses, Close_Parentheses }, Globals::tokens[j].generalType))
 		j++;
 
 	Parser::generateAST(i + 1, j + 1);
 	i = j;
 
+	Globals::currentParent = child;
+
+	if (Helper::vectorFind(assignmentOperators, Globals::currentParent->token.value, 1))
+	{
+		Token tn = Globals::currentParent->token;
+		tn.value.pop_back();
+		tn.generalType = Lexer::getTokenType(tn.value);
+		Globals::currentParent->token = Token("=", Globals::currentParent->token.line, Assignment);
+
+		temp = new TokenTreeNode(tn, Globals::isArgs, Globals::inFor);
+		temp->addChild(new TokenTreeNode(Globals::currentParent->children.front()));
+		temp->addChild(Globals::currentParent->children.back());
+		Globals::currentParent->setChild(temp, 1);
+	}
+
 	Globals::currentParent = child->parent;
+
 }
 
 void Parser::handleComparison(size_t& i)
@@ -263,9 +295,32 @@ bool Parser::handleCall(size_t& i)
 	return true;
 }
 
+void Parser::handleDecInc(size_t& i)
+{
+	if (Helper::vectorFind({ Variable_Definition, Variable }, Globals::tokens[i - 1].generalType))
+	{ }
+}
+
 bool Parser::handleOperator(size_t& i)
 {
-	return false;
+	if (!Helper::vectorFind(bitwiseOperators, Globals::tokens[i].value) && !Helper::vectorFind(arithmeticOperators, Globals::tokens[i].value))
+		return false;
+
+	if (Helper::vectorFind({ "++", "--" }, Globals::tokens[i].value))
+	{
+		Parser::handleDecInc(i);
+		return true;
+	}
+
+	TokenTreeNode* temp = Globals::currentParent->children.back();
+	Globals::currentParent->children.pop_back();
+
+	TokenTreeNode* child = new TokenTreeNode(Globals::tokens[i], Globals::isArgs, Globals::inFor);
+	child->addChild(temp);
+	Globals::currentParent->addChild(child);
+	Globals::currentParent = child;
+
+	return true;
 }
 
 bool Parser::handleOperand(size_t& i)
@@ -338,10 +393,9 @@ void Parser::handleFor(size_t& i)
 void Parser::finalCorrections(void)
 {
 	Parser::correctParentheses(Globals::root);
+
 	Parser::correctOneChildCondition(Globals::root);
-
 	Parser::correctOperands(Globals::root);
-
 	Parser::correctAssignment(Globals::root);
 }
 
@@ -365,8 +419,7 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 			size_t i = currentParent->i;
 
 			delete open;
-			parent->children[i] = front;
-			front->parent = parent;
+			parent->setChild(front, i);
 		}
 
 		else if (open->children.size() == 1 && open->children.front()->token == Close_Parentheses || open->children.empty())
@@ -389,8 +442,8 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 {
 	for (TokenTreeNode* child : currentParent->children)
 		Parser::correctOperands(child);
-
-	if (Helper::vectorFind({ LogOP, Comparison }, currentParent->token.generalType))
+	
+	if (Helper::vectorFind({ LogOP, Comparison }, currentParent->token.generalType) || Helper::vectorFind({ MathOP, BitOP }, currentParent->token.generalType) && currentParent->parent->token != Assignment)
 	{
 		Globals::tempVars++;
 		Globals::offset += typeByteSize.at(Int);
@@ -407,8 +460,22 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 		assignment->addChild(temp);
 		assignment->addChild(currentParent);
 
-		parent->children[i] = assignment;
-		assignment->parent = parent;
+		parent->setChild(assignment, i);
+	}
+
+	else if (Helper::vectorFind({  }, currentParent->token.generalType))
+	{
+		Globals::tempVars++;
+		Globals::offset += typeByteSize.at(Int);
+
+		std::string name = "$temp" + std::to_string(Globals::tempVars);
+
+		TokenTreeNode* assignment = new TokenTreeNode(Token("=", currentParent->token.line, Assignment), Globals::isArgs, Globals::inFor);
+		TokenTreeNode* temp = new TokenTreeNode(Token(name, currentParent->token.line, Variable_Definition, Bool), Globals::isArgs, Globals::inFor);
+		Globals::variables[name] = std::make_pair(Int, Globals::offset);
+
+		TokenTreeNode* parent = currentParent->parent;
+		size_t i = currentParent->i;
 	}
 }
 
@@ -438,7 +505,7 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 		currentParent->addChild(child);
 	}
 
-	else if (currentParent->token == Assignment && Helper::vectorFind({ LogOP, Comparison }, currentParent->children[1]->token.generalType))
+	else if (currentParent->token == Assignment && Helper::vectorFind({ LogOP, Comparison, MathOP, BitOP }, currentParent->children[1]->token.generalType))
 	{
 		TokenTreeNode* temp = currentParent->children[1];
 		
@@ -465,10 +532,9 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 				tn.generalType = Variable;
 
 				child = new TokenTreeNode(tn, Globals::isArgs, Globals::inFor);
-				child->parent = parent;
 
 				delete parent->children[i];
-				parent->children[i] = child;
+				parent->setChild(child, i);
 			}
 		}
 	}

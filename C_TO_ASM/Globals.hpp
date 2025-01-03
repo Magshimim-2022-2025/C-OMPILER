@@ -13,14 +13,14 @@ struct FunctionInfo
 	int stage = 1;
 	int line = 0;
 	std::deque<std::string> arguments;
-	TokenType rType = Void;
+	VariableType rType = Void;
 	TokenTreeNode* start;
 
-	FunctionInfo(int stage = 1, int line = 0, TokenType rType = Void, TokenTreeNode* start = nullptr) : stage(stage), rType(rType), start(start) {}
+	FunctionInfo(int stage = 1, int line = 0, VariableType rType = Void, TokenTreeNode* start = nullptr) : stage(stage), rType(rType), start(start) {}
 
 	friend std::ostream& operator<<(std::ostream& os, const FunctionInfo info)
 	{
-		os << "{ stage: " + std::to_string(info.stage) + "line: " + std::to_string(info.line) + ", rType: " + stringTypes.at(info.rType) + " }";
+		os << "{ stage: " + std::to_string(info.stage) + "line: " + std::to_string(info.line) + ", rType: " + variableStringTypes.at(info.rType) + " }";
 		return os;
 	}
 };
@@ -51,5 +51,5 @@ class Globals
 
 		static std::deque<std::string> currentBody;
 		static std::unordered_map<std::string, std::string> bodies;
-		static std::map<std::string, std::pair<TokenType, int>> variables;
+		static std::map<std::string, std::pair<VariableType, int>> variables;
 };

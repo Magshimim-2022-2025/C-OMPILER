@@ -12,6 +12,7 @@ class Parser
 
 		static void generateAST(size_t from = 0, size_t to = -1);
 
+		static void handleTwoChildCommands(void);
 		static bool handleDefinition(size_t& i);
 		static void handleArguments(size_t& i);
 		static void handleAssignment(size_t& i);
@@ -19,6 +20,7 @@ class Parser
 		static void handleCondition(size_t& i);
 		static bool handleParentheses(size_t& i);
 		static bool handleCall(size_t& i);
+		static void handleDecInc(size_t& i);
 		static bool handleOperator(size_t& i);
 		static bool handleOperand(size_t& i);
 		static void handleFor(size_t& i);

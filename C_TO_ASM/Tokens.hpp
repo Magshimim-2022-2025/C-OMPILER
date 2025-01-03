@@ -39,20 +39,30 @@ const enum TokenType {
 	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
-	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble,
 	Innitializer, Term, Action, Loop, Condition
 };
 
-static const std::map<enum TokenType, std::string> stringTypes = {
+const enum VariableType
+{
+	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble,
+};
+
+static const std::map<TokenType, std::string> stringTypes = {
 	{MathOP, "Math Operation"}, {BitOP, "Bitwise Operation"}, {LogOP, "Logical Operation"}, {Assignment, "Assignment"}, {Value, "Value"},
 	{Variable_Definition, "Variable Definition"}, {Variable, "Variable"}, {Function_Definition, "Function Definition"}, {Function_Call, "Function Call"},
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
-	{Bool, "Boolean"}, {Char, "Character"}, {Int, "Integer"}, {Double, "Double"}, {Float, "Float"}, {Void, "Void"}, {Struct, "Struct"}, {String, "String"}, {Short, "Short"}, {Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
 	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}
 };
 
-static std::map<TokenType, int> typeByteSize = {
+static const std::map<enum VariableType, std::string> variableStringTypes = {
+	{Bool, "Boolean"}, {Char, "Character"}, {Int, "Integer"},
+	{Double, "Double"}, {Float, "Float"}, {Void, "Void"},
+	{Struct, "Struct"}, {String, "String"}, {Short, "Short"},
+	{Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"}
+};
+
+static std::map<VariableType, int> typeByteSize = {
 	{Bool, sizeof(bool)}, {Char, sizeof(char)}, {Int, sizeof(int)},
 	{Double, sizeof(double)}, {Float, sizeof(float)}, {Void, 0},
 	{Struct, 0}, {String, sizeof(std::string)}, {Short, sizeof(short)},
@@ -60,7 +70,7 @@ static std::map<TokenType, int> typeByteSize = {
 	{LongDouble, sizeof(long double)}
 };
 
-const std::map<std::string, enum TokenType> strTypes = {
+const std::map<std::string, VariableType> strTypes = {
 	{ "bool", Bool }, { "char", Char },
 	{ "int", Int }, { "double", Double },
 	{ "float", Float }, { "void", Void},
@@ -73,21 +83,21 @@ struct Token
 	std::string value = "";
 	size_t line = 0;
 	TokenType generalType = Unknown;
-	TokenType type = Unknown;
+	VariableType type = Void;
 	/*
 		This function is the constructor of a token.
 		@param value - The new token's value.
 		@param type - The new token's type.
 	*/
-	Token (std::string value, size_t line, TokenType generalType = Unknown, TokenType type = Unknown) : value(value), line(line), generalType(generalType), type(type) {}
-	Token(void) : value(""), line(0), generalType(Unknown), type(Unknown) {}
+	Token (std::string value, size_t line, TokenType generalType = Unknown, VariableType type = Void) : value(value), line(line), generalType(generalType), type(type) {}
+	Token(void) : value(""), line(0), generalType(Unknown), type(Void) {}
 
-	bool operator== (const Token& token)
+	bool operator== (const Token& token) const
 	{
 		return this->generalType == token.generalType && this->value == token.value && this->type == token.type;
 	}
 
-	bool operator==(const TokenType generalType)
+	bool operator==(const TokenType generalType) const
 	{
 		return this->generalType == generalType;
 	}
@@ -190,12 +200,9 @@ class TokenTreeNode
 		*/
 		void addChild(TokenTreeNode* child, bool front = false)
 		{
-			if (child != nullptr)
+			if (child != nullptr && child->token != Line_End)
 			{
 				child->parent = this;
-
-				if (child->token == Line_End)
-					return;
 
 				if (front)
 					this->children.push_front(child);
@@ -210,17 +217,27 @@ class TokenTreeNode
 
 		void addChild(TokenTreeNode* child, size_t i)
 		{
-			if (child != nullptr)
+			if (child != nullptr && child->token != Line_End)
 			{
 				child->parent = this;
-
-				if (child->token == Line_End)
-					return;
 
 				this->children.insert(this->children.begin() + i, child);
 
 				for (size_t j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;
+			}
+		}
+
+		void setChild(TokenTreeNode* child, size_t i)
+		{
+			if (child != nullptr && child->token != Line_End && i < this->children.size())
+			{
+				child->parent = this;
+
+				if (i < 0)
+					i = this->children.size() - i;
+
+				this->children[i] = child;
 			}
 		}
 
@@ -267,8 +284,8 @@ class TokenTreeNode
 
 			std::cout << std::string(level, '\t') << stringTypes.at(node->token.generalType) + ": " << node->token.value;
 
-			if (node->token.type != Unknown)
-				std::cout << "\t[ " + stringTypes.at(node->token.type) + " ]";
+			if (node->token.type != Void)
+				std::cout << "\t[ " + variableStringTypes.at(node->token.type) + " ]";
 
 			std::cout << std::endl;
 

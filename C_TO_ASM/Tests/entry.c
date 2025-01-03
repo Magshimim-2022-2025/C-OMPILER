@@ -2,10 +2,9 @@
 
 int main()
 {
-    int a = A;
-    
+    int a = A ;
+    a += (123 + 123) * 2 / 3 - 2;
     if ((a < 123 && 123) || a != 0)
-        return 7;
-
+        return a;
     return 0;
 }

@@ -49,9 +49,9 @@ namespace Helper
 	}
 
 	template <typename T>
-	static bool vectorFind(const std::deque<T> vec, T val)
+	static bool vectorFind(const std::deque<T> vec, T val, size_t i = 0)
 	{
-		return std::find(vec.begin(), vec.end(), val) != vec.end();
+		return std::find(vec.begin() + i, vec.end(), val) != vec.end();
 	}
 
 	static std::string fileReader(const std::string& path)

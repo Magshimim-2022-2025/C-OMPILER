@@ -4,7 +4,7 @@
 
 #include <sstream>
 
-static std::map<TokenType, int> bytes = {
+static const std::map<VariableType, int> bytes = {
 	{ Int, 4 },
 	{ Float, 4 },
 	{ Double, 8 },
@@ -16,7 +16,7 @@ static std::map<TokenType, int> bytes = {
 	{ LongDouble, 8 }
 };
 
-static std::deque<std::string> commands = {
+static const std::deque<std::string> commands = {
 	"movl", "pushl", "popl", "leal", "xchgl", "addl", "subl", "imull", "idivl", "adcl", "sbbl", "andl", "orl", "xorl", "notl", "shll", "shrl", "cmpl", "testl", "jmpl", "je", "jne", "jgl", "jll", "call", "ret", "movsb", "movsw", "repe"
 };
 
@@ -30,8 +30,12 @@ class Synthesizer
 		static void addToCurrentBody(std::string str);
 		static std::string getBodyName(void);
 		static std::string getTokenAsm(TokenTreeNode* ttn);
+		static std::string getOpposite(TokenTreeNode* ttn);
 		static void handleFunctionDefinition(TokenTreeNode* ttn);
 		static void handleAssignment(TokenTreeNode* ttn);
+		static void handleAnd(TokenTreeNode* ttn);
+		static void handleOr(TokenTreeNode* ttn);
+		static void handleComparison(TokenTreeNode* ttn);
 		static void handleTerms(TokenTreeNode* ttn);
 		static std::string generateOpCodes(TokenTreeNode* ttn);
 		static void generateOutput(TokenTreeNode* ttn);
