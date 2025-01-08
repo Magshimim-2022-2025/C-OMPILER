@@ -520,5 +520,5 @@ void Parser2::parse(size_t from, size_t to)
 
 	for (std::pair<std::string, FunctionInfo> it : Globals::functions)
 		if (it.second.stage == 1)
-			Globals::errors.push_back("Line " + std::to_string(it.second.line) + ": Coudld not find \"" + it.first + "\"'s body");
+			Globals::errors.push_back("Line " + std::to_string(it.second.line) + ": Could not find \"" + it.first + "\"'s body");
 }
