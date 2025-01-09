@@ -36,42 +36,13 @@ namespace Helper
     bool isRegister(std::string str);
 
     template <typename T>
-    std::vector<byte> convertToBytes(const T& value, int sizeInBytes = 0)
+    std::vector<byte> convertToBytes(const T& value, int sizeInBytes = 4)
     {
+        std::vector<byte> bytes;
 
-        std::cout << "the value passed to the function is " << value << std::endl;
+        for (int i = sizeInBytes - 1; i >= 0; --i)
+            bytes.push_back(std::bitset<8>(value >> (i * 8) & 0xFF));
 
-        std::vector<byte> bytes(sizeInBytes);
-
-        if(sizeInBytes == 1)
-        {
-            return { value };
-        }
-        
-        auto min = [](size_t a, size_t b)
-        {
-            return a < b ? a : b;
-        };
-
-        if (sizeInBytes == 0 || sizeof(T) <= sizeInBytes) {
-
-            sizeInBytes = min(sizeInBytes, sizeof(T));
-            std::memcpy(bytes.data(), &value, sizeInBytes);
-
-            // the tempest of fixes
-            if(value < 0 && value > -255)
-            {
-                for(int i = 0; i < 3; i++)
-                {
-                    bytes[1 + i] = 255;
-                }
-            }
-            return bytes;
-        }
-
-        std::memset(bytes.data(), 0, sizeInBytes);
-        std::memcpy(bytes.data() + sizeInBytes - sizeof(T), &value, sizeof(T));
-        
         return bytes;
     }
 

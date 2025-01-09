@@ -477,6 +477,7 @@ std::vector<byte> HexGenerator::getBitsAddress(Opcode opcode, int i)
 	if (addressData[3] != 0)
 		bits.insert(bits.end(), constant.begin(), constant.end());
 
+
 	return bits;
 }
 
@@ -550,12 +551,12 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 		else if(opcode.operands[i]._type.starts_with("imm") && Helper::isNumber(opcode.operands[i]._content))
 		{
 
-			std::cout << "immediate size : " << opcode.operands[i]._content << std::endl;
+			//std::cout << "immediate size : " << opcode.operands[i]._content << std::endl;
 
 			std::vector<byte> temp = Helper::convertToBytes(std::stoi(opcode.operands[i]._content), (std::stoi(opcode.operands[i]._type.substr(3)) / 8) == 2 ? 4 : (std::stoi(opcode.operands[i]._type.substr(3)) / 8));
 			bytes.insert(bytes.end(), temp.begin(), temp.end());
 
-			std::cout << "size of temp array is " << temp.size() << std::endl;
+			//std::cout << "size of temp array is " << temp.size() << std::endl;
 
 
 			if (opcode.operands[i].isSpecial && !getLabels)
