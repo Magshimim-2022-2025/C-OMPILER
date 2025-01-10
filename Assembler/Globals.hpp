@@ -1,40 +1,41 @@
+#pragma once
+
 #include <iostream>
 #include <string>
 #include <vector>
 #include <map>
 #include <bitset>
 #include <fstream>
-#include <map>
 
 typedef unsigned int uint;
 typedef unsigned short ushort;
 typedef std::bitset<8> byte;
 
 template <typename T>
-std::vector<byte> convertToBytes(const T& value, int sizeInBytes = 0)
+static std::vector<byte> convertToBytes2(const T& value, size_t sizeInBytes = 0)
 {
-
 	if(sizeInBytes == 1)
 	{
 		return { value };
 	}
 
 	std::vector<byte> bytes(sizeInBytes);
+	size_t size = sizeof(T);
 
 	auto min = [](size_t a, size_t b)
 	{
 		return a < b ? a : b;
 	};
 
-	if (sizeInBytes == 0 || sizeof(T) <= sizeInBytes) {
-
-		sizeInBytes = min(sizeInBytes, sizeof(T));
+	if (sizeInBytes == 0 || size <= sizeInBytes)
+	{
+		sizeInBytes = min(sizeInBytes, size);
 		std::memcpy(bytes.data(), &value, sizeInBytes);
 		return bytes;
 	}
 
 	std::memset(bytes.data(), 0, sizeInBytes);
-	std::memcpy(bytes.data() + sizeInBytes - sizeof(T), &value, sizeof(T));
+	std::memcpy(bytes.data() + sizeInBytes - size, &value, size);
 
 	return bytes;
 }
@@ -79,19 +80,19 @@ struct CoffSymbol
 		res[7] = 0;
 
 
-		std::vector<byte> tmp = convertToBytes(symValue, 4);
+		std::vector<byte> tmp = convertToBytes2(symValue, 4);
 		res.insert(res.end(), tmp.begin(), tmp.end());
 
-		tmp = convertToBytes(sectNum, 2);
-		res.insert(res.end(), tmp.begin(), tmp.end());
-		
-		tmp = convertToBytes(symType, 2);
+		tmp = convertToBytes2(sectNum, 2);
 		res.insert(res.end(), tmp.begin(), tmp.end());
 
-		tmp = convertToBytes(symClass, 1);
+		tmp = convertToBytes2(symType, 2);
 		res.insert(res.end(), tmp.begin(), tmp.end());
 
-		tmp = convertToBytes(numAux, 1);
+		tmp = convertToBytes2(symClass, 1);
+		res.insert(res.end(), tmp.begin(), tmp.end());
+
+		tmp = convertToBytes2(numAux, 1);
 		res.insert(res.end(), tmp.begin(), tmp.end());
 
 		return res;

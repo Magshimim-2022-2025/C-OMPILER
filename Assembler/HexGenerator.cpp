@@ -446,7 +446,7 @@ std::vector<byte> HexGenerator::getBitsAddress(Opcode opcode, int i)
 	std::string str = opcode.operands[i]._content.substr(start + 1, end - start - 1);
 
 	std::vector<int> addressData = HexGenerator::parseAddressContent(str);
-	std::vector<byte> constant = Helper::convertToBytes(addressData[3]);
+	std::vector<byte> constant = Helper::convertToBytes(addressData[3], opcode.operands[i]._size - 1);
 
 	int constBytes = 1;
 
@@ -550,13 +550,14 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 
 		else if(opcode.operands[i]._type.starts_with("imm") && Helper::isNumber(opcode.operands[i]._content))
 		{
-
-			//std::cout << "immediate size : " << opcode.operands[i]._content << std::endl;
+			if (Globals::DEBUG)
+				std::cout << "immediate size : " << opcode.operands[i]._content << std::endl;
 
 			std::vector<byte> temp = Helper::convertToBytes(std::stoi(opcode.operands[i]._content), (std::stoi(opcode.operands[i]._type.substr(3)) / 8) == 2 ? 4 : (std::stoi(opcode.operands[i]._type.substr(3)) / 8));
 			bytes.insert(bytes.end(), temp.begin(), temp.end());
 
-			//std::cout << "size of temp array is " << temp.size() << std::endl;
+			if (Globals::DEBUG)
+				std::cout << "size of temp array is " << temp.size() << std::endl;
 
 
 			if (opcode.operands[i].isSpecial && !getLabels)
@@ -756,18 +757,16 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 	if(Globals::DEBUG)
 	{
 		for(byte bite : sectionBytes[".rdata"])
-		{
 			std::cout << std::hex << std::setfill('0') << std::setw(2) << (bite.to_ulong());
-		}
+
 		std::cout << std::dec << std::setfill(' ') << std::setw(0) << std::endl;
 	
 
 		std::cout <<  std::endl;
 
 		for (byte bite : sectionBytes[".text"])
-		{
 			std::cout << std::hex << std::setfill('0') << std::setw(2) << (bite.to_ulong());
-		}
+
 		std::cout << std::dec << std::setfill(' ') << std::setw(0) << std::endl;
 
 	}
@@ -782,7 +781,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 	if(!getLabels)
 	{
-		CreateOutputFile("output.o", sectionBytes, symbols, Globals::relocs, {});
+		CreateOutputFile("testFiles/output.o", sectionBytes, symbols, Globals::relocs, {});
 	}
 
 }

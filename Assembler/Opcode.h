@@ -26,6 +26,7 @@ class Operand
 	public:
 		std::string _content;
 		std::string _type;
+		size_t _size;
 		bool isSpecial;
 		Operand(std::string content, std::map<std::string, int>& labels, std::map<std::string, CoffSymbol>& symbols) : _content(content) , isSpecial(false) { ParseOperandType(labels, symbols); }
 
