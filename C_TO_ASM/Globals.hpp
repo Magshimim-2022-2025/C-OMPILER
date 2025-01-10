@@ -50,6 +50,7 @@ class Globals
 		static std::deque<std::string> errors;
 
 		static std::deque<std::string> currentBody;
+		static std::deque<std::string> currentContinue;
 		static std::unordered_map<std::string, std::string> bodies;
 		static std::map<std::string, std::pair<VariableType, int>> variables;
 };

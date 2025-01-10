@@ -32,6 +32,7 @@ std::map<std::string, FunctionInfo> Globals::functions;
 std::deque<std::string> Globals::errors;
 
 std::deque<std::string> Globals::currentBody;
+std::deque<std::string> Globals::currentContinue;
 std::unordered_map<std::string, std::string> Globals::bodies;
 std::map<std::string, std::pair<VariableType, int>> Globals::variables;
 

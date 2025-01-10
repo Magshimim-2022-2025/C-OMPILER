@@ -57,7 +57,7 @@ size_t Parser::generateAST(size_t from, size_t to)
 			{
 				Globals::currentParent = Globals::currentParent->parent;
 
-				if (Helper::vectorFind({ Condition, Loop, LogOP, MathOP, BitOP }, Globals::currentParent->token.generalType))
+				if (Helper::vectorFind({ Condition, Loop, LogOP, MathOP, BitOP, Function_Definition }, Globals::currentParent->token.generalType))
 					Globals::currentParent = Globals::currentParent->parent;
 			}
 
@@ -132,10 +132,16 @@ bool Parser::handleDefinition(size_t& i)
 		Globals::functions[Globals::tokens[i + 1].value] = info;
 		Globals::currentParent = child;
 
-		i += 2;
+		for (; i < Globals::tokens.size(); i++)
+			if (Globals::tokens[i] == Open_Parentheses)
+				break;
+
+		if (i == Globals::tokens.size())
+			std::exit(0);
+
 		Parser::handleArguments(i);
 
-		i--;
+		i -= 2;
 	}
 
 	else
@@ -151,7 +157,6 @@ bool Parser::handleDefinition(size_t& i)
 void Parser::handleArguments(size_t& i)
 {
 	int parenthesis = 1;
-	i++;
 
 	Globals::isArgs = true;
 

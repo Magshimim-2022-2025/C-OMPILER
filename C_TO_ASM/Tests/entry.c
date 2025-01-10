@@ -1,6 +1,6 @@
 #define A 1
 
-int main()
+int main(int)
 {
     int a = A ;
     a += a > 2;
@@ -15,4 +15,9 @@ int main()
     if ((a < 123 && 123) || a != 0)
         return a;
     return 0;
+}
+
+void temp(void)
+{
+    
 }
