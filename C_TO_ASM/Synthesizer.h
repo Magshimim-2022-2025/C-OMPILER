@@ -24,6 +24,7 @@ class Synthesizer
 {
 	public:
 		static std::string synthesize(void);
+		static void fixOffsets(void);
 
 	private:
 		static void addToBody(std::string name, std::string str) { Globals::bodies[name] += str; }
@@ -31,6 +32,7 @@ class Synthesizer
 		static std::string getBodyName(void) { return "L" + std::to_string(++Globals::bodyCount); }
 		static std::string getTokenAsm(TokenTreeNode* ttn);
 		static std::string getOpposite(TokenTreeNode* ttn);
+
 		static void handleFunctionDefinition(TokenTreeNode* ttn);
 		static void handleAssignment(TokenTreeNode* ttn);
 		static void handleAddSub(TokenTreeNode* ttn);

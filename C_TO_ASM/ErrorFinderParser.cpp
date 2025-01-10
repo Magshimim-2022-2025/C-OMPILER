@@ -46,15 +46,6 @@ void ErrorFinderParser::findAssignmentErrors(TokenTreeNode* currentParent, Varia
 	TokenType firstTp = first->token.generalType, secondTp = second->token.generalType;
 	VariableType firstVTp = first->token.type, secondVTp = second->token.type;
 
-	if (firstTp == Variable && Globals::variables.find(first->token.value) == Globals::variables.end())
-		Globals::errors.push_back("Line " + std::to_string(first->token.line) + ": Variable \"" + first->token.value + "\" is not defined");
-
-	else if (secondTp == Variable && Globals::variables.find(second->token.value) == Globals::variables.end())
-		Globals::errors.push_back("Line " + std::to_string(first->token.line) + ": Variable \"" + second->token.value + "\" is not defined");
-
-	else if (secondTp == Variable_Definition)
-		Globals::errors.push_back("Line " + std::to_string(first->token.line) + ": Variable cannot be defined inside assignment");
-
 	if (firstTp == Variable_Definition)
 		firstVTp = strTypes.at(first->token.value.substr(0, first->token.value.find(' ')));
 
@@ -66,12 +57,6 @@ void ErrorFinderParser::findAssignmentErrors(TokenTreeNode* currentParent, Varia
 
 	if (Helper::vectorFind(arithmeticOperators, second->token.value) || Helper::vectorFind(assignmentOperators, second->token.value) || Helper::vectorFind(comparisonOperators, second->token.value))
 		ErrorFinderParser::findAssignmentErrors(second, type);
-
-	if (firstVTp != type)
-		Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->token.line) + ": Illegal to operate on different types: " + variableStringTypes.at(type) + ", " + stringTypes.at(firstTp));
-
-	if (secondVTp != type)
-		Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->token.line) + ": Illegal to operate on different types: " + variableStringTypes.at(type) + ", " + stringTypes.at(secondTp));
 }
 
 void ErrorFinderParser::countParenthesis(void)

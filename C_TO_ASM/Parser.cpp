@@ -24,9 +24,6 @@ size_t Parser::generateAST(size_t from, size_t to)
 	size_t i = from;
 	for (i = from; i < Globals::tokens.size() && i < to; i++)
 	{
-		std::system("cls");
-		Globals::root->printTree();
-
 		if (Helper::vectorFind({ Line_End, Close_Parentheses, Close_Body }, Globals::tokens[i].generalType) && Globals::currentParent->parent != nullptr && Globals::currentParent->parent->parent != nullptr && Globals::currentParent->parent->parent->token != Loop)
 			Parser::handleTwoChildCommands();
 
@@ -120,9 +117,6 @@ bool Parser::handleDefinition(size_t& i)
 	if (Globals::tokens[i + 2] == Open_Parentheses)
 		temp.generalType = Function_Definition;
 
-	if (Globals::variables.find(Globals::tokens[i + 1].value) != Globals::variables.end())
-		Globals::errors.push_back("Line " + std::to_string(Globals::line) + ": Multiple variable or function definition for name: " + Globals::tokens[i + 1].value);
-
 	TokenTreeNode* child = new TokenTreeNode(temp, Globals::isArgs, Globals::inFor);
 	Globals::currentParent->addChild(child);
 
@@ -145,10 +139,7 @@ bool Parser::handleDefinition(size_t& i)
 	}
 
 	else
-	{
-		Globals::offset += typeByteSize.at(temp.type);
-		Globals::variables[temp.value] = std::make_pair(temp.type, Globals::offset);
-	}
+		Globals::variables[temp.value] = std::make_pair(temp.type, 0);
 
 	i++;
 	return true;
@@ -402,10 +393,59 @@ void Parser::handleFor(size_t& i)
 
 void Parser::finalCorrections(void)
 {
+	Parser::removeNoneVariablesArguments(Globals::root);
 	Parser::correctParentheses(Globals::root);
 	Parser::correctOneChildCondition(Globals::root);
 	Parser::correctOperands(Globals::root);
 	Parser::correctAssignment(Globals::root);
+	Parser::adjustVariablesNameToFunction(Globals::root);
+}
+
+void Parser::adjustVariablesNameToFunction(TokenTreeNode* currentParent, std::string function)
+{
+	if (currentParent == nullptr)
+		return;
+
+	if (currentParent->token == Function_Definition)
+		function = currentParent->token.value;
+
+	else if (currentParent->token == Variable_Definition)
+	{
+		std::string previous = currentParent->token.value;
+		currentParent->token.value = function + "$" + currentParent->token.value;
+		Globals::variables[currentParent->token.value] = Globals::variables[previous];
+		Globals::variables.erase(Globals::variables.find(previous));
+	}
+
+	else if (currentParent->token == Variable && function != "")
+		currentParent->token.value = function + "$" + currentParent->token.value;
+
+	for (TokenTreeNode* child : currentParent->children)
+		Parser::adjustVariablesNameToFunction(child, function);
+}
+
+void Parser::removeNoneVariablesArguments(TokenTreeNode* currentParent)
+{
+	if (currentParent == nullptr)
+		return;
+
+	for (TokenTreeNode* child : currentParent->children)
+		Parser::removeNoneVariablesArguments(child);
+
+	if (currentParent->parent != nullptr && currentParent->parent->token == Arguments && currentParent->token != Variable_Definition && currentParent->token != Unknown)
+	{
+		size_t i = currentParent->i;
+		currentParent->parent->removeChild(i);
+		delete currentParent;
+	}
+
+	else if (currentParent->token == Arguments && currentParent->children.empty())
+	{
+		size_t i = currentParent->i;
+		TokenTreeNode* parent = currentParent->parent;
+		delete currentParent;
+		parent->removeChild(i);
+	}
 }
 
 void Parser::correctMathPriorities(TokenTreeNode* currentParent)
@@ -424,7 +464,18 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 	{
 		TokenTreeNode* open = currentParent;
 
-		if (open->children.size() == 2 || open->children.size() == 1 && open->children.front()->token != Close_Parentheses)
+		if (open->token == Open_Parentheses && open->children.back()->token == Close_Parentheses && open->parent->token == Arguments)
+		{
+			TokenTreeNode* parent = open->parent;
+			parent->children.pop_back();
+
+			for (TokenTreeNode* child : open->children)
+				parent->addChild(new TokenTreeNode(child));
+
+			delete open;
+		}
+
+		else if (open->children.size() == 2 || open->children.size() == 1 && open->children.front()->token != Close_Parentheses)
 		{
 			TokenTreeNode* parent = currentParent->parent;
 			TokenTreeNode* front = new TokenTreeNode(open->children.front());
@@ -440,7 +491,7 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 			size_t i = currentParent->i;
 			TokenTreeNode* parent = currentParent->parent;
 			delete currentParent;
-			parent->children.erase(parent->children.begin() + i);
+			parent->removeChild(i);
 		}
 	}
 
@@ -459,13 +510,12 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 	if (Helper::vectorFind({ LogOP, Comparison }, currentParent->token.generalType) || Helper::vectorFind({ MathOP, BitOP }, currentParent->token.generalType) && currentParent->parent->token != Assignment)
 	{
 		Globals::tempVars++;
-		Globals::offset += typeByteSize.at(Int);
 
 		std::string name = "$temp" + std::to_string(Globals::tempVars);
 
 		TokenTreeNode* assignment = new TokenTreeNode(Token("=", currentParent->token.line, Assignment), Globals::isArgs, Globals::inFor);
 		TokenTreeNode* temp = new TokenTreeNode(Token(name, currentParent->token.line, Variable_Definition, Bool), Globals::isArgs, Globals::inFor);
-		Globals::variables[name] = std::make_pair(Int, Globals::offset);
+		Globals::variables[name] = std::make_pair(Int, 0);
 
 		TokenTreeNode* parent = currentParent->parent;
 		size_t i = currentParent->i;
@@ -479,13 +529,12 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 	else if (Helper::vectorFind({  }, currentParent->token.generalType))
 	{
 		Globals::tempVars++;
-		Globals::offset += typeByteSize.at(Int);
 
 		std::string name = "$temp" + std::to_string(Globals::tempVars);
 
 		TokenTreeNode* assignment = new TokenTreeNode(Token("=", currentParent->token.line, Assignment), Globals::isArgs, Globals::inFor);
 		TokenTreeNode* temp = new TokenTreeNode(Token(name, currentParent->token.line, Variable_Definition, Bool), Globals::isArgs, Globals::inFor);
-		Globals::variables[name] = std::make_pair(Int, Globals::offset);
+		Globals::variables[name] = std::make_pair(Int, 0);
 
 		TokenTreeNode* parent = currentParent->parent;
 		size_t i = currentParent->i;

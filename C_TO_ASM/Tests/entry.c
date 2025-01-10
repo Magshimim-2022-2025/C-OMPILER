@@ -1,5 +1,6 @@
 #define A 1
 
+int a = 0;
 int main(int)
 {
     int a = A ;
@@ -17,7 +18,7 @@ int main(int)
     return 0;
 }
 
-void temp(void)
+void temp(int b, int c)
 {
-    
+    int a = 0;
 }

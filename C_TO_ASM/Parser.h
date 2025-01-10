@@ -27,6 +27,8 @@ class Parser
 
 		static void finalCorrections(void);
 
+		static void adjustVariablesNameToFunction(TokenTreeNode* currentParent, std::string function = "");
+		static void removeNoneVariablesArguments(TokenTreeNode* currentParent);
 		static void correctMathPriorities(TokenTreeNode* currentParent);
 		static void correctParentheses(TokenTreeNode* currentParent);
 		static void correctOperands(TokenTreeNode* currentParent);

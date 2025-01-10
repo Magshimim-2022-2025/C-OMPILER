@@ -241,6 +241,14 @@ class TokenTreeNode
 			}
 		}
 
+		void removeChild(size_t i)
+		{
+			this->children.erase(this->children.begin() + i);
+
+			for (size_t j = 0; j < this->children.size(); j++)
+				this->children[j]->i = j;
+		}
+
 		bool inBody(void)
 		{
 			return inBody(this);

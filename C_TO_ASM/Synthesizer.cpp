@@ -112,6 +112,23 @@ std::string Synthesizer::getOpposite(TokenTreeNode* ttn)
 	return "";
 }
 
+void Synthesizer::fixOffsets(void)
+{
+	for (auto it = Globals::variables.begin(); it != Globals::variables.end();)
+	{
+		if (it->first.find('$') == std::string::npos)
+			it = Globals::variables.erase(it);
+		else
+			++it;
+	}
+
+	for (std::pair<std::string, std::pair<VariableType, int>> var : Globals::variables)
+	{
+		Globals::offset += typeByteSize.at(var.second.first);
+		Globals::variables[var.first].second = Globals::offset;
+	}
+}
+
 void Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
 {
 	std::string name = "_" + ttn->token.value.substr(ttn->token.value.find(' ') + 1);

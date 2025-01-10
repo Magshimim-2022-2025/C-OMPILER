@@ -138,21 +138,24 @@ void parse(void)
 			Globals::root->printTree();
 
 		std::cout << std::endl;
-
-		for (std::pair<std::string, std::pair<VariableType, int>> it : Globals::variables)
-			std::cout << it.first << ": (" << variableStringTypes.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
-
-		std::cout << std::endl;
 	}
 }
 
 const std::string& generateCode(void)
 {
+	Synthesizer::fixOffsets();
+
+	for (std::pair<std::string, std::pair<VariableType, int>> it : Globals::variables)
+		std::cout << it.first << ": (" << variableStringTypes.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
+
+	std::cout << std::endl;
+
 	std::string output = Synthesizer::synthesize();
 
 	if (Helper::vectorFind(options, Stages::Synthesizer))
 	{
 		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
+
 		std::cout << output << std::endl;
 	}
 
