@@ -12,6 +12,6 @@ void ParserNew::generateAst()
 {	
 	for(Token t : Globals::tokens)
 	{
-
+		
 	}
 }
