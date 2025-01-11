@@ -36,6 +36,8 @@ class Synthesizer
 		static const std::map<std::string, std::pair<VariableType, int>> getVariables(void) { return Synthesizer::variables; }
 
 	private:
+		static void generateOutput(TokenTreeNode* ttn);
+		static std::string getVariableOffset(const std::string& vname);
 		static void addToBody(std::string name, std::string str) { Synthesizer::bodies[name] += str; }
 		static void addToCurrentBody(std::string str);
 		static std::string getBodyName(void) { return "L" + std::to_string(++Synthesizer::bodyCount); }
@@ -56,6 +58,5 @@ class Synthesizer
 		static void handleOr(TokenTreeNode* ttn);
 		static void handleComparison(TokenTreeNode* ttn);
 		static void handleTerms(TokenTreeNode* ttn);
-		static void generateOutput(TokenTreeNode* ttn);
 };
 

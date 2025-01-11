@@ -85,6 +85,8 @@ struct Token
 	size_t line = 0;
 	TokenType generalType = Unknown;
 	VariableType type = Void;
+	bool isReference = false;
+	bool isPointer = false;
 	/*
 		This function is the constructor of a token.
 		@param value - The new token's value.

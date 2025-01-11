@@ -4,13 +4,12 @@ int a = 0;
 int main(int)
 {
     int a = A ;
-    a += a > 2;
 
-    temp(1, 2);
+    a = temp(1, 2);
     return 0;
 }
 
-void temp(int b, int c)
+void temp()
 {
     int a = 0;
 }

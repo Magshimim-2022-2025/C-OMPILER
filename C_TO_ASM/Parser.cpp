@@ -223,6 +223,9 @@ bool Parser::handleDefinition(size_t& i)
 		Parser::currentParent = child;
 		Parser::currentFunction = Globals::tokens[i + 1].value;
 
+		if (temp.type != Void)
+			Parser::setVariableType("", Globals::tokens[i + 1].value + "$return", temp.type);
+
 		for (; i < Globals::tokens.size(); i++)
 			if (Globals::tokens[i] == Open_Parentheses)
 				break;
@@ -277,7 +280,7 @@ void Parser::handleAssignment(size_t& i)
 	Parser::currentParent = child;
 
 	size_t j = i + 1;
-	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOP, BitOP, LogOP ,Value, Variable, Open_Parentheses, Close_Parentheses }, Globals::tokens[j].generalType))
+	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOP, BitOP, LogOP ,Value, Variable, Open_Parentheses, Close_Parentheses , Function_Call}, Globals::tokens[j].generalType))
 		j++;
 
 	i = Parser::generateAST(i + 1, j + 1) - 1;
