@@ -22,18 +22,30 @@ static const std::deque<std::string> commands = {
 
 class Synthesizer
 {
+	private:
+		static int offset;
+		static int bodyCount;
+
+		static std::deque<std::string> currentBody;
+		static std::deque<std::string> currentContinue;
+		static std::unordered_map<std::string, std::string> bodies;
+		static std::map<std::string, std::pair<VariableType, int>> variables;
+
 	public:
-		static std::string synthesize(void);
-		static void fixOffsets(void);
+		static std::string synthesize(TokenTreeNode* root);
+		static const std::map<std::string, std::pair<VariableType, int>> getVariables(void) { return Synthesizer::variables; }
 
 	private:
-		static void addToBody(std::string name, std::string str) { Globals::bodies[name] += str; }
-		static void addToCurrentBody(std::string str) { Synthesizer::addToBody(Globals::currentBody.back(), str); }
-		static std::string getBodyName(void) { return "L" + std::to_string(++Globals::bodyCount); }
+		static void addToBody(std::string name, std::string str) { Synthesizer::bodies[name] += str; }
+		static void addToCurrentBody(std::string str);
+		static std::string getBodyName(void) { return "L" + std::to_string(++Synthesizer::bodyCount); }
 		static std::string getTokenAsm(TokenTreeNode* ttn);
 		static std::string getOpposite(TokenTreeNode* ttn);
 
+		static void fixOffsets(void);
+
 		static void handleFunctionDefinition(TokenTreeNode* ttn);
+		static void handleCall(TokenTreeNode* ttn);
 		static void handleAssignment(TokenTreeNode* ttn);
 		static void handleAddSub(TokenTreeNode* ttn);
 		static void handleMulDiv(TokenTreeNode* ttn);

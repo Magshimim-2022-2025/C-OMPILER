@@ -12,15 +12,17 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 {
 	std::deque<std::string> included;
 	std::string line;
+	bool isString = false;
 
 	for (size_t i = 0; i < lines.size(); ++i)
 	{
 		std::deque<std::string> words = Helper::wordsInString(lines[i]);
 		
+		if (!words.empty() && words[0].starts_with("//"))
+			lines[i] = "";
+
 		for (const std::pair<std::string, std::string>& pair : macros)
-		{
 			lines[i] = Preprocessor::replaceMacro(lines[i], pair.first, pair.second);
-		}
 
 		if (!words.empty() && words[0] == "#define")
 		{
