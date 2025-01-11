@@ -86,9 +86,10 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 			temp = ttn;
 
 			while (ttn->parent == ttn->parent->parent->children.back() && ttn->parent->parent->generalType != Function_Definition && ttn->is(Close_Body))
-			{
-				Synthesizer::addToCurrentBody("\tRET\n");
+			{	
+				Synthesizer::addToCurrentBody("\tJMP " + Synthesizer::currentBody.at(Synthesizer::currentBody.size() - 2) + "\n");
 				Synthesizer::currentBody.pop_back();
+
 				ttn = ttn->parent;
 			}
 
@@ -484,7 +485,7 @@ void Synthesizer::handleComparison(TokenTreeNode* ttn)
 	str += "\tCMP EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) + "\n";
 	str += "\t" + Synthesizer::getTokenAsm(ttn->children[1]) + " " + name + "\n\n";
 	str += "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", 0\n";
-	str += "\tCALL " + name + "\n";
+	str += "\tJMP " + name + "\n";
 	Synthesizer::addToCurrentBody(str);
 	Synthesizer::currentBody.push_back(name);
 }
@@ -500,8 +501,10 @@ void Synthesizer::handleTerms(TokenTreeNode* ttn)
 			std::string str = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[0]) + "\n";
 			str += "\tCMP EAX, 0\n";
 			str += "\tJG " + name + "\n\n";
-			str += "\tRET\n";
+			str += "\tJMP " + name + "_continue";
+			Synthesizer::currentContinue.push_back(name + "_continue");
 			Synthesizer::addToCurrentBody(str);
+			Synthesizer::currentBody.push_back(name + "_continue");
 			Synthesizer::currentBody.push_back(name);
 		}
 

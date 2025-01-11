@@ -22,8 +22,9 @@ TokenTreeNode* parse(void);
 const std::string& generateCode(TokenTreeNode* root);
 
 
-enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser2, Optimizer, Synthesizer, Assembler, Linker };
-std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Tokenizer, Stages::Lexer, Stages::Parser2, Stages::Synthesizer };
+enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
+//std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Tokenizer, Stages::Lexer, Stages::Parser, Stages::Synthesizer };
+std::deque<Stages> options = { Stages::Synthesizer };
 
 
 int main(void)
@@ -107,7 +108,7 @@ TokenTreeNode* parse(void)
 {
 	TokenTreeNode * root = Parser::parse();
 
-	if (Helper::vectorFind(options, Stages::Parser2))
+	if (Helper::vectorFind(options, Stages::Parser))
 	{
 		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
 

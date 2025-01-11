@@ -6,12 +6,8 @@ int main(int)
     int a = A ;
     
     if (a == 5)
-        a = temp(1, 2);
-    return a;
-}
+        if (a == 1)
+            return 7;
 
-int temp(int b, int c)
-{
-    int a = 0;
     return a;
 }
