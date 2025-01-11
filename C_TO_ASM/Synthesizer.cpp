@@ -76,9 +76,9 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 		break;
 
 	case Close_Body:
-		if (ttn->parent->parent->is(Function_Definition))
+		if (ttn->parent->parent->is(Function_Definition) && ttn->parent->children.back() == ttn && ttn->parent->children.size() != 1 && !ttn->parent->children.at(ttn->i - 1)->is("return"))
 		{
-			Synthesizer::addToCurrentBody("\tRET\n");
+			Synthesizer::addToCurrentBody("\tMOV ESP, EBP\n\tPOP EBP\n\tRET\n");
 			Synthesizer::currentBody.pop_back();
 		}
 
@@ -95,14 +95,16 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 				std::deque<std::string> words = Helper::wordsInString(Synthesizer::bodies.at(Synthesizer::currentBody.back()));
 				if (words.size() >= 2 && words[words.size() - 2] != "JMP")
 				{
-					res = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[0]) + "\n\tJMP END";
+					res = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[0]) + "\n";
+					res += "\tMOV ESP, EBP\n\tPOP EBP\n\tRET\n";
 					Synthesizer::addToCurrentBody(res);
 				}
 			}
 
 			else
 			{
-				res = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[0]) + "\n\tJMP END";
+				res = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[0]) + "\n";
+				res += "\tMOV ESP, EBP\n\tPOP EBP\n\tRET\n";
 				Synthesizer::addToCurrentBody(res);
 			}
 
@@ -315,7 +317,7 @@ void Synthesizer::handleCall(TokenTreeNode* ttn)
 		Synthesizer::addToCurrentBody(str);
 	}
 
-	str = "\tCALL " + ttn->value + "\n\n";
+	str = "\tCALL _" + ttn->value + "\n\n";
 	Synthesizer::addToCurrentBody(str);
 }
 
@@ -359,9 +361,11 @@ void Synthesizer::handleAssignment(TokenTreeNode* ttn)
 
 	else if (ttn->children[1]->is(Function_Call))
 	{
+		Synthesizer::handleCall(ttn->children[1]);
 		str = "\tMOV EAX, [ESP - " + Synthesizer::getVariableOffset(ttn->children[1]->value + "$return") + "]\n";
 		str += "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", EAX\n\n";
 		Synthesizer::addToCurrentBody(str);
+		ttn->removeChild(1);
 	}
 }
 
