@@ -5,7 +5,8 @@ int main(int)
 {
     int a = A ;
     
-    a = temp(1, 2);
+    if (a == 5)
+        a = temp(1, 2);
     return a;
 }
 
