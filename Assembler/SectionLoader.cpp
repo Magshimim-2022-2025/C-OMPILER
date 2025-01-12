@@ -47,8 +47,6 @@ int SectionLoader::getSymbolType(std::string& symInfo)
 
 void SectionLoader::addSymbol(std::string symInfo, std::map<std::string, CoffSymbol>& symbols)
 {
-	std::cout << "symbol info : " << symInfo << std::endl;
-
 	//	Extracting the name of the current symbol
 	std::string symName = SectionLoader::getSymbolName(symInfo);
 

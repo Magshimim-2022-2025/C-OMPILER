@@ -1,27 +1,10 @@
-int MakeCalculation(int a, int b)
-{
-	a += b;
-	a -= 2;
-	a *= 5;
-	b = b/5;
-	return 2;
-}
+#include "stdio.h"
 
-int printString(char* str)
+int main(void)
 {
-	int counter = 0;
-	for (int i = 0; i < 13; ++i)
-	{
-		counter += str[i];
-	}
-	return counter;
-}
-
-int main(int argc, char** argv)
-{
-	int a = 10; 
-	int b = 15;
-
-	a = MakeCalculation(10, 15);
-	b = printString("hello, world!");
+	printf("this is a test\n");
+	printf("to check whether or not printfs\n");
+	printf("with multiple strings\n");
+	printf("would work\n");
+	return 10;
 }

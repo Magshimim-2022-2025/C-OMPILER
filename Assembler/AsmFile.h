@@ -32,5 +32,6 @@ class AsmFile
 
 			SectionLoader::loadSections(content, this->sections, this->symbols);
 			HexGenerator::generateHex(this->sections, this->symbols, this->labels);
+
 		}
 };
