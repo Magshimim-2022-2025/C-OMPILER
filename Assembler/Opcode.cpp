@@ -29,6 +29,8 @@ void Operand::immediatesHandler(std::string word)
 
 	else if (Helper::can4Bytes(num))
 		this->_type = "imm32";
+
+	this->_size = std::stoi(this->_type.substr(3)) / 8;
 }
 
 int Operand::getAddressType(void)
@@ -93,6 +95,8 @@ int Operand::getAddressType(void)
 
 	else if (is4Bytes)
 		this->_type = "m32";
+
+	this->_size = std::stoi(this->_type.substr(1)) / 8;
 }
 
 void Operand::ParseOperandType(std::map<std::string, int>& labels, std::map<std::string, CoffSymbol>& symbols)
@@ -126,6 +130,7 @@ void Operand::ParseOperandType(std::map<std::string, int>& labels, std::map<std:
 	else if (this->_content.find("OFFSET FLAT:") != std::string::npos)
 	{
 		this->_type = "imm32";
+		this->isSpecial = true;
 		std::string label = this->_content.substr(12);
 
 		if (labels.find(label) != labels.end())
@@ -140,4 +145,17 @@ void Operand::ParseOperandType(std::map<std::string, int>& labels, std::map<std:
 
 	else
 		this->_type = "Unknown";
+
+	if (this->_type != "Unknown")
+	{
+		std::string str = this->_type;
+
+		while (!str.empty() && !isdigit(str[0]))
+			str.erase(str.begin());
+
+		this->_size = std::stoi(str) / 8;
+	}
+
+	else
+		this->_size = 0;
 }

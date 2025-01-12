@@ -1,6 +1,8 @@
 #include "HexGenerator.h"
 
+
 std::map<std::string, std::vector<TableOpcode>> HexGenerator::HexGenerator::opcodes;
+bool Globals::findingSyms;
 
 std::map<std::string, std::vector<TableOpcode>> HexGenerator::getOpcodesJson(void)
 {
@@ -444,7 +446,7 @@ std::vector<byte> HexGenerator::getBitsAddress(Opcode opcode, int i)
 	std::string str = opcode.operands[i]._content.substr(start + 1, end - start - 1);
 
 	std::vector<int> addressData = HexGenerator::parseAddressContent(str);
-	std::vector<byte> constant = Helper::convertToBytes(addressData[3]);
+	std::vector<byte> constant = Helper::convertToBytes(addressData[3], opcode.operands[i]._size - 1);
 
 	int constBytes = 1;
 
@@ -474,6 +476,7 @@ std::vector<byte> HexGenerator::getBitsAddress(Opcode opcode, int i)
 
 	if (addressData[3] != 0)
 		bits.insert(bits.end(), constant.begin(), constant.end());
+
 
 	return bits;
 }
@@ -527,7 +530,17 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 				temp = Helper::convertToBytes(labels.at(opcode.operands[i]._content), sizeByte);
 
 			if (symbols.find(opcode.operands[i]._content) != symbols.end())
-				temp = Helper::convertToBytes(symbols.at(opcode.operands[i]._content).symValue, sizeByte);
+			{
+				CoffSymbol sym = symbols.at(opcode.operands[i]._content);
+				if (sym.isDefined)
+					temp = Helper::convertToBytes(sym.symValue, sizeByte);
+				else
+				{
+					temp = Helper::convertToBytes(0, sizeByte);
+					if(!Globals::findingSyms)
+						Globals::relocs.push_back(CoffRelocation { (unsigned int)currByteCount + 1, (unsigned int)Helper::findIndexOfSymbol(sym.symName, symbols), 0x14 });
+				}
+			}
 
 			bytes.insert(bytes.end(), temp.begin(), temp.end());
 		}
@@ -537,8 +550,18 @@ std::vector<byte> HexGenerator::getCommandBits(Opcode opcode, int currByteCount,
 
 		else if(opcode.operands[i]._type.starts_with("imm") && Helper::isNumber(opcode.operands[i]._content))
 		{
-			std::vector<byte> temp = Helper::convertToBytes(std::stoi(opcode.operands[i]._content), std::stoi(opcode.operands[i]._type.substr(3)) / 8);
+			if (Globals::DEBUG)
+				std::cout << "immediate size : " << opcode.operands[i]._content << std::endl;
+
+			std::vector<byte> temp = Helper::convertToBytes(std::stoi(opcode.operands[i]._content), (std::stoi(opcode.operands[i]._type.substr(3)) / 8) == 2 ? 4 : (std::stoi(opcode.operands[i]._type.substr(3)) / 8));
 			bytes.insert(bytes.end(), temp.begin(), temp.end());
+
+			if (Globals::DEBUG)
+				std::cout << "size of temp array is " << temp.size() << std::endl;
+
+
+			if (opcode.operands[i].isSpecial && !getLabels)
+				Globals::relocs.push_back(CoffRelocation{ (unsigned int)currByteCount+3, 0, 0x6 });
 		}
 
 		else if (isRegister1 && isRegister2)
@@ -575,6 +598,9 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 	int sectNum = 0;
 	int prevCommands = 0;
+	std::string prevCommand = "";
+	bool setLastWord = false;
+	Globals::findingSyms = getLabels;
 
 	for (auto& section : sections)
 	{
@@ -594,6 +620,7 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 			while (liness >> word)
 			{
+				setLastWord = false;
 				wordIndex++;
 
 				bool isCommand = HexGenerator::isCommand(Helper::toUpper(word));
@@ -604,6 +631,38 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 
 				if (isCommand)
 					command = Helper::toUpper(word);
+
+				if(!isCommand)
+				{
+					if (word == ".ascii")
+					{
+						std::string newString = "";
+
+						std::string streamIter;
+
+						while(liness >> streamIter)
+						{
+							newString += " ";
+							newString += streamIter;
+						}
+						
+						newString = Helper::replaceAll(newString, "\"", "");
+						newString = Helper::replaceAll(newString, "\\0", "");
+
+						for(char ch : newString)
+						{
+							sectionBytes[section.first].push_back((byte)ch);
+						}
+						sectionBytes[section.first].push_back(0); // terminate the string because we unterminate it 2 lines above this
+					}
+				}
+
+
+				// order of operation:
+				// create the symbols ( possibly alr done ) 
+				// mark the symbols as special somehow
+				// when using these special symbols create reloc entries for them too while also adding the offset for now
+
 
 				if (isCommand)
 				{
@@ -641,6 +700,11 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 					symbols[word].symValue = (uint)sectionBytes[section.first].size();
 					symbols[word].symName = word;
 
+					if ((prevCommand == ".global" | prevCommand == ".globl") == 1)
+					{
+						symbols[word].isDefined = true;
+					}
+
 					// Add debug check
 					Helper::debugPrint("Current word", word);
 				}
@@ -651,7 +715,14 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 				// find .globl directives, ignore them
 				else if (word == ".global" || word == ".globl")
 				{
+					prevCommand = word;
+					setLastWord = true;
 					liness >> word;
+				}
+
+				if(!setLastWord)
+				{
+					prevCommand = word;
 				}
 
 				// help prints
@@ -677,9 +748,40 @@ void HexGenerator::generateHex(std::map<std::string, AsmSection>& sections, std:
 			max = std::max(max, (int)pair.first.size());
 
 		for (const auto& sym : symbols)
-			std::cout << "\033[36m" << std::setw(max) << std::left << sym.second.symName << "\033[0m\t" << std::setw(5) << sym.second.symValue << std::endl;
+			std::cout << (sym.second.isDefined ? "\033[36m" : "") << std::setw(max) << std::left << sym.second.symName << "\033[0m\t" << std::setw(5) << sym.second.symValue << std::endl;
 
 		for (const auto& label : labels)
 			std::cout << "\033[33m" << std::setw(max) << std::left << label.first << "\033[0m\t" << std::setw(5) << label.second << std::endl;
 	}
+
+	if(Globals::DEBUG)
+	{
+		for(byte bite : sectionBytes[".rdata"])
+			std::cout << std::hex << std::setfill('0') << std::setw(2) << (bite.to_ulong());
+
+		std::cout << std::dec << std::setfill(' ') << std::setw(0) << std::endl;
+	
+
+		std::cout <<  std::endl;
+
+		for (byte bite : sectionBytes[".text"])
+			std::cout << std::hex << std::setfill('0') << std::setw(2) << (bite.to_ulong());
+
+		std::cout << std::dec << std::setfill(' ') << std::setw(0) << std::endl;
+
+	}
+
+	if(Globals::DEBUG)
+	{
+		for(CoffRelocation reloc : Globals::relocs)
+		{
+			std::cout << "relocation needed for symbol number " << reloc.SymInx << " at code location " << reloc.virtAddr << std::endl;
+		}
+	}
+
+	if(!getLabels)
+	{
+		CreateOutputFile("testFiles/output.o", sectionBytes, symbols, Globals::relocs, {});
+	}
+
 }
