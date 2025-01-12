@@ -2,16 +2,12 @@
 
 std::deque<Token> Lexer::lexicalAnalize(std::deque<Token> tokens)
 {
-	Globals::line = 0;
 	bool isCondition = false;
 	int parentheses = 0, counter = 0;
 
 	for (size_t i = 0; i < tokens.size(); i++) {
 		if (tokens[i] == "\\n")
-		{
-			Globals::line++;
 			continue;
-		}
 
 		tokens[i].generalType = Lexer::getTokenType(tokens[i].value);
 
@@ -26,34 +22,6 @@ std::deque<Token> Lexer::lexicalAnalize(std::deque<Token> tokens)
 	}
 
 	return tokens;
-}
-
-std::string Lexer::generateFileFromTokens(std::deque<Token> tokens)
-{
-	std::string res = "";
-	int currentLine = 0;
-
-	for (const Token& token : tokens)
-	{
-		if (token == Close_Body)
-			res += std::string(token.line == currentLine, '\n') + std::string(--Globals::tabs, '\t') + token.value + std::string(token.line - currentLine, '\n');
-
-		else if (token == Open_Body)
-			res += std::string(token.line == currentLine, '\n') + std::string(Globals::tabs++, '\t') + token.value + std::string(token.line - currentLine, '\n');
-
-		else
-		{
-			if (token.line > currentLine)
-			{
-				res += std::string(token.line - currentLine, '\n') + std::string(Globals::tabs, '\t');
-				currentLine = token.line;
-			}
-
-			res += token.value + " ";
-		}
-	}
-
-	return res;
 }
 
 TokenType Lexer::getTokenType(const std::string& value) {

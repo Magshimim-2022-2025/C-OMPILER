@@ -4,6 +4,7 @@
 std::deque<Token> Tokenizer::tokenize(std::string input)
 {
 	int pos = 0;
+	int line = 0;
 
 	std::deque<std::string> words;
 	std::istringstream stream(input);
@@ -19,10 +20,10 @@ std::deque<Token> Tokenizer::tokenize(std::string input)
 		std::string tkn = Tokenizer::getNextToken(input, pos);
 
 		if (tkn == "\\n")
-			Globals::line++;
+			line++;
 
 		if (tkn != "" && tkn != "\\n")
-			tokens.push_back(Token(tkn, Globals::line));
+			tokens.push_back(Token(tkn, line));
 	}
 
 	std::deque<std::string> conditions = { "!", "<", ">", "=" };

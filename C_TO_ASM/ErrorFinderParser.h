@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Globals.hpp"
+#include "Parser.h"
 
 class ErrorFinderParser
 {

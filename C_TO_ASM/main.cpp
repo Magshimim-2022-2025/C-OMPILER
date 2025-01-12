@@ -10,43 +10,21 @@
 #include <filesystem>
 #include <cstdlib>
 
-bool Globals::isArgs = false;
-bool Globals::wasKeyword = false;
-bool Globals::inFor = false;
-int Globals::parentheses = 0;
-int Globals::curledParentheses = 0;
-int Globals::brakets = 0;
-int Globals::line = 0;
-int Globals::command = 0;
-int Globals::tabs = 0;
-int Globals::offset = 0;
-int Globals::bodyCount = 0;
-int Globals::tempVars = 0;
-
 std::deque<Token> Globals::tokens;
-
-TokenTreeNode* Globals::root = new TokenTreeNode(Token("root", 0), false, false);
-TokenTreeNode* Globals::currentParent = root;
-
-std::map<std::string, FunctionInfo> Globals::functions;
 std::deque<std::string> Globals::errors;
-
-std::deque<std::string> Globals::currentBody;
-std::deque<std::string> Globals::currentContinue;
-std::unordered_map<std::string, std::string> Globals::bodies;
-std::map<std::string, std::pair<VariableType, int>> Globals::variables;
 
 
 void printOriginalFile(const std::string path);
 std::string preprocess(const std::string& path);
 std::deque<Token> tokenize(const std::string& res);
 void lexicalAnalize(std::deque<Token> tokens);
-void parse(void);
-const std::string& generateCode(void);
+TokenTreeNode* parse(void);
+const std::string& generateCode(TokenTreeNode* root);
 
 
-enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser2, Optimizer, Synthesizer, Assembler, Linker };
-std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Tokenizer, Stages::Lexer, Stages::Parser2, Stages::Synthesizer };
+enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
+//std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Tokenizer, Stages::Lexer, Stages::Parser, Stages::Synthesizer };
+std::deque<Stages> options = { Stages::Synthesizer };
 
 
 int main(void)
@@ -61,7 +39,7 @@ int main(void)
 	std::deque<Token> tokens = tokenize(res);
 
 	lexicalAnalize(tokens);
-	parse();
+	TokenTreeNode* root = parse();
 
 	if (!Globals::errors.empty())
 	{
@@ -70,7 +48,7 @@ int main(void)
 		return 0;
 	}
 
-	const std::string& output = generateCode();
+	const std::string& output = generateCode(root);
 }
 
 void printOriginalFile(const std::string path)
@@ -126,33 +104,35 @@ void lexicalAnalize(std::deque<Token> tokens)
 	}
 }
 
-void parse(void)
+TokenTreeNode* parse(void)
 {
-	Parser::parse();
+	TokenTreeNode * root = Parser::parse();
 
-	if (Helper::vectorFind(options, Stages::Parser2))
+	if (Helper::vectorFind(options, Stages::Parser))
 	{
 		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
 
-		if (Globals::root != nullptr)
-			Globals::root->printTree();
-
-		std::cout << std::endl;
-
-		for (std::pair<std::string, std::pair<VariableType, int>> it : Globals::variables)
-			std::cout << it.first << ": (" << variableStringTypes.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
+		if (root != nullptr)
+			root->printTree();
 
 		std::cout << std::endl;
 	}
+
+	return root;
 }
 
-const std::string& generateCode(void)
+const std::string& generateCode(TokenTreeNode* root)
 {
-	std::string output = Synthesizer::synthesize();
+	std::string output = Synthesizer::synthesize(root);
 
 	if (Helper::vectorFind(options, Stages::Synthesizer))
 	{
 		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
+		for (std::pair<std::string, std::pair<VariableType, int>> it : Synthesizer::getVariables())
+			std::cout << it.first << ": (" << variableStringTypes.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
+
+		std::cout << std::endl;
+
 		std::cout << output << std::endl;
 	}
 
