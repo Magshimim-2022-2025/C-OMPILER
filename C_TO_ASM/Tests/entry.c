@@ -1,13 +1,20 @@
 #define A 1
 
 int a = 0;
-int main(int)
+int main(void)
 {
     int a = A ;
     
     if (a == 5)
-        if (a == 1)
-            return 7;
+    {
+        if (a == 3)
+            return 3;
 
-    return a;
+        else if (a == 2)
+            return 2;
+
+        return 5;
+    }
+
+    return 0;
 }

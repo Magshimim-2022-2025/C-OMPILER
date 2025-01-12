@@ -591,7 +591,7 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 	{
 		Parser::tempVars++;
 
-		std::string name = Parser::currentFunction + "$temp" + std::to_string(Parser::tempVars);
+		std::string name = Parser::currentFunction + "$$temp" + std::to_string(Parser::tempVars);
 
 		TokenTreeNode* assignment = new TokenTreeNode(Token("=", currentParent->line, Assignment), Parser::isArgs, Parser::inFor);
 		TokenTreeNode* temp = new TokenTreeNode(Token(name, currentParent->line, Variable_Definition, Int), Parser::isArgs, Parser::inFor);
@@ -610,7 +610,7 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 	{
 		Parser::tempVars++;
 
-		std::string name = Parser::currentFunction + "$temp" + std::to_string(Parser::tempVars);
+		std::string name = Parser::currentFunction + "$$temp" + std::to_string(Parser::tempVars);
 
 		TokenTreeNode* assignment = new TokenTreeNode(Token("=", currentParent->line, Assignment), Parser::isArgs, Parser::inFor);
 		TokenTreeNode* temp = new TokenTreeNode(Token(name, currentParent->line, Variable_Definition, Int), Parser::isArgs, Parser::inFor);
