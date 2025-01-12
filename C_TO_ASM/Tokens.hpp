@@ -44,7 +44,7 @@ const enum TokenType {
 
 const enum VariableType
 {
-	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble,
+	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType
 };
 
 static const std::map<TokenType, std::string> stringTypes = {
@@ -59,7 +59,8 @@ static const std::map<enum VariableType, std::string> variableStringTypes = {
 	{Bool, "Boolean"}, {Char, "Character"}, {Int, "Integer"},
 	{Double, "Double"}, {Float, "Float"}, {Void, "Void"},
 	{Struct, "Struct"}, {String, "String"}, {Short, "Short"},
-	{Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"}
+	{Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
+	{UnknownType, "Unknown"}
 };
 
 static std::map<VariableType, int> typeByteSize = {
@@ -84,6 +85,8 @@ struct Token
 	size_t line = 0;
 	TokenType generalType = Unknown;
 	VariableType type = Void;
+	bool isReference = false;
+	bool isPointer = false;
 	/*
 		This function is the constructor of a token.
 		@param value - The new token's value.
@@ -107,6 +110,11 @@ struct Token
 		return this->value == str;
 	}
 
+	bool operator==(const char* str) const
+	{
+		return this->value == str;
+	}
+
 	/*
 		This function returns the token as string.
 		@return The token as string.
@@ -118,10 +126,9 @@ struct Token
 };
 
 // A class which represents a node in an AST tree of tokens.
-class TokenTreeNode
+class TokenTreeNode : public Token
 {
 	public:
-		Token token;
 		TokenTreeNode* parent;
 		bool isArgument;
 		bool inFor;
@@ -134,7 +141,13 @@ class TokenTreeNode
 			@param value - The new node's token value.
 			@param isArgument - A flag which is true if is argument, else false.
 		*/
-		TokenTreeNode (Token token, bool isArgument, bool inFor) : token(token), parent(nullptr), isArgument(isArgument), inFor(inFor), i(0) {}
+		TokenTreeNode(Token token, bool isArgument, bool inFor) : parent(nullptr), isArgument(isArgument), inFor(inFor), i(0)
+		{
+			this->value = token.value;
+			this->line = token.line;
+			this->generalType = token.generalType;
+			this->type = token.type;
+		}
 
 		/*
 			This function is the constructor of the AST tree's node.
@@ -156,7 +169,10 @@ class TokenTreeNode
 
 		void deepCopy(const TokenTreeNode* ttn)
 		{
-			this->token = ttn->token;
+			this->value = ttn->value;
+			this->line = ttn->line;
+			this->generalType = ttn->generalType;
+			this->type = ttn->type;
 			this->isArgument = ttn->isArgument;
 			this->parent = ttn->parent;
 			this->i = ttn->i;
@@ -168,22 +184,47 @@ class TokenTreeNode
 
 		bool operator==(const TokenTreeNode* ttn)
 		{
-			return this->token == ttn->token && this->parent == ttn->parent && this->children == ttn->children && this->isArgument == ttn->isArgument;
+			return this->i == ttn->i && this->inFor == ttn->inFor && this->isArgument == ttn->isArgument &&
+				this->line == ttn->line && this->type == ttn->type && this->generalType == ttn->generalType &&
+				this->value == ttn->value && this->parent == ttn->parent && this->children == ttn->children;
 		}
 		
 		bool operator==(const Token& token)
 		{
-			return this->token == token;
+			return this->value == token.value && this->generalType == token.generalType && this->type == token.type && this->line == token.line;
 		}
 
 		bool operator==(const TokenType& generalType)
 		{
-			return this->token == generalType;
+			return this->generalType == generalType;
 		}
 
 		bool operator == (const std::string& str)
 		{
-			return this->token == str;
+			return this->value == str;
+		}
+
+		bool is(const Token& token)
+		{
+			return this->value == token.value && this->generalType == token.generalType && this->type == token.type && this->line == token.line;
+		}
+
+		bool is(const TokenType& generalType)
+		{
+			return this->generalType == generalType;
+		}
+
+		bool is(const std::string& str)
+		{
+			return this->value == str;
+		}
+
+		void setToken(const Token& token)
+		{
+			this->value = token.value;
+			this->line = token.line;
+			this->generalType = token.generalType;
+			this->type = token.type;
 		}
 
 		TokenTreeNode* operator[](size_t index)
@@ -200,7 +241,7 @@ class TokenTreeNode
 		*/
 		void addChild(TokenTreeNode* child, bool front = false)
 		{
-			if (child != nullptr && child->token != Line_End)
+			if (child != nullptr && child->generalType != Line_End)
 			{
 				child->parent = this;
 
@@ -217,7 +258,7 @@ class TokenTreeNode
 
 		void addChild(TokenTreeNode* child, size_t i)
 		{
-			if (child != nullptr && child->token != Line_End)
+			if (child != nullptr && child->generalType != Line_End)
 			{
 				child->parent = this;
 
@@ -230,7 +271,7 @@ class TokenTreeNode
 
 		void setChild(TokenTreeNode* child, size_t i)
 		{
-			if (child != nullptr && child->token != Line_End && i < this->children.size())
+			if (child != nullptr && child->generalType != Line_End && i < this->children.size())
 			{
 				child->parent = this;
 
@@ -239,6 +280,14 @@ class TokenTreeNode
 
 				this->children[i] = child;
 			}
+		}
+
+		void removeChild(size_t i)
+		{
+			this->children.erase(this->children.begin() + i);
+
+			for (size_t j = 0; j < this->children.size(); j++)
+				this->children[j]->i = j;
 		}
 
 		bool inBody(void)
@@ -251,7 +300,7 @@ class TokenTreeNode
 			if (ttn == nullptr || ttn->parent == nullptr)
 				return false;
 
-			if (Helper::vectorFind({ Loop, Condition }, ttn->parent->token.generalType))
+			if (Helper::vectorFind({ Loop, Condition }, ttn->parent->generalType))
 				return true;
 
 			return inBody(ttn->parent);
@@ -263,7 +312,7 @@ class TokenTreeNode
 		*/
 		std::string ToString(void) const
 		{
-			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->token.generalType) + "(" + this->token.value + ")";
+			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->generalType) + "(" + this->value + ")";
 		}
 
 		// This function call to printTree function because of "this" limitations.
@@ -282,10 +331,10 @@ class TokenTreeNode
 			if (node == nullptr)
 				return;
 
-			std::cout << std::string(level, '\t') << stringTypes.at(node->token.generalType) + ": " << node->token.value;
+			std::cout << std::string(level, '\t') << stringTypes.at(node->generalType) + ": " << node->value;
 
-			if (node->token.type != Void)
-				std::cout << "\t[ " + variableStringTypes.at(node->token.type) + " ]";
+			if (node->type != Void)
+				std::cout << "\t[ " + variableStringTypes.at(node->type) + " ]";
 
 			std::cout << std::endl;
 

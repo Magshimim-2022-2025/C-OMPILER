@@ -5,7 +5,6 @@ class Lexer
 {
 	public:
 		static std::deque<Token> lexicalAnalize(std::deque<Token> tokens);
-		static std::string generateFileFromTokens(std::deque<Token> tokens);
 		static TokenType getTokenType(const std::string& value);
 
 	private:
