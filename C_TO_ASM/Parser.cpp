@@ -259,6 +259,7 @@ void Parser::handleArguments(size_t& i)
 	if (arguments->children.empty())
 	{
 		delete arguments;
+
 		Parser::currentParent->children.pop_back();
 	}
 
@@ -394,6 +395,7 @@ bool Parser::handleCall(size_t& i)
 	if (child->children.empty())
 	{
 		child->parent->removeChild(child->i);
+
 		delete child;
 	}
 
@@ -516,6 +518,7 @@ void Parser::removeNoneVariablesArguments(TokenTreeNode* currentParent)
 	{
 		size_t i = currentParent->i;
 		currentParent->parent->removeChild(i);
+
 		delete currentParent;
 	}
 
@@ -523,7 +526,9 @@ void Parser::removeNoneVariablesArguments(TokenTreeNode* currentParent)
 	{
 		size_t i = currentParent->i;
 		TokenTreeNode* parent = currentParent->parent;
+
 		delete currentParent;
+
 		parent->removeChild(i);
 	}
 }
@@ -557,10 +562,10 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 
 		else if (open->children.size() == 2 || open->children.size() == 1 && !open->children.front()->is(Close_Parentheses))
 		{
-			TokenTreeNode* parent = currentParent->parent;
+			TokenTreeNode* parent = open->parent;
 			TokenTreeNode* front = new TokenTreeNode(open->children.front());
 
-			size_t i = currentParent->i;
+			size_t i = open->i;
 
 			delete open;
 			parent->setChild(front, i);
@@ -570,7 +575,9 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 		{
 			size_t i = currentParent->i;
 			TokenTreeNode* parent = currentParent->parent;
+
 			delete currentParent;
+
 			parent->removeChild(i);
 		}
 	}
@@ -682,6 +689,7 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 				child = new TokenTreeNode(tn, Parser::isArgs, Parser::inFor);
 
 				delete parent->children[i];
+
 				parent->setChild(child, i);
 			}
 		}
@@ -690,6 +698,9 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 
 void Parser::correctOneChildCondition(TokenTreeNode* currentParent)
 {
+	if (currentParent == nullptr)
+		return;
+
 	for (TokenTreeNode* child : currentParent->children)
 		Parser::correctOneChildCondition(child);
 

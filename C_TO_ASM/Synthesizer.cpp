@@ -47,7 +47,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 			break;
 
 		case Term:
-			Synthesizer::handleTerms(ttn);
+			ttn = Synthesizer::handleTerms(ttn);
 			break;
 
 		case Value:
@@ -130,8 +130,8 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 			}
 	}
 
-	for (int j = 0; j < ttn->children.size(); j++)
-			Synthesizer::generateOutput(ttn->children[j]);
+	for (int j = 0; ttn != nullptr && j < ttn->children.size(); j++)
+		Synthesizer::generateOutput(ttn->children[j]);
 }
 
 std::string Synthesizer::getVariableOffset(const std::string& vname)
@@ -475,7 +475,7 @@ void Synthesizer::handleComparison(TokenTreeNode* ttn)
 	Synthesizer::addToCurrentBody(str);
 }
 
-void Synthesizer::handleTerms(TokenTreeNode* ttn)
+TokenTreeNode* Synthesizer::handleTerms(TokenTreeNode* ttn)
 {
 	if (ttn->is(Term) && !ttn->children.empty())
 	{
@@ -514,11 +514,11 @@ void Synthesizer::handleTerms(TokenTreeNode* ttn)
 				Synthesizer::currentBody.push_back(name + "_FINAL");
 			}
 			
-			TokenTreeNode* temp = ttn->parent;
+			TokenTreeNode* temp = ttn;
 			temp->parent->removeChild(temp->i);
 			delete temp;
 
-			return;
+			return nullptr;
 		}
 
 
@@ -530,4 +530,6 @@ void Synthesizer::handleTerms(TokenTreeNode* ttn)
 			Synthesizer::currentBody.push_back(name);
 		}
 	}
+
+	return ttn;
 }

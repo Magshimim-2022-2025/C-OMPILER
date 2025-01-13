@@ -57,6 +57,6 @@ class Synthesizer
 		static void handleAnd(TokenTreeNode* ttn);
 		static void handleOr(TokenTreeNode* ttn);
 		static void handleComparison(TokenTreeNode* ttn);
-		static void handleTerms(TokenTreeNode* ttn);
+		static TokenTreeNode* handleTerms(TokenTreeNode* ttn);
 };
 

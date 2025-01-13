@@ -164,6 +164,9 @@ class TokenTreeNode : public Token
 		*/
 		~TokenTreeNode(void)
 		{
+			for (TokenTreeNode* child : this->children)
+				delete child;
+
 			this->children.clear();
 		}
 
@@ -179,7 +182,7 @@ class TokenTreeNode : public Token
 			this->inFor = ttn->inFor;
 
 			for (TokenTreeNode* child : ttn->children)
-				this->addChild(child);
+				this->addChild(new TokenTreeNode(child));
 		}
 
 		bool operator==(const TokenTreeNode* ttn)
