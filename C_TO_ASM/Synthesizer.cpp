@@ -6,7 +6,7 @@ int Synthesizer::bodyCount = 0;
 
 std::deque<std::string> Synthesizer::currentBody;
 std::deque<std::string> Synthesizer::currentContinue;
-std::unordered_map<std::string, std::string> Synthesizer::bodies;
+BodiesHandler Synthesizer::bodies;
 std::map<std::string, std::pair<VariableType, int>> Synthesizer::variables;
 
 std::string Synthesizer::synthesize(TokenTreeNode* root)
@@ -14,13 +14,11 @@ std::string Synthesizer::synthesize(TokenTreeNode* root)
 	Synthesizer::fixOffsets();
 
 	Synthesizer::generateOutput(root);
-	Synthesizer::bodies["END"] = "\tSUB ESP, " + std::to_string(Synthesizer::offset) + "\n\tPOP EBP\n\tRET\n";
 	std::string output = ".global _main\n";
 
 	output += "\n";
 
-	for (std::pair<std::string, std::string> var : Synthesizer::bodies)
-		output += var.first + ":\n" + var.second + "\n";
+	Synthesizer::bodies.print();
 
 	return output;
 }
@@ -87,9 +85,9 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 		case Keyword:
 			if (ttn->is("return"))
 			{
-				if (Synthesizer::bodies.find(Synthesizer::currentBody.back()) != Synthesizer::bodies.end())
+				if (Synthesizer::bodies.hasCurrentBody())
 				{
-					std::deque<std::string> words = Helper::wordsInString(Synthesizer::bodies.at(Synthesizer::currentBody.back()));
+					std::deque<std::string> words = Helper::wordsInString(Synthesizer::bodies.lastBodyContent());
 					if (words.size() >= 2 && words[words.size() - 2] != "JMP")
 					{
 						res = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[0]) + "\n";
@@ -276,9 +274,7 @@ void Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
 	std::string name = "_" + ttn->value.substr(ttn->value.find(' ') + 1);
 	Synthesizer::currentBody.push_back(name);
 
-	Synthesizer::bodies[name] = "";
-
-	Synthesizer::addToBody(Synthesizer::currentBody.back(), "\tPUSH EBP\n\tMOV EBP, ESP\n\n\n");
+	Synthesizer::bodies.addToBody(name, "\tPUSH EBP\n\tMOV EBP, ESP\n\n\n");
 }
 
 void Synthesizer::handleCall(TokenTreeNode* ttn)

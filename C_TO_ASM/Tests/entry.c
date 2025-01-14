@@ -1,6 +1,5 @@
 #define A 1
 
-int a = 0;
 int main(void)
 {
     int a = A ;

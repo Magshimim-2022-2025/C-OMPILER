@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Globals.hpp"
+#include "BodiesHandler.h"
 
 #include <sstream>
 
@@ -28,7 +29,7 @@ class Synthesizer
 
 		static std::deque<std::string> currentBody;
 		static std::deque<std::string> currentContinue;
-		static std::unordered_map<std::string, std::string> bodies;
+		static BodiesHandler bodies;
 		static std::map<std::string, std::pair<VariableType, int>> variables;
 
 	public:
@@ -38,7 +39,7 @@ class Synthesizer
 	private:
 		static void generateOutput(TokenTreeNode* ttn);
 		static std::string getVariableOffset(const std::string& vname);
-		static void addToBody(std::string name, std::string str) { Synthesizer::bodies[name] += str; }
+		static void addToBody(std::string name, std::string str) { Synthesizer::bodies.addToBody(name, str); }
 		static void addToCurrentBody(std::string str);
 		static std::string getBodyName(void) { return "L" + std::to_string(++Synthesizer::bodyCount); }
 		static std::string getTokenAsm(TokenTreeNode* ttn);
