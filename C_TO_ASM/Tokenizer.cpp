@@ -42,6 +42,12 @@ std::deque<Token> Tokenizer::tokenize(std::string input)
 			}
 		}
 
+		if (i + 1 < tokens.size() && tokens[i] == "else" && tokens[i + 1] == "if")
+		{
+			tokens.erase(tokens.begin() + i + 1);
+			curr.value = "else if";
+		}
+
 		newTokens.push_back(curr);
 	}
 

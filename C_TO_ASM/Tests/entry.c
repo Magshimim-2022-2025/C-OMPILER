@@ -9,7 +9,7 @@ int main(void)
         if (a == 3)
             return 3;
 
-        if (a == 2)
+        else if (a == 2)
             return 2;
 
         return 5;
