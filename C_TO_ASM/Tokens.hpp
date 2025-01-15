@@ -39,7 +39,7 @@ const enum TokenType {
 	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
-	Innitializer, Term, Action, Loop, Condition
+	Innitializer, Term, Action, Loop, Condition, TempAssignments
 };
 
 const enum VariableType
@@ -52,7 +52,7 @@ static const std::map<TokenType, std::string> stringTypes = {
 	{Variable_Definition, "Variable Definition"}, {Variable, "Variable"}, {Function_Definition, "Function Definition"}, {Function_Call, "Function Call"},
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
-	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}
+	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}, {TempAssignments, "Temp Assignments" }
 };
 
 static const std::map<enum VariableType, std::string> variableStringTypes = {
@@ -129,6 +129,7 @@ struct Token
 class TokenTreeNode : public Token
 {
 	public:
+		Token token;
 		TokenTreeNode* parent;
 		bool isArgument;
 		bool inFor;
@@ -147,6 +148,7 @@ class TokenTreeNode : public Token
 			this->line = token.line;
 			this->generalType = token.generalType;
 			this->type = token.type;
+			this->token = token;	// Just for debuging, viewing
 		}
 
 		/*
@@ -172,6 +174,8 @@ class TokenTreeNode : public Token
 
 		void deepCopy(const TokenTreeNode* ttn)
 		{
+			this->token = ttn->token;
+
 			this->value = ttn->value;
 			this->line = ttn->line;
 			this->generalType = ttn->generalType;
