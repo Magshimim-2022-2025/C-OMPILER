@@ -26,7 +26,6 @@ enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesi
 std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Tokenizer, Stages::Lexer, Stages::Parser, Stages::Synthesizer };
 
 
-
 int main(void)
 {
 	std::string path = "./Tests/entry.c";

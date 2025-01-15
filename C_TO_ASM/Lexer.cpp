@@ -161,7 +161,11 @@ void Lexer::handleShort(std::deque<Token>& tokens, size_t i)
 	{
 		if (tokens[j + 1] != "{")
 		{
-			tokens.insert(tokens.begin() + j + 1, Token("{", tokens[j].line, Open_Body));
+			if (tokens[i] != "else")
+				tokens.insert(tokens.begin() + j + 1, Token("{", tokens[j].line, Open_Body));
+
+			else
+				tokens.insert(tokens.begin() + j, Token("{", tokens[j].line, Open_Body));
 
 			for (j += 1; j < tokens.size(); j++)
 				if (tokens[j] == ";")

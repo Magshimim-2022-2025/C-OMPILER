@@ -294,7 +294,17 @@ class TokenTreeNode : public Token
 			this->children.erase(this->children.begin() + i);
 
 			for (size_t j = 0; j < this->children.size(); j++)
-				this->children[j]->i = j;
+				if (this->children[j] != nullptr)
+					this->children[j]->i = j;
+		}
+
+		TokenTreeNode* removeAndDelete(size_t i)
+		{
+			TokenTreeNode* temp = this->children[i];
+			this->removeChild(i);
+			delete temp;
+
+			return nullptr;
 		}
 
 		bool inBody(void)

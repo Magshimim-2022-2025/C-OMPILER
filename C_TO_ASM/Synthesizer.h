@@ -55,8 +55,7 @@ class Synthesizer
 		static void handleModulo(TokenTreeNode* ttn);
 		static void handleBitwise(TokenTreeNode* ttn);
 		static void handleMath(TokenTreeNode* ttn);
-		static void handleAnd(TokenTreeNode* ttn);
-		static void handleOr(TokenTreeNode* ttn);
+		static void handleOrAnd(TokenTreeNode* ttn, bool isAnd);
 		static void handleComparison(TokenTreeNode* ttn);
 		static TokenTreeNode* handleTerms(TokenTreeNode* ttn);
 };

@@ -349,6 +349,9 @@ void Parser::handleCondition(size_t& i)
 	Parser::handleParentheses(i);
 	Parser::currentParent = child->parent;
 	i--;
+
+	if (Globals::tokens[i] == "else")
+		child->addChild(new TokenTreeNode(Token("1", Globals::tokens[i].line, Value), Parser::isArgs, Parser::inFor));
 }
 
 bool Parser::handleParentheses(size_t& i)
@@ -664,10 +667,6 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 		
 		for (size_t i = 0; i < 2; i++)
 		{
-			std::system("cls");
-			std::system("cls");
-			currentParent->parent->printTree();
-
 			if (temp->children[i]->is(Assignment))
 			{
 				TokenTreeNode* parent = temp;
@@ -695,10 +694,6 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 
 				parent->setChild(child, i);
 			}
-
-			std::system("cls");
-			std::system("cls");
-			currentParent->parent->printTree();
 		}
 	}
 }
