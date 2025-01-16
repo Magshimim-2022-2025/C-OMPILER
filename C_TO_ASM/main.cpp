@@ -12,6 +12,7 @@
 
 std::deque<Token> Globals::tokens;
 std::deque<std::string> Globals::errors;
+std::map<std::string, FunctionInfo> Globals::functions = { {"", FunctionInfo()} };
 
 
 void printOriginalFile(const std::string path);
@@ -64,8 +65,8 @@ std::string preprocess(const std::string& path)
 	{
 		std::cout << "\033[36mThe Preprocessor has generated: \033[0m" << std::endl;
 
-		for (size_t i = 0; i < res.size(); i++)
-			std::cout << std::setfill('0') << std::setw(res.size() > (size_t)0 ? log10(res.size()) + 1 : 1) << i << "\t" << res[i] << std::endl;
+		for (int i = 0; i < res.size(); i++)
+			std::cout << std::setfill('0') << std::setw(res.size() > (int)0 ? log10(res.size()) + 1 : 1) << i << "\t" << res[i] << std::endl;
 
 		std::cout << std::endl;
 	}
@@ -127,8 +128,9 @@ const std::string& generateCode(TokenTreeNode* root)
 	if (Helper::vectorFind(options, Stages::Synthesizer))
 	{
 		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
-		for (std::pair<std::string, std::pair<VariableType, int>> it : Synthesizer::getVariables())
-			std::cout << it.first << ": (" << variableStringTypes.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
+		for (auto func : Globals::functions)
+			for (auto var : func.second.variables)
+				std::cout << var.first << ": " << variableStringTypes.at(var.second.type) << ", " << var.second.offset << ", " << var.second.isArg << ")" << std::endl;
 
 		std::cout << std::endl;
 

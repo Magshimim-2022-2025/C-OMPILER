@@ -5,7 +5,7 @@ std::deque<Token> Lexer::lexicalAnalize(std::deque<Token> tokens)
 	bool isCondition = false;
 	int parentheses = 0, counter = 0;
 
-	for (size_t i = 0; i < tokens.size(); i++) {
+	for (int i = 0; i < tokens.size(); i++) {
 		if (tokens[i] == "\\n")
 			continue;
 
@@ -121,7 +121,7 @@ bool Lexer::isComparison(std::string value)
 	return !value.empty() && Helper::vectorFind(comparisonOperators, value);
 }
 
-void Lexer::handleValues(std::deque<Token>& tokens, size_t i)
+void Lexer::handleValues(std::deque<Token>& tokens, int i)
 {
 	if (Helper::stringContains(tokens[i].value, '"'))
 		tokens[i].type = String;
@@ -133,13 +133,13 @@ void Lexer::handleValues(std::deque<Token>& tokens, size_t i)
 		tokens[i].type = Float;
 }
 
-void Lexer::handleElseIf(std::deque<Token>& tokens, size_t i)
+void Lexer::handleElseIf(std::deque<Token>& tokens, int i)
 {
 	tokens[i].value = "else if";
 	tokens.erase(tokens.begin() + i + 1);
 }
 
-void Lexer::handleShort(std::deque<Token>& tokens, size_t i)
+void Lexer::handleShort(std::deque<Token>& tokens, int i)
 {
 	int parentheses = 0;
 

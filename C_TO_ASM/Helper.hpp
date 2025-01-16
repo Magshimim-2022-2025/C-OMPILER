@@ -11,8 +11,8 @@ namespace Helper
 {
 	static std::string stringTrim(const std::string& str)
 	{
-		size_t first = str.find_first_not_of(" \t\n\r\f\v");
-		size_t last = str.find_last_not_of(" \t\n\r\f\v");
+		int first = str.find_first_not_of(" \t\n\r\f\v");
+		int last = str.find_last_not_of(" \t\n\r\f\v");
 		return (first == std::string::npos) ? "" : str.substr(first, last - first + 1);
 	}
 
@@ -29,7 +29,7 @@ namespace Helper
 
 		std::cout << colour << "[" << std::endl;
 
-		for (size_t i = 0; i < vec.size() - 1; i++)
+		for (int i = 0; i < vec.size() - 1; i++)
 		{
 			
 
@@ -49,7 +49,7 @@ namespace Helper
 	}
 
 	template <typename T>
-	static bool vectorFind(const std::deque<T> vec, T val, size_t i = 0)
+	static bool vectorFind(const std::deque<T> vec, T val, int i = 0)
 	{
 		return std::find(vec.begin() + i, vec.end(), val) != vec.end();
 	}

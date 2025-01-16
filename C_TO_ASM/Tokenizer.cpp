@@ -29,7 +29,7 @@ std::deque<Token> Tokenizer::tokenize(std::string input)
 	std::deque<std::string> conditions = { "!", "<", ">", "=" };
 	std::deque<Token> newTokens;
 
-	for (size_t i = 0; i < tokens.size(); ++i)
+	for (int i = 0; i < tokens.size(); ++i)
 	{
 		Token curr = tokens[i];
 

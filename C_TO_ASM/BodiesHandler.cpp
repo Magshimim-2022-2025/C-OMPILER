@@ -68,8 +68,12 @@ bool BodiesHandler::hasCurrentBody(void) const
 	return this->hasBody(this->lastBody());
 }
 
-void BodiesHandler::print(void) const
+std::string BodiesHandler::str(void) const
 {
-	for (const std::string& str : this->bodies)
-		std::cout << str << std::endl;
+	std::string str = "";
+
+	for (const std::string& body : this->bodies)
+		str += body + "\n";
+
+	return str;
 }

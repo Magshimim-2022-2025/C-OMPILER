@@ -14,7 +14,7 @@ class Preprocessor
 		static std::deque<std::string> preparse(std::deque<std::string> lines);
 
 	private:
-		static bool canBeMacro(const std::string& str, size_t pos);
+		static bool canBeMacro(const std::string& str, int pos);
 		static std::string replaceMacro(std::string str, std::string name, std::string value);
 };
 

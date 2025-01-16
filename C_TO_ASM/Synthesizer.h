@@ -30,22 +30,20 @@ class Synthesizer
 		static std::deque<std::string> currentBody;
 		static std::deque<std::string> currentContinue;
 		static BodiesHandler bodies;
-		static std::map<std::string, std::pair<VariableType, int>> variables;
 
 	public:
 		static std::string synthesize(TokenTreeNode* root);
-		static const std::map<std::string, std::pair<VariableType, int>> getVariables(void) { return Synthesizer::variables; }
 
 	private:
 		static void generateOutput(TokenTreeNode* ttn);
-		static std::string getVariableOffset(const std::string& vname);
+		static int getVariableOffset(const std::string& vname);
+		static std::string getVariableOffsetStr(const std::string& vname);
 		static void addToBody(std::string name, std::string str) { Synthesizer::bodies.addToBody(name, str); }
 		static void addToCurrentBody(std::string str);
 		static std::string getBodyName(void) { return "L" + std::to_string(++Synthesizer::bodyCount); }
 		static std::string getTokenAsm(TokenTreeNode* ttn);
 		static std::string getOpposite(TokenTreeNode* ttn);
-
-		static void fixOffsets(void);
+		static int getCurrentFunctionOffset(TokenTreeNode* ttn);
 
 		static void handleFunctionDefinition(TokenTreeNode* ttn);
 		static void handleCall(TokenTreeNode* ttn);
