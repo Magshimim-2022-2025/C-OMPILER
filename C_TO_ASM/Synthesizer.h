@@ -41,7 +41,6 @@ class Synthesizer
 		static std::string getTokenAsm(TokenTreeNode* ttn);
 		static std::string getOpposite(TokenTreeNode* ttn);
 		static int getCurrentFunctionOffset(TokenTreeNode* ttn);
-
 		static void handleFunctionDefinition(TokenTreeNode* ttn);
 		static void handleCall(TokenTreeNode* ttn);
 		static TokenTreeNode * handleLoopFor(TokenTreeNode* ttn);

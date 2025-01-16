@@ -71,6 +71,15 @@ static std::map<VariableType, int> typeByteSize = {
 	{LongDouble, sizeof(long double)}
 };
 
+static std::map<VariableType, std::string> asmPtr =
+{
+	{Bool, "BYTE PTR"}, {Char, "BYTE PTR"}, {Int, "DWORD PTR"},
+	{Double, "QWORD PTR"}, {Float, "DWORD PTR"}, {Void, "DWORD PTR"},
+	{Struct, "DWORD PTR"}, {String, "BYTE PTR"}, {Short, "WORD PTR"},
+	{Long, "DWORD PTR"}, {LongLong, "QWORD PTR"},
+	{LongDouble, "TBYTE PTR"}
+};
+
 const std::map<std::string, VariableType> strTypes = {
 	{ "bool", Bool }, { "char", Char },
 	{ "int", Int }, { "double", Double },

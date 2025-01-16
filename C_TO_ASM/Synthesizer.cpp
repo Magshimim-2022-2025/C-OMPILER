@@ -181,7 +181,7 @@ std::string Synthesizer::getTokenAsm(TokenTreeNode* ttn)
 	{
 		case Variable_Definition:
 		case Variable:
-			return "[EBP - " + Synthesizer::getVariableOffsetStr(ttn->value) + "]";
+			return asmPtr.at(ttn->type) + " [EBP - " + Synthesizer::getVariableOffsetStr(ttn->value) + "]";
 
 		case Function_Definition:
 			return "_" + ttn->value.substr(ttn->value.find(' ') + 1);
@@ -314,7 +314,7 @@ void Synthesizer::handleCall(TokenTreeNode* ttn)
 			str += child->value;
 
 		else if (child->is(Function_Call))
-			str += "[EBP - " + Synthesizer::getVariableOffsetStr(varNames[child->i]) + "]";
+			str += asmPtr.at(Globals::functions.at(child->value).rType) + " [EBP - " + Synthesizer::getVariableOffsetStr(varNames[child->i]) + "]";
 
 		str += "\n";
 
@@ -404,10 +404,10 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 		int offset = Synthesizer::getVariableOffset(ttn->children[1]->value + "$return") - Synthesizer::getCurrentFunctionOffset(ttn);
 
 		if (offset > 0)
-			str = "\tMOV EAX, [EBP - " + std::to_string(offset) + "]\n";
+			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP - " + std::to_string(offset) + "]\n";
 
 		else
-			str = "\tMOV EAX, [EBP + " + std::to_string(-offset) + "]\n";
+			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP + " + std::to_string(-offset) + "]\n";
 
 		str += "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", EAX\n\n";
 		Synthesizer::addToCurrentBody(str);
