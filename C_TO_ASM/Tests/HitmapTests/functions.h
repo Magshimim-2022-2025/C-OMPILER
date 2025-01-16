@@ -1,0 +1,10 @@
+bool isBiggerThanTen(int i);
+bool isBiggerThanFifteen(int i);
+bool isBiggerThanTwenty(int i);
+bool isBiggerThanFifty(int i);
+bool isDivisibleByTwo(int i);
+bool isDivisibleByThree(int i);
+bool isDivisibleByFour(int i);
+bool isDivisibleByFive(int i);
+bool isDivisible(int i, int divisor);
+bool isLargerThan(int i, int num);

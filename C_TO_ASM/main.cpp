@@ -4,6 +4,8 @@
 #include "Parser.h"
 #include "Synthesizer.h"
 
+#include "ParserNew.h"
+
 #include <iostream>
 #include <fstream>
 #include <string>

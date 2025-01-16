@@ -1,4 +1,5 @@
-#include "ParserNewFunctions."
+#include "ParserNewFunctions.h"
+#include "hitmap.h"
 
 class ParserNew
 {
