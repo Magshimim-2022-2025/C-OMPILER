@@ -307,6 +307,12 @@ class TokenTreeNode : public Token
 			return nullptr;
 		}
 
+		void deleteChild(int i)
+		{
+			delete this->children[i];
+			this->children[i] = nullptr;
+		}
+
 		bool inBody(void)
 		{
 			return inBody(this);

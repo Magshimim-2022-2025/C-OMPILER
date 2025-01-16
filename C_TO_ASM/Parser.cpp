@@ -27,22 +27,6 @@ TokenTreeNode* Parser::parse(void)
 	return Parser::root;
 }
 
-const std::map<std::string, std::pair<VariableType, int>> Parser::getVariables(void)
-{
-	std::map<std::string, std::pair<VariableType, int>> variables;
-
-	for (auto& function : Globals::functions)
-	{
-		for (auto& variable : function.second.variables)
-		{
-			variable.second.offset = function.second.currentOffset;
-			function.second.currentOffset += typeByteSize.at(variable.second.type);
-		}
-	}
-
-	return variables;
-}
-
 int Parser::generateAST(int from, int to)
 {
 	if (from == 0)
@@ -163,7 +147,12 @@ void Parser::setVariableType(const std::string& fname, const std::string& vname,
 	if (Globals::functions.find(fname) == Globals::functions.end())
 		return;
 
+	bool existed = Globals::functions.at(fname).variables.find(vname) != Globals::functions.at(fname).variables.end();
+
 	Globals::functions[fname].variables[vname] = VariableInfo(Globals::functions.at(fname).currentOffset, type, isArg);
+
+	if (!existed)
+		Globals::functions.at(fname).currentOffset += typeByteSize.at(type);
 }
 
 void Parser::currentFunctionSetVariableType(const std::string& vname, VariableType type, bool isArg)
@@ -228,7 +217,7 @@ bool Parser::handleDefinition(int& i)
 		Parser::currentFunction = Globals::tokens[i + 1].value;
 
 		if (temp.type != Void)
-			Parser::setVariableType("", Globals::tokens[i + 1].value + "$return", temp.type, false);
+			Parser::setVariableType("", Globals::tokens[i + 1].value + "$return", temp.type, true);
 
 		for (; i < Globals::tokens.size(); i++)
 			if (Globals::tokens[i] == Open_Parentheses)
@@ -414,8 +403,7 @@ bool Parser::handleCall(int& i)
 
 void Parser::handleDecInc(int& i)
 {
-	if (Helper::vectorFind({ Variable_Definition, Variable }, Globals::tokens[i - 1].generalType))
-	{ }
+	//if (Helper::vectorFind({ Variable_Definition, Variable }, Globals::tokens[i - 1].generalType))
 }
 
 bool Parser::handleOperator(int& i)
@@ -504,7 +492,6 @@ void Parser::handleFor(int& i)
 	Parser::currentParent = action;
 
 	Parser::generateAST(sem2, sem3);
-
 	Parser::currentParent = loop;
 
 	i = --sem3;
@@ -516,7 +503,6 @@ void Parser::finalCorrections(void)
 	Parser::correctParentheses(Parser::root);
 	Parser::correctOneChildCondition(Parser::root);
 	Parser::correctOperands(Parser::root);
-
 	Parser::correctAssignment(Parser::root);
 }
 
@@ -650,7 +636,7 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 	for (TokenTreeNode* child : currentParent->children)
 		Parser::correctAssignment(child);
 
-	if (Helper::vectorFind({ Innitializer, Term, Action }, currentParent->generalType) && !currentParent->children.empty() && currentParent->children[0]->is(Assignment))
+	if (Helper::vectorFind({ Innitializer, Term }, currentParent->generalType) && !currentParent->children.empty() && currentParent->children[0]->is(Assignment))
 	{
 		Token tn(currentParent->children[0]->children[0]->value, currentParent->children[0]->children[0]->line, currentParent->children[0]->children[0]->generalType, currentParent->children[0]->children[0]->type);
 		tn.type = Parser::currentFunctionGetVariableType(tn.value);

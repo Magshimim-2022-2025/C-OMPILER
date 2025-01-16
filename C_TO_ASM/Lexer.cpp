@@ -19,6 +19,22 @@ std::deque<Token> Lexer::lexicalAnalize(std::deque<Token> tokens)
 
 		if (i + 1 < tokens.size() && tokens[i] == "else" && tokens[i + 1] == "if")
 			Lexer::handleElseIf(tokens, i);
+
+		if (Helper::vectorFind({ "++", "--" }, tokens[i].value))
+		{
+			if (tokens[i - 1] == Variable)
+			{
+				if (tokens[i] == "++")
+					tokens[i].value = "+=";
+
+				else if (tokens[i] == "--")
+					tokens[i].value == "-=";
+
+				tokens[i].generalType = Assignment;
+
+				tokens.insert(tokens.begin() + i + 1, Token("1", tokens[i].line, Value, tokens[i - 1].type));
+			}
+		}
 	}
 
 	return tokens;

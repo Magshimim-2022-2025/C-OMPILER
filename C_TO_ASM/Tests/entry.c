@@ -2,13 +2,8 @@
 
 int main(void)
 {
-    int a = add(1, 2);
+    for (int i = 0; i < 5 && 1 != 2; i++)
+        return i;
     
-
     return 0;
-}
-
-int add(int a, int b)
-{
-    return a + b;
 }

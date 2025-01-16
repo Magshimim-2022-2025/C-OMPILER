@@ -23,6 +23,31 @@ const std::string& BodiesHandler::lastBodyContent(void) const
 	return this->bodies.at(this->names.at(this->lastBody()));
 }
 
+void BodiesHandler::pushLastBack(const std::string& name)
+{
+	this->lastBodies.push_back(name);
+}
+
+void BodiesHandler::pushLastFront(const std::string& name)
+{
+	this->lastBodies.push_front(name);
+}
+
+void BodiesHandler::popLastBack(void)
+{
+	this->lastBodies.pop_back();
+}
+
+void BodiesHandler::popLastFront(void)
+{
+	this->lastBodies.pop_front();
+}
+
+bool BodiesHandler::isLastEmpty(void)
+{
+	return this->lastBodies.empty();
+}
+
 void BodiesHandler::addToBody(const std::string& name, const std::string& str)
 {
 	if (this->names.find(name) == this->names.end())
