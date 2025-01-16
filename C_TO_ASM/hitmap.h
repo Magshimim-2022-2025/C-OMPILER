@@ -1,5 +1,6 @@
 #include <string>
 #include <vector>
+#include <algorithm>
 
 // well, tf is a hitmap?
 // -- no comment --
@@ -8,6 +9,12 @@ template <typename T>
 
 class hitmap
 {
+
+private:
+
+	const std::vector<bool(*)(T)> _functions;
+	std::vector<int> _hits;
+
 public:
 	hitmap(std::vector<bool(*)(T)> functions) : _functions(functions.begin(), functions.end()){}
 
@@ -29,16 +36,13 @@ public:
 
 	std::string getString()
 	{
-		if(_hits.size() == 0)
+		if(_hits.empty())
 			return "";
 
 		// calculate hit string
-		std::string str = "";
-		for(int hit : _hits)
-		{
-			str += hit == 0 ? '0' : '1';
-		}
-
+		std::string str;
+		std::transform(_hits.begin(), _hits.end(), std::back_inserter(str), [](int hit) { return hit == 0 ? '0' : '1'; });
+		
 		return str;
 	}
 
@@ -61,28 +65,14 @@ public:
 			return false;
 		}
 
-		bool allMatch = true;
-
-		for(int i = 0; allMatch && i < std::min(v.size(), _hits.size()); i++)
+		for (int i = 0; i < std::min(v.size(), _hits.size()); i++)
 		{
-			// loop would stop the moment one of them is not the same, this code is valid
-			allMatch = _hits[i] == v[i];
+			if (_hits[i] != v[i])
+			{
+				return false;
+			}
 		}
 
-		return allMatch;
+		return true;
 	}
-
-	bool match(int arr[])
-	{
-		int elements = sizeof(arr) / sizeof(int);
-		std::vector<int> ints(arr, arr + elements);
-	
-		return match(ints);
-	}
-	
-private:
-
-	const std::vector<bool(*)(T)> _functions;
-	std::vector<int> _hits;
-
 };

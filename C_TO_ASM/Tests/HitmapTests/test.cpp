@@ -15,11 +15,9 @@ int main(int argc, char const *argv[])
 	
 	hm1.calculate(10);
 
-	int arr[8] = {0, 0, 0, 0, 1, 0, 0, 1};
 	std::vector<int> test = {0, 0, 0, 0, 1, 0, 0, 1};
 
 	std::cout << hm.match("00001001") << std::endl;
-	std::cout << hm.match(arr) << std::endl;
 	std::cout << hm.match(test) << std::endl;
 	std::cout << hm.match(hm1) << std::endl;
 
