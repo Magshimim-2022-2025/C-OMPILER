@@ -492,3 +492,4 @@ $RECYCLE.BIN/
 testing/
 test/
 includes.txt
+/C_TO_ASM/Tests/HitmapTests/a.exe
