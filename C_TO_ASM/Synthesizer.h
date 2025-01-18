@@ -17,9 +17,6 @@ static const std::map<VariableType, int> bytes = {
 	{ LongDouble, 8 }
 };
 
-static const std::deque<std::string> commands = {
-	"movl", "pushl", "popl", "leal", "xchgl", "addl", "subl", "imull", "idivl", "adcl", "sbbl", "andl", "orl", "xorl", "notl", "shll", "shrl", "cmpl", "testl", "jmpl", "je", "jne", "jgl", "jll", "call", "ret", "movsb", "movsw", "repe"
-};
 
 class Synthesizer
 {
@@ -52,6 +49,7 @@ class Synthesizer
 		static void handleMulDiv(TokenTreeNode* ttn);
 		static void handleModulo(TokenTreeNode* ttn);
 		static void handleBitwise(TokenTreeNode* ttn);
+		static void handleFloatOp(TokenTreeNode* ttn);
 		static void handleMath(TokenTreeNode* ttn);
 		static void handleOrAnd(TokenTreeNode* ttn, bool isAnd);
 		static void handleComparison(TokenTreeNode* ttn);
