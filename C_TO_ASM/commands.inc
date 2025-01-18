@@ -1,0 +1,1 @@
+static const std::deque<std::string> commands = {"movl","pushl","popl","leal","xchgl","addl","subl","imull","idivl","adcl","sbbl","andl","orl","xorl","notl","shll","shrl","cmpl","testl","jmpl","je","jne","jgl","jll","call","ret","movsb","movsw","repe","movzx","fadd","fsub","fld","fstp","fmul","fnstcw"};
