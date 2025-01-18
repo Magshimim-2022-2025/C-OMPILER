@@ -5,8 +5,6 @@
 
 #include <sstream>
 
-#include "commands.inc"
-
 static const std::map<VariableType, int> bytes = {
 	{ Int, 4 },
 	{ Float, 4 },
