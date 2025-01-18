@@ -2,16 +2,12 @@
 
 std::deque<Token> Lexer::lexicalAnalize(std::deque<Token> tokens)
 {
-	Globals::line = 0;
 	bool isCondition = false;
-	int parentheses = 0, counter = 0;
+	size_t parentheses = 0, counter = 0;
 
 	for (size_t i = 0; i < tokens.size(); i++) {
 		if (tokens[i] == "\\n")
-		{
-			Globals::line++;
 			continue;
-		}
 
 		tokens[i].generalType = Lexer::getTokenType(tokens[i].value);
 
@@ -26,34 +22,6 @@ std::deque<Token> Lexer::lexicalAnalize(std::deque<Token> tokens)
 	}
 
 	return tokens;
-}
-
-std::string Lexer::generateFileFromTokens(std::deque<Token> tokens)
-{
-	std::string res = "";
-	int currentLine = 0;
-
-	for (const Token& token : tokens)
-	{
-		if (token == Close_Body)
-			res += std::string(token.line == currentLine, '\n') + std::string(--Globals::tabs, '\t') + token.value + std::string(token.line - currentLine, '\n');
-
-		else if (token == Open_Body)
-			res += std::string(token.line == currentLine, '\n') + std::string(Globals::tabs++, '\t') + token.value + std::string(token.line - currentLine, '\n');
-
-		else
-		{
-			if (token.line > currentLine)
-			{
-				res += std::string(token.line - currentLine, '\n') + std::string(Globals::tabs, '\t');
-				currentLine = token.line;
-			}
-
-			res += token.value + " ";
-		}
-	}
-
-	return res;
 }
 
 TokenType Lexer::getTokenType(const std::string& value) {
@@ -173,9 +141,9 @@ void Lexer::handleElseIf(std::deque<Token>& tokens, size_t i)
 
 void Lexer::handleShort(std::deque<Token>& tokens, size_t i)
 {
-	int parentheses = 0;
+	size_t parentheses = 0;
 
-	int j = 0;
+	size_t j = 0;
 
 	for (j = i + 1; j < tokens.size(); j++)
 	{
@@ -193,7 +161,11 @@ void Lexer::handleShort(std::deque<Token>& tokens, size_t i)
 	{
 		if (tokens[j + 1] != "{")
 		{
-			tokens.insert(tokens.begin() + j + 1, Token("{", tokens[j].line, Open_Body));
+			if (tokens[i] != "else")
+				tokens.insert(tokens.begin() + j + 1, Token("{", tokens[j].line, Open_Body));
+
+			else
+				tokens.insert(tokens.begin() + j, Token("{", tokens[j].line, Open_Body));
 
 			for (j += 1; j < tokens.size(); j++)
 				if (tokens[j] == ";")

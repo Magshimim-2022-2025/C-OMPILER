@@ -129,23 +129,23 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="BodiesHandler.h" />
     <ClInclude Include="ErrorFinderParser.h" />
     <ClInclude Include="Globals.hpp" />
     <ClInclude Include="Helper.hpp" />
     <ClInclude Include="Lexer.h" />
     <ClInclude Include="Parser.h" />
-    <ClInclude Include="Parser2.h" />
     <ClInclude Include="Preprocessor.h" />
     <ClInclude Include="Synthesizer.h" />
     <ClInclude Include="Tokenizer.h" />
     <ClInclude Include="Tokens.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BodiesHandler.cpp" />
     <ClCompile Include="ErrorFinderParser.cpp" />
     <ClCompile Include="Lexer.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Parser.cpp" />
-    <ClCompile Include="Parser2.cpp" />
     <ClCompile Include="Preprocessor.cpp" />
     <ClCompile Include="Synthesizer.cpp" />
     <ClCompile Include="Tokenizer.cpp" />

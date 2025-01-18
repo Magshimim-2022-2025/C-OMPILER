@@ -8,15 +8,32 @@
 #include <map>
 #include <unordered_map>
 
+struct VariableInfo
+{
+	size_t offset;
+	VariableType type;
+	bool isArg;
+
+	VariableInfo(size_t offset = 0, VariableType type = VariableType::UnknownType, bool isArg = false) : offset(offset), type(type), isArg(isArg) {}
+};
+
 struct FunctionInfo
 {
-	int stage = 1;
-	int line = 0;
+	size_t stage = 1;
+	size_t line = 0;
+	size_t currentOffset = 0;
 	std::deque<std::string> arguments;
+	std::map<std::string, VariableInfo> variables;
+
 	VariableType rType = Void;
 	TokenTreeNode* start;
 
-	FunctionInfo(int stage = 1, int line = 0, VariableType rType = Void, TokenTreeNode* start = nullptr) : stage(stage), rType(rType), start(start) {}
+	FunctionInfo(size_t stage = 1, size_t line = 0, VariableType rType = Void, TokenTreeNode* start = nullptr) : stage(stage), rType(rType), start(start) {}
+
+	bool hasVariable(const std::string& name) const
+	{
+		return this->variables.find(name) != this->variables.end();
+	}
 
 	friend std::ostream& operator<<(std::ostream& os, const FunctionInfo info)
 	{
@@ -28,28 +45,7 @@ struct FunctionInfo
 class Globals
 {
 	public:
-		static bool isArgs;
-		static bool wasKeyword;
-		static bool inFor;
-		static int parentheses;
-		static int curledParentheses;
-		static int brakets;
-		static int line;
-		static int command;
-		static int tabs;
-		static int offset;
-		static int bodyCount;
-		static int tempVars;
-
 		static std::deque<Token> tokens;
-
-		static TokenTreeNode* root;
-		static TokenTreeNode* currentParent;
-
-		static std::map<std::string, FunctionInfo> functions;
 		static std::deque<std::string> errors;
-
-		static std::deque<std::string> currentBody;
-		static std::unordered_map<std::string, std::string> bodies;
-		static std::map<std::string, std::pair<VariableType, int>> variables;
+		static std::map<std::string, FunctionInfo> functions;
 };

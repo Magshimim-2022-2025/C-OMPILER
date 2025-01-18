@@ -1,17 +1,25 @@
 #define A 1
 
-int main()
+int main(void)
 {
-    float a = 14;
-    float b = 12;
+    int a = A;
 
-    int c = 12;
+    if (A == a)
+    {
+        if (A == 2)
+            return 2;
 
-    a = a + b;
-    b = a * b;
-    a = a - a;
-    b = a * b;
+        else if (A == 3)
+            return 3;
 
+        else
+            return 4;
+
+        return 5;
+    }
+
+    else if (A == 0)
+        return 1;
 
     return 0;
 }

@@ -39,12 +39,12 @@ const enum TokenType {
 	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
-	Innitializer, Term, Action, Loop, Condition
+	Innitializer, Term, Action, Loop, Condition, TempAssignments
 };
 
 const enum VariableType
 {
-	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble,
+	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType
 };
 
 static const std::map<TokenType, std::string> stringTypes = {
@@ -52,17 +52,18 @@ static const std::map<TokenType, std::string> stringTypes = {
 	{Variable_Definition, "Variable Definition"}, {Variable, "Variable"}, {Function_Definition, "Function Definition"}, {Function_Call, "Function Call"},
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
-	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}
+	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}, {TempAssignments, "Temp Assignments" }
 };
 
 static const std::map<enum VariableType, std::string> variableStringTypes = {
 	{Bool, "Boolean"}, {Char, "Character"}, {Int, "Integer"},
 	{Double, "Double"}, {Float, "Float"}, {Void, "Void"},
 	{Struct, "Struct"}, {String, "String"}, {Short, "Short"},
-	{Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"}
+	{Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
+	{UnknownType, "Unknown"}
 };
 
-static std::map<VariableType, int> typeByteSize = {
+static std::map<VariableType, size_t> typeByteSize = {
 	{Bool, sizeof(bool)}, {Char, sizeof(char)}, {Int, sizeof(int)},
 	{Double, sizeof(double)}, {Float, sizeof(float)}, {Void, 0},
 	{Struct, 0}, {String, sizeof(std::string)}, {Short, sizeof(short)},
@@ -84,6 +85,8 @@ struct Token
 	size_t line = 0;
 	TokenType generalType = Unknown;
 	VariableType type = Void;
+	bool isReference = false;
+	bool isPointer = false;
 	/*
 		This function is the constructor of a token.
 		@param value - The new token's value.
@@ -107,6 +110,11 @@ struct Token
 		return this->value == str;
 	}
 
+	bool operator==(const char* str) const
+	{
+		return this->value == str;
+	}
+
 	/*
 		This function returns the token as string.
 		@return The token as string.
@@ -118,7 +126,7 @@ struct Token
 };
 
 // A class which represents a node in an AST tree of tokens.
-class TokenTreeNode
+class TokenTreeNode : public Token
 {
 	public:
 		Token token;
@@ -134,7 +142,14 @@ class TokenTreeNode
 			@param value - The new node's token value.
 			@param isArgument - A flag which is true if is argument, else false.
 		*/
-		TokenTreeNode (Token token, bool isArgument, bool inFor) : token(token), parent(nullptr), isArgument(isArgument), inFor(inFor), i(0) {}
+		TokenTreeNode(Token token, bool isArgument, bool inFor) : parent(nullptr), isArgument(isArgument), inFor(inFor), i(0)
+		{
+			this->value = token.value;
+			this->line = token.line;
+			this->generalType = token.generalType;
+			this->type = token.type;
+			this->token = token;	// Just for debuging, viewing
+		}
 
 		/*
 			This function is the constructor of the AST tree's node.
@@ -151,39 +166,72 @@ class TokenTreeNode
 		*/
 		~TokenTreeNode(void)
 		{
+			for (TokenTreeNode* child : this->children)
+				delete child;
+
 			this->children.clear();
 		}
 
 		void deepCopy(const TokenTreeNode* ttn)
 		{
 			this->token = ttn->token;
+
+			this->value = ttn->value;
+			this->line = ttn->line;
+			this->generalType = ttn->generalType;
+			this->type = ttn->type;
 			this->isArgument = ttn->isArgument;
 			this->parent = ttn->parent;
 			this->i = ttn->i;
 			this->inFor = ttn->inFor;
 
 			for (TokenTreeNode* child : ttn->children)
-				this->addChild(child);
+				this->addChild(new TokenTreeNode(child));
 		}
 
 		bool operator==(const TokenTreeNode* ttn)
 		{
-			return this->token == ttn->token && this->parent == ttn->parent && this->children == ttn->children && this->isArgument == ttn->isArgument;
+			return this->i == ttn->i && this->inFor == ttn->inFor && this->isArgument == ttn->isArgument &&
+				this->line == ttn->line && this->type == ttn->type && this->generalType == ttn->generalType &&
+				this->value == ttn->value && this->parent == ttn->parent && this->children == ttn->children;
 		}
 		
 		bool operator==(const Token& token)
 		{
-			return this->token == token;
+			return this->value == token.value && this->generalType == token.generalType && this->type == token.type && this->line == token.line;
 		}
 
 		bool operator==(const TokenType& generalType)
 		{
-			return this->token == generalType;
+			return this->generalType == generalType;
 		}
 
 		bool operator == (const std::string& str)
 		{
-			return this->token == str;
+			return this->value == str;
+		}
+
+		bool is(const Token& token)
+		{
+			return this->value == token.value && this->generalType == token.generalType && this->type == token.type && this->line == token.line;
+		}
+
+		bool is(const TokenType& generalType)
+		{
+			return this->generalType == generalType;
+		}
+
+		bool is(const std::string& str)
+		{
+			return this->value == str;
+		}
+
+		void setToken(const Token& token)
+		{
+			this->value = token.value;
+			this->line = token.line;
+			this->generalType = token.generalType;
+			this->type = token.type;
 		}
 
 		TokenTreeNode* operator[](size_t index)
@@ -200,7 +248,7 @@ class TokenTreeNode
 		*/
 		void addChild(TokenTreeNode* child, bool front = false)
 		{
-			if (child != nullptr && child->token != Line_End)
+			if (child != nullptr && child->generalType != Line_End)
 			{
 				child->parent = this;
 
@@ -217,7 +265,7 @@ class TokenTreeNode
 
 		void addChild(TokenTreeNode* child, size_t i)
 		{
-			if (child != nullptr && child->token != Line_End)
+			if (child != nullptr && child->generalType != Line_End)
 			{
 				child->parent = this;
 
@@ -230,15 +278,30 @@ class TokenTreeNode
 
 		void setChild(TokenTreeNode* child, size_t i)
 		{
-			if (child != nullptr && child->token != Line_End && i < this->children.size())
+			if (child != nullptr && child->generalType != Line_End && i < this->children.size())
 			{
 				child->parent = this;
 
-				if (i < 0)
-					i = this->children.size() - i;
-
 				this->children[i] = child;
 			}
+		}
+
+		void removeChild(size_t i)
+		{
+			this->children.erase(this->children.begin() + i);
+
+			for (size_t j = 0; j < this->children.size(); j++)
+				if (this->children[j] != nullptr)
+					this->children[j]->i = j;
+		}
+
+		TokenTreeNode* removeAndDelete(size_t i)
+		{
+			TokenTreeNode* temp = this->children[i];
+			this->removeChild(i);
+			delete temp;
+
+			return nullptr;
 		}
 
 		bool inBody(void)
@@ -251,7 +314,7 @@ class TokenTreeNode
 			if (ttn == nullptr || ttn->parent == nullptr)
 				return false;
 
-			if (Helper::vectorFind({ Loop, Condition }, ttn->parent->token.generalType))
+			if (Helper::vectorFind({ Loop, Condition }, ttn->parent->generalType))
 				return true;
 
 			return inBody(ttn->parent);
@@ -263,7 +326,7 @@ class TokenTreeNode
 		*/
 		std::string ToString(void) const
 		{
-			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->token.generalType) + "(" + this->token.value + ")";
+			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->generalType) + "(" + this->value + ")";
 		}
 
 		// This function call to printTree function because of "this" limitations.
@@ -277,15 +340,15 @@ class TokenTreeNode
 			@param node - The node to begin the print from.
 			@param level - The current level. (adjustable accordingly to the first node).
 		*/
-		void printTree(TokenTreeNode* node, int level = 0)
+		void printTree(TokenTreeNode* node, size_t level = 0)
 		{
 			if (node == nullptr)
 				return;
 
-			std::cout << std::string(level, '\t') << stringTypes.at(node->token.generalType) + ": " << node->token.value;
+			std::cout << std::string(level, '\t') << stringTypes.at(node->generalType) + ": " << node->value;
 
-			if (node->token.type != Void)
-				std::cout << "\t[ " + variableStringTypes.at(node->token.type) + " ]";
+			if (node->type != Void)
+				std::cout << "\t[ " + variableStringTypes.at(node->type) + " ]";
 
 			std::cout << std::endl;
 

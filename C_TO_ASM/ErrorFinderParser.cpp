@@ -2,21 +2,21 @@
 
 VariableType ErrorFinderParser::findOprtatorType(TokenTreeNode* tempParent)
 {
-	if (tempParent->children[0]->token == Variable_Definition)
-		return tempParent->children[0]->token.type;
+	if (tempParent->children[0]->is(Variable_Definition))
+		return tempParent->children[0]->type;
 
-	if (tempParent->children[0]->token == Variable)
+	if (tempParent->children[0]->is(Variable))
 	{
-		if (Globals::variables.find(tempParent->children[0]->token.value) == Globals::variables.end())
+		if (!Parser::currentFunctionHasVariable(tempParent->children[0]->value))
 			return Void;
 
-		return Globals::variables.at(tempParent->children[0]->token.value).first;
+		return Parser::currentFunctionGetVariableType(tempParent->children[0]->value);
 	}
 
-	if (!Helper::vectorFind({ Bool, Char, Int, Double, Float, Void, Struct, String }, tempParent->children[0]->token.type))
+	if (!Helper::vectorFind({ Bool, Char, Int, Double, Float, Void, Struct, String }, tempParent->children[0]->type))
 		return Void;
 
-	return tempParent->children[0]->token.type;
+	return tempParent->children[0]->type;
 }
 
 void ErrorFinderParser::findErrors(TokenTreeNode* tempParent)
@@ -25,7 +25,7 @@ void ErrorFinderParser::findErrors(TokenTreeNode* tempParent)
 	{
 		ErrorFinderParser::findErrors(child);
 
-		if (Helper::vectorFind(arithmeticOperators, child->token.value) || Helper::vectorFind(assignmentOperators, child->token.value) || Helper::vectorFind(comparisonOperators, child->token.value))
+		if (Helper::vectorFind(arithmeticOperators, child->value) || Helper::vectorFind(assignmentOperators, child->value) || Helper::vectorFind(comparisonOperators, child->value))
 		{
 			VariableType generalType = ErrorFinderParser::findOprtatorType(child);
 
@@ -43,69 +43,54 @@ void ErrorFinderParser::findAssignmentErrors(TokenTreeNode* currentParent, Varia
 	TokenTreeNode* first = currentParent->children[0];
 	TokenTreeNode* second = currentParent->children[1];
 
-	TokenType firstTp = first->token.generalType, secondTp = second->token.generalType;
-	VariableType firstVTp = first->token.type, secondVTp = second->token.type;
-
-	if (firstTp == Variable && Globals::variables.find(first->token.value) == Globals::variables.end())
-		Globals::errors.push_back("Line " + std::to_string(first->token.line) + ": Variable \"" + first->token.value + "\" is not defined");
-
-	else if (secondTp == Variable && Globals::variables.find(second->token.value) == Globals::variables.end())
-		Globals::errors.push_back("Line " + std::to_string(first->token.line) + ": Variable \"" + second->token.value + "\" is not defined");
-
-	else if (secondTp == Variable_Definition)
-		Globals::errors.push_back("Line " + std::to_string(first->token.line) + ": Variable cannot be defined inside assignment");
+	TokenType firstTp = first->generalType, secondTp = second->generalType;
+	VariableType firstVTp = first->type, secondVTp = second->type;
 
 	if (firstTp == Variable_Definition)
-		firstVTp = strTypes.at(first->token.value.substr(0, first->token.value.find(' ')));
+		firstVTp = strTypes.at(first->value.substr(0, first->value.find(' ')));
 
 	if (firstTp == Variable)
-		firstVTp = Globals::variables.at(first->token.value).first;
+		firstVTp = Parser::currentFunctionGetVariableType(first->value);
 
 	if (secondTp == Variable)
-		secondVTp = Globals::variables.at(second->token.value).first;
+		secondVTp = Parser::currentFunctionGetVariableType(second->value);
 
-	if (Helper::vectorFind(arithmeticOperators, second->token.value) || Helper::vectorFind(assignmentOperators, second->token.value) || Helper::vectorFind(comparisonOperators, second->token.value))
+	if (Helper::vectorFind(arithmeticOperators, second->value) || Helper::vectorFind(assignmentOperators, second->value) || Helper::vectorFind(comparisonOperators, second->value))
 		ErrorFinderParser::findAssignmentErrors(second, type);
-
-	if (firstVTp != type)
-		Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->token.line) + ": Illegal to operate on different types: " + variableStringTypes.at(type) + ", " + stringTypes.at(firstTp));
-
-	if (secondVTp != type)
-		Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->token.line) + ": Illegal to operate on different types: " + variableStringTypes.at(type) + ", " + stringTypes.at(secondTp));
 }
 
 void ErrorFinderParser::countParenthesis(void)
 {
-	Globals::parentheses = 0;
-	Globals::curledParentheses = 0;
-	Globals::brakets = 0;
+	Parser::parentheses = 0;
+	Parser::curledParentheses = 0;
+	Parser::brakets = 0;
 
 	for (const Token& token : Globals::tokens)
 	{
 		switch (token.generalType)
 		{
 			case Open_Body:
-				Globals::curledParentheses++;
+				Parser::curledParentheses++;
 				break;
 
 			case Close_Body:
-				Globals::curledParentheses--;
+				Parser::curledParentheses--;
 				break;
 
 			case Open_Parentheses:
-				Globals::parentheses++;
+				Parser::parentheses++;
 				break;
 
 			case Close_Parentheses:
-				Globals::parentheses--;
+				Parser::parentheses--;
 				break;
 
 			case Open_Bracket:
-				Globals::brakets++;
+				Parser::brakets++;
 				break;
 
 			case Close_Bracket:
-				Globals::brakets--;
+				Parser::brakets--;
 				break;
 		}
 	}
@@ -115,26 +100,26 @@ void ErrorFinderParser::checkParenthesis(void)
 {
 	ErrorFinderParser::countParenthesis();
 
-	if (Globals::parentheses != 0)
-		throw std::runtime_error("There is not enough " + std::string((Globals::parentheses > 0) ? ")" : "(") + " in your code!");
+	if (Parser::parentheses != 0)
+		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? ")" : "(") + " in your code!");
 
-	if (Globals::curledParentheses != 0)
-		throw std::runtime_error("There is not enough " + std::string((Globals::parentheses > 0) ? "}" : "{") + " in your code!");
+	if (Parser::curledParentheses != 0)
+		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? "}" : "{") + " in your code!");
 
-	if (Globals::brakets != 0)
-		throw std::runtime_error("There is not enough " + std::string((Globals::parentheses > 0) ? "]" : "[") + " in your code!");
+	if (Parser::brakets != 0)
+		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? "]" : "[") + " in your code!");
 }
 
 void ErrorFinderParser::findOperatorErrors(TokenTreeNode* currentParent)
 {
-	if (currentParent->children[0]->token == Variable_Definition)
+	if (currentParent->children[0]->is(Variable_Definition))
 		return;
 
-	else if (currentParent->children[0]->token == Variable)
-		if (Globals::variables.find(currentParent->children[0]->token.value) == Globals::variables.end())
-			if (!Helper::vectorFind(Globals::errors, "Line " + std::to_string(currentParent->children[0]->token.line) + ": Couldn't find variable or function named: " + currentParent->children[0]->token.value))
-				Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->token.line) + ": Couldn't find variable or function named: " + currentParent->children[0]->token.value);
+	else if (currentParent->children[0]->is(Variable))
+		if (!Parser::currentFunctionHasVariable(currentParent->children[0]->value))
+			if (!Helper::vectorFind(Globals::errors, "Line " + std::to_string(currentParent->children[0]->line) + ": Couldn't find variable or function named: " + currentParent->children[0]->value))
+				Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->line) + ": Couldn't find variable or function named: " + currentParent->children[0]->value);
 
-	else if (!Helper::vectorFind({ Bool, Char, Int, Double, Float, Void, Struct, String }, currentParent->children[0]->token.type))
-		Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->token.line) + ": Assignment or mathematical functions must start with a value or a variable!");
+	else if (!Helper::vectorFind({ Bool, Char, Int, Double, Float, Void, Struct, String }, currentParent->children[0]->type))
+		Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->line) + ": Assignment or mathematical functions must start with a value or a variable!");
 }
