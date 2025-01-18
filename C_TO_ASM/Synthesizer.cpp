@@ -17,6 +17,7 @@ std::string Synthesizer::synthesize()
 
 std::string Synthesizer::getTokenAsm(TokenTreeNode* ttn)
 {
+
 	switch (ttn->token.generalType)
 	{
 		case Variable_Definition:

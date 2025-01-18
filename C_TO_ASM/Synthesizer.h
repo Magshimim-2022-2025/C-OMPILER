@@ -4,6 +4,8 @@
 
 #include <sstream>
 
+#include "commands.inc"
+
 static const std::map<VariableType, int> bytes = {
 	{ Int, 4 },
 	{ Float, 4 },
@@ -16,9 +18,6 @@ static const std::map<VariableType, int> bytes = {
 	{ LongDouble, 8 }
 };
 
-static const std::deque<std::string> commands = {
-	"movl", "pushl", "popl", "leal", "xchgl", "addl", "subl", "imull", "idivl", "adcl", "sbbl", "andl", "orl", "xorl", "notl", "shll", "shrl", "cmpl", "testl", "jmpl", "je", "jne", "jgl", "jll", "call", "ret", "movsb", "movsw", "repe"
-};
 
 class Synthesizer
 {
