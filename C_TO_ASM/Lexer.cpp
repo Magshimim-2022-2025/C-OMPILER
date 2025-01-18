@@ -28,7 +28,7 @@ std::deque<Token> Lexer::lexicalAnalize(std::deque<Token> tokens)
 					tokens[i].value = "+=";
 
 				else if (tokens[i] == "--")
-					tokens[i].value == "-=";
+					tokens[i].value = "-=";
 
 				tokens[i].generalType = Assignment;
 

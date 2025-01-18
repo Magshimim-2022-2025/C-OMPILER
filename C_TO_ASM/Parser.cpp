@@ -27,22 +27,6 @@ TokenTreeNode* Parser::parse(void)
 	return Parser::root;
 }
 
-const std::map<std::string, std::pair<VariableType, size_t>> Parser::getVariables(void)
-{
-	std::map<std::string, std::pair<VariableType, size_t>> variables;
-
-	for (auto& function : Globals::functions)
-	{
-		for (auto& variable : function.second.variables)
-		{
-			variable.second.offset = function.second.currentOffset;
-			function.second.currentOffset += typeByteSize.at(variable.second.type);
-		}
-	}
-
-	return variables;
-}
-
 size_t Parser::generateAST(size_t from, size_t to)
 {
 	if (from == 0)
@@ -78,7 +62,22 @@ size_t Parser::generateAST(size_t from, size_t to)
 		else if (Helper::vectorFind({ Open_Body, Close_Body, Open_Bracket, Close_Bracket, Open_Parentheses, Close_Parentheses }, Globals::tokens[i].generalType))
 		{
 			TokenTreeNode* child = new TokenTreeNode(Globals::tokens[i], Parser::isArgs, Parser::inFor);
-			Parser::currentParent->addChild(child);
+			if (Helper::vectorFind({ Close_Body, Close_Bracket, Close_Parentheses }, Globals::tokens[i].generalType))
+			{
+				while ((Globals::tokens[i].generalType == Close_Body && Parser::currentParent->generalType != Open_Body ||
+					Globals::tokens[i].generalType == Close_Bracket && Parser::currentParent->generalType != Open_Bracket ||
+					Globals::tokens[i].generalType == Close_Parentheses && Parser::currentParent->generalType != Open_Parentheses) &&
+					!Helper::vectorFind({ Innitializer, Term, Action }, Parser::currentParent->generalType))
+				{
+					Parser::currentParent = Parser::currentParent->parent;
+				}
+
+				Parser::currentParent->addChild(child);
+
+			}
+
+			else
+				Parser::currentParent->addChild(child);
 
 			if (Helper::vectorFind({ Open_Body, Open_Bracket, Open_Parentheses }, Globals::tokens[i].generalType))
 				Parser::currentParent = child;
@@ -110,6 +109,7 @@ size_t Parser::generateAST(size_t from, size_t to)
 		else if (Globals::tokens[i].generalType != Unknown)
 		{
 			TokenTreeNode* child = new TokenTreeNode(Globals::tokens[i], Parser::isArgs, Parser::inFor);
+
 			Parser::currentParent->addChild(child);
 
 			if (Helper::vectorFind({ Keyword, Loop }, Globals::tokens[i].generalType))
@@ -290,8 +290,11 @@ void Parser::handleAssignment(size_t& i)
 	Parser::currentParent = child;
 
 	size_t j = i + 1;
-	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOP, BitOP, LogOP ,Value, Variable, Open_Parentheses, Close_Parentheses , Function_Call}, Globals::tokens[j].generalType))
+	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOP, BitOP, LogOP ,Value, Variable, Open_Parentheses, Close_Parentheses , Function_Call }, Globals::tokens[j].generalType))
 		j++;
+
+	if (Globals::tokens[j].generalType == Open_Body)
+		j--;
 
 	i = Parser::generateAST(i + 1, j + 1) - 1;
 
@@ -484,7 +487,7 @@ void Parser::handleFor(size_t& i)
 		if (Globals::tokens[sem3] == Close_Parentheses && sem3 + 1 < Globals::tokens.size() && Globals::tokens[sem3 + 1] == Open_Body)
 			break;
 
-	sem3++;
+	//sem3++;
 
 	TokenTreeNode* loop = Parser::currentParent;
 
@@ -510,7 +513,7 @@ void Parser::handleFor(size_t& i)
 	Parser::generateAST(sem2, sem3);
 	Parser::currentParent = loop;
 
-	i = --sem3;
+	i = sem3;
 }
 
 void Parser::finalCorrections(void)
@@ -652,7 +655,7 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 	for (TokenTreeNode* child : currentParent->children)
 		Parser::correctAssignment(child);
 
-	if (Helper::vectorFind({ Innitializer, Term }, currentParent->generalType) && !currentParent->children.empty() && currentParent->children[0]->is(Assignment))
+	if (Helper::vectorFind({ Innitializer, Term, Action }, currentParent->generalType) && !currentParent->children.empty() && currentParent->children[0]->is(Assignment))
 	{
 		Token tn(currentParent->children[0]->children[0]->value, currentParent->children[0]->children[0]->line, currentParent->children[0]->children[0]->generalType, currentParent->children[0]->children[0]->type);
 		tn.type = Parser::currentFunctionGetVariableType(tn.value);

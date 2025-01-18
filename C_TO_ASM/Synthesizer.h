@@ -50,7 +50,8 @@ class Synthesizer
 		static void handleModulo(TokenTreeNode* ttn);
 		static void handleBitwise(TokenTreeNode* ttn);
 		static void handleFloatOp(TokenTreeNode* ttn);
-		static void handleMath(TokenTreeNode* ttn);
+		static TokenTreeNode* handleMath(TokenTreeNode* ttn);
+		static std::string handleMathOpFloat(TokenTreeNode* ttn);;
 		static void handleOrAnd(TokenTreeNode* ttn, bool isAnd);
 		static void handleComparison(TokenTreeNode* ttn);
 		static TokenTreeNode * handleTermCondition(TokenTreeNode* ttn);
