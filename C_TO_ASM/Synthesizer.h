@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Globals.hpp"
+#include "BodiesHandler.h"
 
 #include <sstream>
 
@@ -23,28 +24,26 @@ static const std::deque<std::string> commands = {
 class Synthesizer
 {
 	private:
-		static int offset;
-		static int bodyCount;
+		static size_t offset;
+		static size_t bodyCount;
 
 		static std::deque<std::string> currentBody;
 		static std::deque<std::string> currentContinue;
-		static std::unordered_map<std::string, std::string> bodies;
-		static std::map<std::string, std::pair<VariableType, int>> variables;
+		static BodiesHandler bodies;
 
 	public:
 		static std::string synthesize(TokenTreeNode* root);
-		static const std::map<std::string, std::pair<VariableType, int>> getVariables(void) { return Synthesizer::variables; }
 
 	private:
 		static void generateOutput(TokenTreeNode* ttn);
-		static std::string getVariableOffset(const std::string& vname);
+		static int getVariableOffset(const std::string& vname);
+		static std::string getVariableOffsetStr(const std::string& vname);
 		static void addToBody(std::string name, std::string str) { Synthesizer::bodies[name] += str; }
 		static void addToCurrentBody(std::string str);
 		static std::string getBodyName(void) { return "L" + std::to_string(++Synthesizer::bodyCount); }
 		static std::string getTokenAsm(TokenTreeNode* ttn);
 		static std::string getOpposite(TokenTreeNode* ttn);
-
-		static void fixOffsets(void);
+		static size_t getCurrentFunctionOffset(TokenTreeNode* ttn);
 
 		static void handleFunctionDefinition(TokenTreeNode* ttn);
 		static void handleCall(TokenTreeNode* ttn);
@@ -54,9 +53,8 @@ class Synthesizer
 		static void handleModulo(TokenTreeNode* ttn);
 		static void handleBitwise(TokenTreeNode* ttn);
 		static void handleMath(TokenTreeNode* ttn);
-		static void handleAnd(TokenTreeNode* ttn);
-		static void handleOr(TokenTreeNode* ttn);
+		static void handleOrAnd(TokenTreeNode* ttn, bool isAnd);
 		static void handleComparison(TokenTreeNode* ttn);
-		static void handleTerms(TokenTreeNode* ttn);
+		static TokenTreeNode* handleTerms(TokenTreeNode* ttn);
 };
 
