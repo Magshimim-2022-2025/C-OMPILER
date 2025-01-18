@@ -24,8 +24,6 @@ class Synthesizer
 		static size_t offset;
 		static size_t bodyCount;
 
-		static std::deque<std::string> currentBody;
-		static std::deque<std::string> currentContinue;
 		static BodiesHandler bodies;
 
 	public:
@@ -44,7 +42,9 @@ class Synthesizer
 
 		static void handleFunctionDefinition(TokenTreeNode* ttn);
 		static void handleCall(TokenTreeNode* ttn);
-		static void handleAssignment(TokenTreeNode* ttn);
+		static TokenTreeNode * handleLoopFor(TokenTreeNode* ttn);
+		static TokenTreeNode * handleLoopWhile(TokenTreeNode* ttn);
+		static TokenTreeNode* handleAssignment(TokenTreeNode* ttn);
 		static void handleAddSub(TokenTreeNode* ttn);
 		static void handleMulDiv(TokenTreeNode* ttn);
 		static void handleModulo(TokenTreeNode* ttn);
@@ -53,6 +53,7 @@ class Synthesizer
 		static void handleMath(TokenTreeNode* ttn);
 		static void handleOrAnd(TokenTreeNode* ttn, bool isAnd);
 		static void handleComparison(TokenTreeNode* ttn);
-		static TokenTreeNode* handleTerms(TokenTreeNode* ttn);
+		static TokenTreeNode * handleTermCondition(TokenTreeNode* ttn);
+		static TokenTreeNode * handleTermFor(TokenTreeNode* ttn);
 };
 

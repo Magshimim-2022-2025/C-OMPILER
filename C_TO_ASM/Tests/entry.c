@@ -2,24 +2,8 @@
 
 int main(void)
 {
-    int a = A;
-
-    if (A == a)
-    {
-        if (A == 2)
-            return 2;
-
-        else if (A == 3)
-            return 3;
-
-        else
-            return 4;
-
-        return 5;
-    }
-
-    else if (A == 0)
-        return 1;
-
+    for (int i = 0; i < 5 && 1 != 2; i++)
+        return i;
+    
     return 0;
 }
