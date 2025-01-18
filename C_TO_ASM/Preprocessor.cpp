@@ -14,7 +14,7 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 	std::string line;
 	bool isString = false;
 
-	for (int i = 0; i < lines.size(); ++i)
+	for (size_t i = 0; i < lines.size(); ++i)
 	{
 		std::deque<std::string> words = Helper::wordsInString(lines[i]);
 		
@@ -63,7 +63,7 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 	return lines;
 }
 
-bool Preprocessor::canBeMacro(const std::string& str, int pos)
+bool Preprocessor::canBeMacro(const std::string& str, size_t pos)
 {
 	return (pos == 0 || pos - 1 >= 0 && !std::isalnum(str[pos - 1]) && str[pos - 1] != '_') &&
 		(pos == str.size() - 1 || pos + 1 < str.size() && !std::isalnum(str[pos + 1]) && str[pos + 1] != '_');
@@ -71,7 +71,7 @@ bool Preprocessor::canBeMacro(const std::string& str, int pos)
 
 std::string Preprocessor::replaceMacro(std::string str, std::string name, std::string value)
 {
-	int pos = 0;
+	size_t pos = 0;
 	while ((pos = str.find(name, pos)) != std::string::npos)
 	{
 		if (Preprocessor::canBeMacro(str, pos))

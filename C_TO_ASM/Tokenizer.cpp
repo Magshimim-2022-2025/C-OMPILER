@@ -3,8 +3,8 @@
 
 std::deque<Token> Tokenizer::tokenize(std::string input)
 {
-	int pos = 0;
-	int line = 0;
+	size_t pos = 0;
+	size_t line = 0;
 
 	std::deque<std::string> words;
 	std::istringstream stream(input);
@@ -29,7 +29,7 @@ std::deque<Token> Tokenizer::tokenize(std::string input)
 	std::deque<std::string> conditions = { "!", "<", ">", "=" };
 	std::deque<Token> newTokens;
 
-	for (int i = 0; i < tokens.size(); ++i)
+	for (size_t i = 0; i < tokens.size(); ++i)
 	{
 		Token curr = tokens[i];
 
@@ -54,7 +54,7 @@ std::deque<Token> Tokenizer::tokenize(std::string input)
 	return newTokens;
 }
 
-std::string Tokenizer::getNextToken(std::string input, int& pos)
+std::string Tokenizer::getNextToken(std::string input, size_t& pos)
 {
 	while (Tokenizer::hasNext(input, pos) && isspace(input[pos]) && input[pos] != '\n')
 		pos++;
@@ -62,7 +62,7 @@ std::string Tokenizer::getNextToken(std::string input, int& pos)
 	if (!Tokenizer::hasNext(input, pos))
 		return "";
 
-	int start = pos;
+	size_t start = pos;
 
 	if (input[pos] == '\n') {
 		pos++;

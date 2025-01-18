@@ -23,20 +23,9 @@ const std::string& BodiesHandler::lastBodyContent(void) const
 	return this->bodies.at(this->names.at(this->lastBody()));
 }
 
-void BodiesHandler::addToBody(const std::string& name, const std::string& str)
-{
-	if (this->names.find(name) == this->names.end())
-		this->names[name] = this->names.size();
-
-	if (this->names.at(name) >= this->bodies.size())
-		this->bodies.push_back(name + ":\n");
-
-	this->bodies[this->names.at(name)] += str;
-}
-
 void BodiesHandler::addToCurrentbody(const std::string& str)
 {
-	this->addToBody(this->lastBody(), str);
+	this->operator[](this->lastBody()) += str;
 }
 
 void BodiesHandler::setBody(const std::string& name, const std::string& str)

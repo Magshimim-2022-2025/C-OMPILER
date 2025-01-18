@@ -1,8 +1,8 @@
 #include "Synthesizer.h"
 #include "Parser.h"
 
-int Synthesizer::offset = 0;
-int Synthesizer::bodyCount = 0;
+size_t Synthesizer::offset = 0;
+size_t Synthesizer::bodyCount = 0;
 
 std::deque<std::string> Synthesizer::currentBody;
 std::deque<std::string> Synthesizer::currentContinue;
@@ -109,7 +109,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 			{
 				if (ttn->parent->parent != nullptr && ttn->parent->parent->is(Condition))
 				{
-					int counter = 1, j = 0;
+					size_t counter = 1, j = 0;
 					for (j = 0; j < ttn->children.size(); j++)
 					{
 						if (ttn->children[j]->is(Open_Parentheses))
@@ -125,7 +125,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 			}
 	}
 
-	for (int j = 0; ttn != nullptr && j < ttn->children.size(); j++)
+	for (size_t j = 0; ttn != nullptr && j < ttn->children.size(); j++)
 		if (ttn->children[j] != nullptr)
 			Synthesizer::generateOutput(ttn->children[j]);
 }
@@ -263,7 +263,7 @@ std::string Synthesizer::getOpposite(TokenTreeNode* ttn)
 	return "";
 }
 
-int Synthesizer::getCurrentFunctionOffset(TokenTreeNode* ttn)
+size_t Synthesizer::getCurrentFunctionOffset(TokenTreeNode* ttn)
 {
 	while (ttn != nullptr && ttn->generalType != Function_Definition)
 		ttn = ttn->parent;
@@ -279,7 +279,7 @@ void Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
 	std::string name = "_" + ttn->value.substr(ttn->value.find(' ') + 1);
 	Synthesizer::currentBody.push_back(name);
 
-	Synthesizer::bodies.addToBody(name, "\tPUSH EBP\n\tMOV EBP, ESP\n\tSUB ESP, " + std::to_string(Globals::functions.at(ttn->value).currentOffset) + "\n\n");
+	Synthesizer::bodies[name] += "\tMOV EBP, ESP\n\tSUB ESP, " + std::to_string(Globals::functions.at(ttn->value).currentOffset) + "\n\n";
 }
 
 void Synthesizer::handleCall(TokenTreeNode* ttn)
@@ -475,7 +475,7 @@ TokenTreeNode* Synthesizer::handleTerms(TokenTreeNode* ttn)
 		str += "\tCMP EAX, 0\n";
 		str += "\tJNZ " + name + "\n";
 
-		int i = ttn->parent->i;
+		size_t i = ttn->parent->i;
 		if (i < ttn->parent->parent->children.size() && Helper::vectorFind({ "else if", "else" }, ttn->parent->parent->children[i + 1]->value))
 			str += "\tJMP " + name + "_ELSE\n\n";
 
@@ -493,7 +493,7 @@ TokenTreeNode* Synthesizer::handleTerms(TokenTreeNode* ttn)
 		for (TokenTreeNode* child : ttn->parent->children[2]->children)
 			Synthesizer::generateOutput(child);
 
-		for (int j = 0; j < ttn->parent->children[2]->children.size(); j++)
+		for (size_t j = 0; j < ttn->parent->children[2]->children.size(); j++)
 			ttn->parent->children[2]->removeAndDelete(j);
 
 

@@ -17,8 +17,8 @@ class Lexer
 		static bool isCalculation(std::string value);
 		static bool isComparison(std::string value);
 
-		static void handleValues(std::deque<Token>& tokens, int i);
-		static void handleElseIf(std::deque<Token>& tokens, int i);
-		static void handleShort(std::deque<Token>& tokens, int i);
+		static void handleValues(std::deque<Token>& tokens, size_t i);
+		static void handleElseIf(std::deque<Token>& tokens, size_t i);
+		static void handleShort(std::deque<Token>& tokens, size_t i);
 };
 
