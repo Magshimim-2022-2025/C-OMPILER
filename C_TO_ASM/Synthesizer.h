@@ -36,6 +36,7 @@ class Synthesizer
 		static void handleMulDiv(TokenTreeNode* ttn);
 		static void handleModulo(TokenTreeNode* ttn);
 		static void handleBitwise(TokenTreeNode* ttn);
+		static void handleFloatOp(TokenTreeNode* ttn);
 		static void handleMath(TokenTreeNode* ttn);
 		static void handleAnd(TokenTreeNode* ttn);
 		static void handleOr(TokenTreeNode* ttn);

@@ -2,17 +2,16 @@
 
 int main()
 {
-    int a = A ;
-    a += a > 2;
+    float a = 14;
+    float b = 12;
+
+    int c = 12;
+
+    a = a + b;
+    b = a * b;
+    a = a - a;
+    b = a * b;
 
 
-    for(int i = 0; i < 10; i--)
-    {
-        a += i;
-    }
-
-
-    if ((a < 123 && 123) || a != 0)
-        return a;
     return 0;
 }

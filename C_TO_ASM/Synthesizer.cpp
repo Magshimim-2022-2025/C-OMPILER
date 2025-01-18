@@ -1,6 +1,8 @@
 #include "Synthesizer.h"
 #include  "Lexer.h"
 
+std::map<std::string, std::string> floatops = { {"+", "fadd"},{"-", "fsub"}, {"*", "fmul"}, {"/", "fdiv" } };
+
 std::string Synthesizer::synthesize()
 {
 	Synthesizer::generateOutput(Globals::root);
@@ -17,6 +19,14 @@ std::string Synthesizer::synthesize()
 
 std::string Synthesizer::getTokenAsm(TokenTreeNode* ttn)
 {
+
+
+	bool isFloatOp = false;
+	if (!ttn->children.empty())
+	{
+		isFloatOp = ttn->children[0]->token.type == VariableType::Float;
+	}
+	
 
 	switch (ttn->token.generalType)
 	{
@@ -35,6 +45,10 @@ std::string Synthesizer::getTokenAsm(TokenTreeNode* ttn)
 			return ttn->token.value;
 
 		case MathOP:
+			if(isFloatOp)
+			{
+				return floatops[ttn->token.value];
+			}
 			if (ttn->token == "+")
 				return "ADD";
 
@@ -126,6 +140,7 @@ void Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
 
 void Synthesizer::handleAssignment(TokenTreeNode* ttn)
 {
+
 	std::string str = "";
 	if (ttn->children[1]->token == LogOP)
 	{
@@ -194,8 +209,43 @@ void Synthesizer::handleBitwise(TokenTreeNode* ttn)
 	Synthesizer::addToCurrentBody("\t" + command + " EAX, EBX\n");
 }
 
+std::string handleMathOpFloat(TokenTreeNode* ttn)
+{
+	if(ttn->token.value == "*")
+	{
+		return "fmul ";
+	}
+	else if(ttn->token.value == "-")
+	{
+		return "fsub ";
+	}
+	else if(ttn->token.value == "/")
+	{
+		return "fdiv ";
+	}
+	else if(ttn->token.value == "+")
+	{
+		return "fadd ";
+	}
+}
+
+void Synthesizer::handleFloatOp(TokenTreeNode* ttn)
+{
+	std::string str = "\tfld dword ptr " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) + "\n";
+	str += "\t" + handleMathOpFloat(ttn->children[1]) + "dword ptr " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) + "\n";
+	str += "\tfstp dword ptr " + Synthesizer::getTokenAsm(ttn->children[0]) + "\n\n";
+	Synthesizer::addToCurrentBody(str);
+}
+
+
 void Synthesizer::handleMath(TokenTreeNode* ttn)
 {
+	if (ttn->children[1]->children[0]->token.type == VariableType::Float) 
+	{
+		handleFloatOp(ttn);
+		return;
+	}
+
 	std::string str = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) += "\n";
 	str += "\tMOV EBX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) += "\n";
 	Synthesizer::addToCurrentBody(str);
@@ -247,6 +297,22 @@ void Synthesizer::handleOr(TokenTreeNode* ttn)
 
 void Synthesizer::handleComparison(TokenTreeNode* ttn)
 {
+
+	if(ttn->children[1]->children[0]->token.type != ttn->children[1]->children[1]->token.type)
+	{
+		VariableType t1 = ttn->children[1]->children[0]->token.type;
+		VariableType t2 = ttn->children[1]->children[1]->token.type;
+
+		std::string err = "can't compare unmatching types ";
+		err += std::to_string(t1);
+		err += " and ";
+		err += std::to_string(t2);
+
+		std::cerr << err << std::endl;
+
+		throw std::exception(err.c_str());
+	}
+
 	std::string name = Synthesizer::getBodyName();
 	std::string str = "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", 1\n";
 	str += "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) + "\n";
