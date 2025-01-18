@@ -17,14 +17,12 @@ static const std::map<VariableType, int> bytes = {
 	{ LongDouble, 8 }
 };
 
-static const std::deque<std::string> commands = {
-	"movl", "pushl", "popl", "leal", "xchgl", "addl", "subl", "imull", "idivl", "adcl", "sbbl", "andl", "orl", "xorl", "notl", "shll", "shrl", "cmpl", "testl", "jmpl", "je", "jne", "jgl", "jll", "call", "ret", "movsb", "movsw", "repe"
-};
 
 class Synthesizer
 {
 	private:
-		static int bodyCount;
+		static size_t offset;
+		static size_t bodyCount;
 
 		static BodiesHandler bodies;
 
@@ -35,12 +33,13 @@ class Synthesizer
 		static void generateOutput(TokenTreeNode* ttn);
 		static int getVariableOffset(const std::string& vname);
 		static std::string getVariableOffsetStr(const std::string& vname);
-		static void addToBody(std::string name, std::string str) { Synthesizer::bodies.addToBody(name, str); }
+		static void addToBody(std::string name, std::string str) { Synthesizer::bodies[name] += str; }
 		static void addToCurrentBody(std::string str);
 		static std::string getBodyName(void) { return "L" + std::to_string(++Synthesizer::bodyCount); }
 		static std::string getTokenAsm(TokenTreeNode* ttn);
 		static std::string getOpposite(TokenTreeNode* ttn);
-		static int getCurrentFunctionOffset(TokenTreeNode* ttn);
+		static size_t getCurrentFunctionOffset(TokenTreeNode* ttn);
+
 		static void handleFunctionDefinition(TokenTreeNode* ttn);
 		static void handleCall(TokenTreeNode* ttn);
 		static TokenTreeNode * handleLoopFor(TokenTreeNode* ttn);
@@ -50,7 +49,8 @@ class Synthesizer
 		static void handleMulDiv(TokenTreeNode* ttn);
 		static void handleModulo(TokenTreeNode* ttn);
 		static void handleBitwise(TokenTreeNode* ttn);
-		static TokenTreeNode* handleMath(TokenTreeNode* ttn);
+		static void handleFloatOp(TokenTreeNode* ttn);
+		static void handleMath(TokenTreeNode* ttn);
 		static void handleOrAnd(TokenTreeNode* ttn, bool isAnd);
 		static void handleComparison(TokenTreeNode* ttn);
 		static TokenTreeNode * handleTermCondition(TokenTreeNode* ttn);

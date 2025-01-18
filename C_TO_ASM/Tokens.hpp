@@ -63,7 +63,7 @@ static const std::map<enum VariableType, std::string> variableStringTypes = {
 	{UnknownType, "Unknown"}
 };
 
-static std::map<VariableType, int> typeByteSize = {
+static std::map<VariableType, size_t> typeByteSize = {
 	{Bool, sizeof(bool)}, {Char, sizeof(char)}, {Int, sizeof(int)},
 	{Double, sizeof(double)}, {Float, sizeof(float)}, {Void, 0},
 	{Struct, 0}, {String, sizeof(std::string)}, {Short, sizeof(short)},
@@ -91,7 +91,7 @@ const std::map<std::string, VariableType> strTypes = {
 struct Token
 {
 	std::string value = "";
-	int line = 0;
+	size_t line = 0;
 	TokenType generalType = Unknown;
 	VariableType type = Void;
 	bool isReference = false;
@@ -101,7 +101,7 @@ struct Token
 		@param value - The new token's value.
 		@param type - The new token's type.
 	*/
-	Token (std::string value, int line, TokenType generalType = Unknown, VariableType type = Void) : value(value), line(line), generalType(generalType), type(type) {}
+	Token (std::string value, size_t line, TokenType generalType = Unknown, VariableType type = Void) : value(value), line(line), generalType(generalType), type(type) {}
 	Token(void) : value(""), line(0), generalType(Unknown), type(Void) {}
 
 	bool operator== (const Token& token) const
@@ -142,7 +142,7 @@ class TokenTreeNode : public Token
 		TokenTreeNode* parent;
 		bool isArgument;
 		bool inFor;
-		int i;
+		size_t i;
 		std::deque<TokenTreeNode*> children;
 
 		/*
@@ -243,7 +243,7 @@ class TokenTreeNode : public Token
 			this->type = token.type;
 		}
 
-		TokenTreeNode* operator[](int index)
+		TokenTreeNode* operator[](size_t index)
 		{
 			if (index < this->children.size())
 				return this->children[index];
@@ -267,12 +267,12 @@ class TokenTreeNode : public Token
 				else
 					this->children.push_back(child);
 
-				for (int j = 0; j < this->children.size(); j++)
+				for (size_t j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;
 			}
 		}
 
-		void addChild(TokenTreeNode* child, int i)
+		void addChild(TokenTreeNode* child, size_t i)
 		{
 			if (child != nullptr && child->generalType != Line_End)
 			{
@@ -280,34 +280,31 @@ class TokenTreeNode : public Token
 
 				this->children.insert(this->children.begin() + i, child);
 
-				for (int j = 0; j < this->children.size(); j++)
+				for (size_t j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;
 			}
 		}
 
-		void setChild(TokenTreeNode* child, int i)
+		void setChild(TokenTreeNode* child, size_t i)
 		{
 			if (child != nullptr && child->generalType != Line_End && i < this->children.size())
 			{
 				child->parent = this;
 
-				if (i < 0)
-					i = this->children.size() - i;
-
 				this->children[i] = child;
 			}
 		}
 
-		void removeChild(int i)
+		void removeChild(size_t i)
 		{
 			this->children.erase(this->children.begin() + i);
 
-			for (int j = 0; j < this->children.size(); j++)
+			for (size_t j = 0; j < this->children.size(); j++)
 				if (this->children[j] != nullptr)
 					this->children[j]->i = j;
 		}
 
-		TokenTreeNode* removeAndDelete(int i)
+		TokenTreeNode* removeAndDelete(size_t i)
 		{
 			TokenTreeNode* temp = this->children[i];
 			this->removeChild(i);
@@ -358,7 +355,7 @@ class TokenTreeNode : public Token
 			@param node - The node to begin the print from.
 			@param level - The current level. (adjustable accordingly to the first node).
 		*/
-		void printTree(TokenTreeNode* node, int level = 0)
+		void printTree(TokenTreeNode* node, size_t level = 0)
 		{
 			if (node == nullptr)
 				return;
@@ -370,7 +367,7 @@ class TokenTreeNode : public Token
 
 			std::cout << std::endl;
 
-			for (int i = 0; i < node->children.size(); i++)
+			for (size_t i = 0; i < node->children.size(); i++)
 			{
 				this->printTree(node->children[i], level + 1);
 

@@ -9,11 +9,11 @@ class Parser
 		static bool isArgs;
 		static bool wasKeyword;
 		static bool inFor;
-		static int parentheses;
-		static int curledParentheses;
-		static int brakets;
-		static int tempVars;
-		static int operandsCounter;
+		static size_t parentheses;
+		static size_t curledParentheses;
+		static size_t brakets;
+		static size_t tempVars;
+		static size_t operandsCounter;
 
 		static std::string currentFunction;
 
@@ -27,7 +27,7 @@ class Parser
 		static TokenTreeNode* parse(void);
 
 	private:
-		static int generateAST(int from = 0, int to = -1);
+		static size_t generateAST(size_t from = 0, size_t to = -1);
 
 		static bool functionHasVariable(const std::string & fname, const std::string& vname);
 		static VariableType getVariableType(const std::string& fname, const std::string& vname);
@@ -39,17 +39,17 @@ class Parser
 		static void currentFunctionRemoveVariable(const std::string& vname);
 
 		static void handleTwoChildCommands(void);
-		static bool handleDefinition(int& i);
-		static void handleArguments(int& i);
-		static void handleAssignment(int& i);
-		static void handleComparison(int& i);
-		static void handleCondition(int& i);
-		static bool handleParentheses(int& i);
-		static bool handleCall(int& i);
-		static void handleDecInc(int& i);
-		static bool handleOperator(int& i);
-		static bool handleOperand(int& i);
-		static void handleFor(int& i);
+		static bool handleDefinition(size_t& i);
+		static void handleArguments(size_t& i);
+		static void handleAssignment(size_t& i);
+		static void handleComparison(size_t& i);
+		static void handleCondition(size_t& i);
+		static bool handleParentheses(size_t& i);
+		static bool handleCall(size_t& i);
+		static void handleDecInc(size_t& i);
+		static bool handleOperator(size_t& i);
+		static bool handleOperand(size_t& i);
+		static void handleFor(size_t& i);
 
 		static void finalCorrections(void);
 

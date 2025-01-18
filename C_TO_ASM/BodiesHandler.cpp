@@ -61,7 +61,7 @@ void BodiesHandler::addToBody(const std::string& name, const std::string& str)
 
 void BodiesHandler::addToCurrentbody(const std::string& str)
 {
-	this->addToBody(this->lastBody(), str);
+	this->operator[](this->lastBody()) += str;
 }
 
 void BodiesHandler::setBody(const std::string& name, const std::string& str)

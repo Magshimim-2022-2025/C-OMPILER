@@ -6,11 +6,11 @@
 bool Parser::isArgs = false;
 bool Parser::wasKeyword = false;
 bool Parser::inFor = false;
-int Parser::parentheses = 0;
-int Parser::curledParentheses = 0;
-int Parser::brakets = 0;
-int Parser::tempVars = 0;
-int Parser::operandsCounter = 0;
+size_t Parser::parentheses = 0;
+size_t Parser::curledParentheses = 0;
+size_t Parser::brakets = 0;
+size_t Parser::tempVars = 0;
+size_t Parser::operandsCounter = 0;
 
 std::string Parser::currentFunction = "";
 
@@ -27,7 +27,23 @@ TokenTreeNode* Parser::parse(void)
 	return Parser::root;
 }
 
-int Parser::generateAST(int from, int to)
+const std::map<std::string, std::pair<VariableType, size_t>> Parser::getVariables(void)
+{
+	std::map<std::string, std::pair<VariableType, size_t>> variables;
+
+	for (auto& function : Globals::functions)
+	{
+		for (auto& variable : function.second.variables)
+		{
+			variable.second.offset = function.second.currentOffset;
+			function.second.currentOffset += typeByteSize.at(variable.second.type);
+		}
+	}
+
+	return variables;
+}
+
+size_t Parser::generateAST(size_t from, size_t to)
 {
 	if (from == 0)
 		ErrorFinderParser::checkParenthesis();
@@ -35,7 +51,7 @@ int Parser::generateAST(int from, int to)
 	if (to == -1)
 		to = Globals::tokens.size();
 
-	int i = from;
+	size_t i = from;
 	for (i = from; i < Globals::tokens.size() && i < to; i++)
 	{
 		if (Helper::vectorFind({ Line_End, Close_Parentheses, Close_Body }, Globals::tokens[i].generalType) && Parser::currentParent->parent != nullptr && Parser::currentParent->parent->parent != nullptr && Parser::currentParent->parent->parent->is(Loop))
@@ -190,7 +206,7 @@ void Parser::handleTwoChildCommands(void)
 		Parser::currentParent = Parser::currentParent->parent;
 }
 
-bool Parser::handleDefinition(int& i)
+bool Parser::handleDefinition(size_t& i)
 {
 	if (!(i + 1 < Globals::tokens.size() && Globals::tokens[i] == Type && Globals::tokens[i + 1] == Variable))
 		return false;
@@ -235,9 +251,9 @@ bool Parser::handleDefinition(int& i)
 	return true;
 }
 
-void Parser::handleArguments(int& i)
+void Parser::handleArguments(size_t& i)
 {
-	int parenthesis = 1;
+	size_t parenthesis = 1;
 
 	Parser::isArgs = true;
 
@@ -259,7 +275,7 @@ void Parser::handleArguments(int& i)
 	Parser::isArgs = false;
 }
 
-void Parser::handleAssignment(int& i)
+void Parser::handleAssignment(size_t& i)
 {
 	if (Parser::currentParent->children.empty())
 		return;
@@ -273,7 +289,7 @@ void Parser::handleAssignment(int& i)
 
 	Parser::currentParent = child;
 
-	int j = i + 1;
+	size_t j = i + 1;
 	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOP, BitOP, LogOP ,Value, Variable, Open_Parentheses, Close_Parentheses , Function_Call}, Globals::tokens[j].generalType))
 		j++;
 
@@ -301,7 +317,7 @@ void Parser::handleAssignment(int& i)
 
 }
 
-void Parser::handleComparison(int& i)
+void Parser::handleComparison(size_t& i)
 {
 	TokenTreeNode* parent = Parser::currentParent;
 	TokenTreeNode* child = new TokenTreeNode(Globals::tokens[i], Parser::isArgs, Parser::inFor);
@@ -314,7 +330,7 @@ void Parser::handleComparison(int& i)
 
 	Parser::currentParent = child;
 
-	int j = i + 1;
+	size_t j = i + 1;
 	while (j < Globals::tokens.size() && Helper::vectorFind({ MathOP, BitOP, Variable, Value, Variable }, Globals::tokens[j].generalType))
 		j++;
 
@@ -324,7 +340,7 @@ void Parser::handleComparison(int& i)
 	Parser::currentParent = parent;
 }
 
-void Parser::handleCondition(int& i)
+void Parser::handleCondition(size_t& i)
 {
 	TokenTreeNode* child = new TokenTreeNode(Globals::tokens[i], Parser::isArgs, Parser::inFor);
 	Parser::currentParent->addChild(child);
@@ -347,14 +363,14 @@ void Parser::handleCondition(int& i)
 		child->addChild(new TokenTreeNode(Token("1", Globals::tokens[i].line, Value), Parser::isArgs, Parser::inFor));
 }
 
-bool Parser::handleParentheses(int& i)
+bool Parser::handleParentheses(size_t& i)
 {
 	if (Globals::tokens[i] != Open_Parentheses)
 		return false;
 
-	int counter = 1;
+	size_t counter = 1;
 
-	int j = 0;
+	size_t j = 0;
 	for (j = i + 1; j < Globals::tokens.size() && counter != 0; j++)
 	{
 		if (Globals::tokens[j] == Open_Parentheses)
@@ -372,7 +388,7 @@ bool Parser::handleParentheses(int& i)
 	return true;
 }
 
-bool Parser::handleCall(int& i)
+bool Parser::handleCall(size_t& i)
 {
 	if (!(i + 1 < Globals::tokens.size() && Globals::tokens[i] == Variable && Globals::tokens[i + 1] == Open_Parentheses))
 		return false;
@@ -401,12 +417,12 @@ bool Parser::handleCall(int& i)
 	return true;
 }
 
-void Parser::handleDecInc(int& i)
+void Parser::handleDecInc(size_t& i)
 {
 	//if (Helper::vectorFind({ Variable_Definition, Variable }, Globals::tokens[i - 1].generalType))
 }
 
-bool Parser::handleOperator(int& i)
+bool Parser::handleOperator(size_t& i)
 {
 	if (!Helper::vectorFind(bitwiseOperators, Globals::tokens[i].value) && !Helper::vectorFind(arithmeticOperators, Globals::tokens[i].value))
 		return false;
@@ -428,7 +444,7 @@ bool Parser::handleOperator(int& i)
 	return true;
 }
 
-bool Parser::handleOperand(int& i)
+bool Parser::handleOperand(size_t& i)
 {
 	
 	if (!Helper::vectorFind({ "||", "&&" }, Globals::tokens[i].value))
@@ -452,9 +468,9 @@ bool Parser::handleOperand(int& i)
 	return true;
 }
 
-void Parser::handleFor(int& i)
+void Parser::handleFor(size_t& i)
 {
-	int sem1 = 0, sem2 = 0, sem3 = 0;
+	size_t sem1 = 0, sem2 = 0, sem3 = 0;
 
 	for (sem1 = i; sem1 < Globals::tokens.size(); sem1++)
 		if (Globals::tokens[sem1] == Line_End)
@@ -516,7 +532,7 @@ void Parser::removeNoneVariablesArguments(TokenTreeNode* currentParent)
 
 	if (currentParent->parent != nullptr && currentParent->parent->is(Arguments) && !currentParent->is(Variable_Definition) && !currentParent->is(Unknown) && currentParent->parent->is(Function_Definition))
 	{
-		int i = currentParent->i;
+		size_t i = currentParent->i;
 		currentParent->parent->removeChild(i);
 
 		delete currentParent;
@@ -524,7 +540,7 @@ void Parser::removeNoneVariablesArguments(TokenTreeNode* currentParent)
 
 	else if (currentParent->is(Arguments) && currentParent->children.empty() && currentParent->parent->is(Function_Definition))
 	{
-		int i = currentParent->i;
+		size_t i = currentParent->i;
 		TokenTreeNode* parent = currentParent->parent;
 
 		delete currentParent;
@@ -565,7 +581,7 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 			TokenTreeNode* parent = open->parent;
 			TokenTreeNode* front = new TokenTreeNode(open->children.front());
 
-			int i = open->i;
+			size_t i = open->i;
 
 			delete open;
 			parent->setChild(front, i);
@@ -573,7 +589,7 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 
 		else if (open->children.size() == 1 && open->children.front()->is(Close_Parentheses) || open->children.empty())
 		{
-			int i = currentParent->i;
+			size_t i = currentParent->i;
 			TokenTreeNode* parent = currentParent->parent;
 
 			delete currentParent;
@@ -605,7 +621,7 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 		Parser::currentFunctionSetVariableType(name, temp->type, temp->isArgument);
 
 		TokenTreeNode* parent = currentParent->parent;
-		int i = currentParent->i;
+		size_t i = currentParent->i;
 
 		assignment->addChild(temp);
 		assignment->addChild(currentParent);
@@ -624,7 +640,7 @@ void Parser::correctOperands(TokenTreeNode* currentParent)
 		Parser::currentFunctionSetVariableType(name, temp->type, temp->isArgument);
 
 		TokenTreeNode* parent = currentParent->parent;
-		int i = currentParent->i;
+		size_t i = currentParent->i;
 	}
 }
 
@@ -655,7 +671,7 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 	{
 		TokenTreeNode* temp = currentParent->children[1];
 		
-		for (int i = 0; i < 2; i++)
+		for (size_t i = 0; i < 2; i++)
 		{
 			if (temp->children[i]->is(Assignment))
 			{
@@ -664,7 +680,7 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 				while (Helper::vectorFind({ Assignment, Comparison, LogOP, MathOP, BitOP, Loop, Term, Condition, Innitializer, Action }, parent->generalType) && !parent->parent->is(Open_Body) && !parent->parent->parent->is(Function_Definition))
 					parent = parent->parent;
 
-				int index = parent->i;
+				size_t index = parent->i;
 
 				parent = parent->children[0];
 

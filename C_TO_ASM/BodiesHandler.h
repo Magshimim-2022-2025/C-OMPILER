@@ -8,7 +8,7 @@
 class BodiesHandler
 {
 	private:
-		std::map<std::string, int> names;
+		std::map<std::string, size_t> names;
 		std::deque<std::string> bodies;
 
 		std::deque<std::string> lastBodies;
