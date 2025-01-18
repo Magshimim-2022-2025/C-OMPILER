@@ -25,7 +25,6 @@ class Parser
 
 	public:
 		static TokenTreeNode* parse(void);
-		static const std::map<std::string, std::pair<VariableType, size_t>> getVariables(void);
 
 	private:
 		static size_t generateAST(size_t from = 0, size_t to = -1);
