@@ -129,6 +129,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="BodiesHandler.h" />
     <ClInclude Include="ErrorFinderParser.h" />
     <ClInclude Include="Globals.hpp" />
     <ClInclude Include="Helper.hpp" />
@@ -140,6 +141,7 @@
     <ClInclude Include="Tokens.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BodiesHandler.cpp" />
     <ClCompile Include="ErrorFinderParser.cpp" />
     <ClCompile Include="Lexer.cpp" />
     <ClCompile Include="main.cpp" />

@@ -12,6 +12,7 @@
 
 std::deque<Token> Globals::tokens;
 std::deque<std::string> Globals::errors;
+std::map<std::string, FunctionInfo> Globals::functions = { {"", FunctionInfo()} };
 
 
 void printOriginalFile(const std::string path);
@@ -23,8 +24,7 @@ const std::string& generateCode(TokenTreeNode* root);
 
 
 enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
-//std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Tokenizer, Stages::Lexer, Stages::Parser, Stages::Synthesizer };
-std::deque<Stages> options = { Stages::Synthesizer };
+std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Tokenizer, Stages::Lexer, Stages::Parser, Stages::Synthesizer };
 
 
 int main(void)
@@ -128,8 +128,9 @@ const std::string& generateCode(TokenTreeNode* root)
 	if (Helper::vectorFind(options, Stages::Synthesizer))
 	{
 		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
-		for (std::pair<std::string, std::pair<VariableType, int>> it : Synthesizer::getVariables())
-			std::cout << it.first << ": (" << variableStringTypes.at(it.second.first) << ", " << it.second.second << ")" << std::endl;
+		for (auto func : Globals::functions)
+			for (auto var : func.second.variables)
+				std::cout << var.first << ": " << variableStringTypes.at(var.second.type) << ", " << var.second.offset << ", " << var.second.isArg << ")" << std::endl;
 
 		std::cout << std::endl;
 

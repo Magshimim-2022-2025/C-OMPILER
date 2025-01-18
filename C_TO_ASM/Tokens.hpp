@@ -39,7 +39,7 @@ const enum TokenType {
 	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
-	Innitializer, Term, Action, Loop, Condition
+	Innitializer, Term, Action, Loop, Condition, TempAssignments
 };
 
 const enum VariableType
@@ -52,7 +52,7 @@ static const std::map<TokenType, std::string> stringTypes = {
 	{Variable_Definition, "Variable Definition"}, {Variable, "Variable"}, {Function_Definition, "Function Definition"}, {Function_Call, "Function Call"},
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
-	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}
+	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}, {TempAssignments, "Temp Assignments" }
 };
 
 static const std::map<enum VariableType, std::string> variableStringTypes = {
@@ -63,7 +63,7 @@ static const std::map<enum VariableType, std::string> variableStringTypes = {
 	{UnknownType, "Unknown"}
 };
 
-static std::map<VariableType, int> typeByteSize = {
+static std::map<VariableType, size_t> typeByteSize = {
 	{Bool, sizeof(bool)}, {Char, sizeof(char)}, {Int, sizeof(int)},
 	{Double, sizeof(double)}, {Float, sizeof(float)}, {Void, 0},
 	{Struct, 0}, {String, sizeof(std::string)}, {Short, sizeof(short)},
@@ -129,6 +129,7 @@ struct Token
 class TokenTreeNode : public Token
 {
 	public:
+		Token token;
 		TokenTreeNode* parent;
 		bool isArgument;
 		bool inFor;
@@ -147,6 +148,7 @@ class TokenTreeNode : public Token
 			this->line = token.line;
 			this->generalType = token.generalType;
 			this->type = token.type;
+			this->token = token;	// Just for debuging, viewing
 		}
 
 		/*
@@ -164,11 +166,16 @@ class TokenTreeNode : public Token
 		*/
 		~TokenTreeNode(void)
 		{
+			for (TokenTreeNode* child : this->children)
+				delete child;
+
 			this->children.clear();
 		}
 
 		void deepCopy(const TokenTreeNode* ttn)
 		{
+			this->token = ttn->token;
+
 			this->value = ttn->value;
 			this->line = ttn->line;
 			this->generalType = ttn->generalType;
@@ -179,7 +186,7 @@ class TokenTreeNode : public Token
 			this->inFor = ttn->inFor;
 
 			for (TokenTreeNode* child : ttn->children)
-				this->addChild(child);
+				this->addChild(new TokenTreeNode(child));
 		}
 
 		bool operator==(const TokenTreeNode* ttn)
@@ -275,9 +282,6 @@ class TokenTreeNode : public Token
 			{
 				child->parent = this;
 
-				if (i < 0)
-					i = this->children.size() - i;
-
 				this->children[i] = child;
 			}
 		}
@@ -287,7 +291,17 @@ class TokenTreeNode : public Token
 			this->children.erase(this->children.begin() + i);
 
 			for (size_t j = 0; j < this->children.size(); j++)
-				this->children[j]->i = j;
+				if (this->children[j] != nullptr)
+					this->children[j]->i = j;
+		}
+
+		TokenTreeNode* removeAndDelete(size_t i)
+		{
+			TokenTreeNode* temp = this->children[i];
+			this->removeChild(i);
+			delete temp;
+
+			return nullptr;
 		}
 
 		bool inBody(void)
@@ -326,7 +340,7 @@ class TokenTreeNode : public Token
 			@param node - The node to begin the print from.
 			@param level - The current level. (adjustable accordingly to the first node).
 		*/
-		void printTree(TokenTreeNode* node, int level = 0)
+		void printTree(TokenTreeNode* node, size_t level = 0)
 		{
 			if (node == nullptr)
 				return;
