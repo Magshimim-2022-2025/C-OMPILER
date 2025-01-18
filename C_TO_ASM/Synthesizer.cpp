@@ -412,8 +412,43 @@ void Synthesizer::handleBitwise(TokenTreeNode* ttn)
 	Synthesizer::addToCurrentBody("\t" + command + " EAX, EBX\n");
 }
 
+std::string handleMathOpFloat(TokenTreeNode* ttn)
+{
+	if(ttn->token.value == "*")
+	{
+		return "fmul ";
+	}
+	else if(ttn->token.value == "-")
+	{
+		return "fsub ";
+	}
+	else if(ttn->token.value == "/")
+	{
+		return "fdiv ";
+	}
+	else if(ttn->token.value == "+")
+	{
+		return "fadd ";
+	}
+}
+
+void Synthesizer::handleFloatOp(TokenTreeNode* ttn)
+{
+	std::string str = "\tfld dword ptr " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) + "\n";
+	str += "\t" + handleMathOpFloat(ttn->children[1]) + "dword ptr " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) + "\n";
+	str += "\tfstp dword ptr " + Synthesizer::getTokenAsm(ttn->children[0]) + "\n\n";
+	Synthesizer::addToCurrentBody(str);
+}
+
+
 void Synthesizer::handleMath(TokenTreeNode* ttn)
 {
+	if (ttn->children[1]->children[0]->token.type == VariableType::Float) 
+	{
+		handleFloatOp(ttn);
+		return;
+	}
+
 	std::string str = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) += "\n";
 	str += "\tMOV EBX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) += "\n";
 	Synthesizer::addToCurrentBody(str);
