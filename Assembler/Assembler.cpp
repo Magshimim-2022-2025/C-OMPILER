@@ -42,6 +42,8 @@ std::map<std::string, std::pair<int, int>> Globals::registers_rm_disp32 = {
 	{"SI", {2, 6}},  {"DI", {2, 7}},  {"BP", {2, 5}}
 };
 
+std::vector<CoffRelocation> Globals::relocs;
+
 void Assembler::parseArgument(std::string arg)
 {
 	if (arg == "-v")
@@ -54,12 +56,6 @@ void Assembler::parseArgument(std::string arg)
 
 int main(int argc, char** argv)
 {
-	// to do: 
-	// parse launch params
-	// open asm files
-	//  parse them
-		
-	// arg parsing
 	HexGenerator::createRegistersTable();
 	HexGenerator::getOpcodesHTML();
 
@@ -76,7 +72,7 @@ int main(int argc, char** argv)
 	Globals::DEBUG = params["verbose"] == true;
 
 	if (argc == 1)
-		filenames.push_back("testFiles/test1.s");
+		filenames.push_back("testFiles/test.s");
 
 	//	Parsing each file which where received as argument
 	for(std::string str : filenames)

@@ -130,6 +130,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Assembler.cpp" />
+    <ClCompile Include="CreateOutputFile.cpp" />
     <ClCompile Include="helper.cpp" />
     <ClCompile Include="helper.h" />
     <ClCompile Include="HexGenerator.cpp" />
@@ -139,6 +140,7 @@
   <ItemGroup>
     <ClInclude Include="AsmFile.h" />
     <ClInclude Include="Assembler.h" />
+    <ClInclude Include="CreateOutputFile.h" />
     <ClInclude Include="Globals.hpp" />
     <ClInclude Include="json.hpp" />
     <ClInclude Include="Opcode.h" />
