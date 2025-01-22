@@ -19,7 +19,7 @@ namespace Helper
 	static bool stringContains(const std::string& str, const char ch) { return str.find(ch) != std::string::npos; }
 
 	template <typename T>
-	static void vectorPrint(const std::deque<T> vec, bool newLine = false, std::string colour = "\033[0m")
+	static void vectorPrint(const std::deque<T> vec, bool newLine = false, const std::string& colour = "\033[0m")
 	{
 		if (vec.empty())
 		{
@@ -62,7 +62,7 @@ namespace Helper
 			throw std::runtime_error("Couldn't find file in " + path);
 
 		
-		std::string lines = "", line = "";
+		std::string lines, line;
 
 		while (std::getline(file, line))
 			lines += line + '\n';
@@ -80,7 +80,7 @@ namespace Helper
 			throw std::runtime_error("Couldn't find file in " + path);
 
 		std::deque<std::string> lines;
-		std::string line = "";
+		std::string line;
 
 		while (std::getline(file, line))
 			lines.push_back(line);
@@ -90,7 +90,7 @@ namespace Helper
 		return lines;
 	}
 
-	static std::deque<std::string> wordsInString(std::string str)
+	static std::deque<std::string> wordsInString(const std::string &str)
 	{
 		std::stringstream ss(str);
 		std::deque<std::string> words;
@@ -104,7 +104,7 @@ namespace Helper
 
 	static std::string wordsToString(const std::deque<std::string>& words)
 	{
-		std::string str = "";
+		std::string str;
 
 		for (const std::string& word : words)
 			str += word + " ";

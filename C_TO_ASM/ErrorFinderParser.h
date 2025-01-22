@@ -1,20 +1,19 @@
 #pragma once
 
-#include "Globals.hpp"
 #include "Parser.h"
 
 class ErrorFinderParser
 {
 	public:
-		static void findErrors(TokenTreeNode* currentParent);
+		static void findErrors(const TokenTreeNode* currentParent);
 
-		static void checkParenthesis(void);
+		static void checkParenthesis();
 
 	private:
-		static void countParenthesis(void);
+		static void countParenthesis();
 
-		static VariableType findOprtatorType(TokenTreeNode* tempParent);
-		static void findAssignmentErrors(TokenTreeNode* currentParent, VariableType type);
-		static void findOperatorErrors(TokenTreeNode* currentParent);
+		static VariableType findOperatorType(const TokenTreeNode* tempParent);
+		static void findAssignmentErrors(const TokenTreeNode* currentParent, VariableType type);
+		static void findOperatorErrors(const TokenTreeNode* currentParent);
 };
 

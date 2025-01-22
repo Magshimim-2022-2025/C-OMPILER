@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Tokens.hpp"
-#include "Globals.hpp"
 
 class Parser
 {
@@ -24,21 +23,21 @@ class Parser
 		friend class Synthesizer;
 
 	public:
-		static TokenTreeNode* parse(void);
+		static TokenTreeNode* parse();
 
 	private:
 		static size_t generateAST(size_t from = 0, size_t to = -1);
 
-		static bool functionHasVariable(const std::string & fname, const std::string& vname);
-		static VariableType getVariableType(const std::string& fname, const std::string& vname);
-		static bool currentFunctionHasVariable(const std::string& vname);
-		static VariableType currentFunctionGetVariableType(const std::string& vname);
-		static void setVariableType(const std::string& fname, const std::string& vname, VariableType type, bool isArg);
-		static void currentFunctionSetVariableType(const std::string& vname, VariableType type, bool isArg);
-		static void removeVariable(const std::string& fname, const std::string& vname);
-		static void currentFunctionRemoveVariable(const std::string& vname);
+		static bool functionHasVariable(const std::string & funcName, const std::string& varName);
+		static VariableType getVariableType(const std::string& funcName, const std::string& varName);
+		static bool currentFunctionHasVariable(const std::string& varName);
+		static VariableType currentFunctionGetVariableType(const std::string& varName);
+		static void setVariableType(const std::string& funcName, const std::string& varName, VariableType type, bool isArg);
+		static void currentFunctionSetVariableType(const std::string& varName, VariableType type, bool isArg);
+		static void removeVariable(const std::string& funcName, const std::string& varName);
+		static void currentFunctionRemoveVariable(const std::string& varName);
 
-		static void handleTwoChildCommands(void);
+		static void handleTwoChildCommands();
 		static bool handleDefinition(size_t& i);
 		static void handleArguments(size_t& i);
 		static void handleAssignment(size_t& i);
@@ -48,12 +47,12 @@ class Parser
 		static bool handleCall(size_t& i);
 		static void handleDecInc(size_t& i);
 		static bool handleOperator(size_t& i);
-		static bool handleOperand(size_t& i);
+		static bool handleOperand(const size_t& i);
 		static void handleFor(size_t& i);
 
-		static void finalCorrections(void);
+		static void finalCorrections();
 
-		static void removeNoneVariablesArguments(TokenTreeNode* currentParent);
+		static void removeNoneVariablesArguments(const TokenTreeNode* currentParent);
 		static void correctMathPriorities(TokenTreeNode* currentParent);
 		static void correctParentheses(TokenTreeNode* currentParent);
 		static void correctOperands(TokenTreeNode* currentParent);

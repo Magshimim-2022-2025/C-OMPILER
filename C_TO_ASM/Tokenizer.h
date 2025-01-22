@@ -4,9 +4,9 @@
 class Tokenizer
 {
 	public:
-		static std::deque<Token> tokenize(std::string input);
+		static std::deque<Token> tokenize(const std::string& input);
 
 	private:
-		static bool hasNext(std::string input, size_t pos) { return pos < input.length(); }
-		static std::string getNextToken(std::string input, size_t& pos);
+		static bool hasNext(const std::string &input, size_t pos) { return pos < input.length(); }
+		static std::string getNextToken(const std::string &input, size_t& pos);
 };

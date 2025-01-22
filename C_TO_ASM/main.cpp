@@ -5,40 +5,46 @@
 #include "Synthesizer.h"
 
 #include <iostream>
+#include <filesystem>
 #include <fstream>
 #include <string>
-#include <filesystem>
-#include <cstdlib>
+#include <iomanip>
+#include <cmath>
 
 std::deque<Token> Globals::tokens;
 std::deque<std::string> Globals::errors;
 std::map<std::string, FunctionInfo> Globals::functions = { {"", FunctionInfo()} };
 
 
-void printOriginalFile(const std::string path);
+void printOriginalFile(const std::string &path);
 std::string preprocess(const std::string& path);
 std::deque<Token> tokenize(const std::string& res);
-void lexicalAnalize(std::deque<Token> tokens);
-TokenTreeNode* parse(void);
-const std::string generateCode(TokenTreeNode* root);
+void lexicalAnalyze(const std::deque<Token> &tokens);
+TokenTreeNode* parse();
+
+std::string generateCode(TokenTreeNode *root);
 
 
 enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
 std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Tokenizer, Stages::Lexer, Stages::Parser, Stages::Synthesizer };
 
 
-int main(void)
+int main()
 {
 	std::string path = "./Tests/entry.c";
 
+	if (std::filesystem::current_path().string().ends_with("cmake-build-debug"))
+		path = std::filesystem::current_path().parent_path().string() + R"(\C_TO_ASM\Tests\entry.c)";
 
+	std::system("cls");
+	std::cout << std::filesystem::current_path().parent_path().string() << std::endl;
 	if (Helper::vectorFind(options, Stages::Input))
 		printOriginalFile(path);
 
 	const std::string& res = preprocess(path);
 	std::deque<Token> tokens = tokenize(res);
 
-	lexicalAnalize(tokens);
+	lexicalAnalyze(tokens);
 	TokenTreeNode* root = parse();
 
 	if (!Globals::errors.empty())
@@ -48,10 +54,12 @@ int main(void)
 		return 0;
 	}
 
-	const std::string& output = generateCode(root);
+	std::ofstream file(std::filesystem::path(path).parent_path().string() + "\\output.S");
+	file << generateCode(root);
+	file.close();
 }
 
-void printOriginalFile(const std::string path)
+void printOriginalFile(const std::string &path)
 {
 	std::cout << "\033[36mThe source file:\033[0m" << std::endl;
 	std::cout << Helper::fileReader(path) << std::endl << std::endl;
@@ -65,13 +73,14 @@ std::string preprocess(const std::string& path)
 	{
 		std::cout << "\033[36mThe Preprocessor has generated: \033[0m" << std::endl;
 
+		const size_t width = std::string(std::to_string(res.size())).length();
 		for (size_t i = 0; i < res.size(); i++)
-			std::cout << std::setfill('0') << std::setw(res.size() >(size_t)0 ? static_cast<std::streamsize>((int)log10(res.size())) + 1 : 1) << i << "\t" << res[i] << std::endl;
+			std::cout << std::setfill('0') << std::setw(static_cast<int>(width)) << (i + 1) << '\t' << res[i] << '\n';
 
 		std::cout << std::endl;
 	}
 
-	std::string resStr = "";
+	std::string resStr;
 	for (const std::string& line : res)
 		resStr += line + "\n";
 
@@ -92,9 +101,9 @@ std::deque<Token> tokenize(const std::string& res)
 	return tokens;
 }
 
-void lexicalAnalize(std::deque<Token> tokens)
+void lexicalAnalyze(const std::deque<Token> &tokens)
 {
-	Globals::tokens = Lexer::lexicalAnalize(tokens);
+	Globals::tokens = Lexer::lexicalAnalyze(tokens);
 
 	if (Helper::vectorFind(options, Stages::Lexer))
 	{
@@ -104,7 +113,7 @@ void lexicalAnalize(std::deque<Token> tokens)
 	}
 }
 
-TokenTreeNode* parse(void)
+TokenTreeNode* parse()
 {
 	TokenTreeNode * root = Parser::parse();
 
@@ -121,20 +130,19 @@ TokenTreeNode* parse(void)
 	return root;
 }
 
-const std::string generateCode(TokenTreeNode* root)
+std::string generateCode(TokenTreeNode *root)
 {
 	std::string output = Synthesizer::synthesize(root);
 
 	if (Helper::vectorFind(options, Stages::Synthesizer))
 	{
 		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
-		for (auto& func : Globals::functions)
-			for (auto& var : func.second.variables)
-				std::cout << var.first << ": " << variableStringTypes.at(var.second.type) << ", " << var.second.offset << ", " << var.second.isArg << ")" << std::endl;
 
-		std::cout << std::endl;
+		for (auto& [funcName, funcInfo] : Globals::functions)
+			for (auto& [varName, varInfo] : funcInfo.variables)
+				std::cout << varName << ": " << variableStringTypes.at(varInfo.type) << ", " << varInfo.offset << ", " << varInfo.isArg << ")" << std::endl;
 
-		std::cout << output << std::endl;
+		std::cout << std::endl << output << std::endl;
 	}
 
 	return output;

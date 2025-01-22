@@ -20,9 +20,7 @@ std::string Synthesizer::synthesize(TokenTreeNode* root)
 
 void Synthesizer::generateOutput(TokenTreeNode* ttn)
 {
-	std::string first = "", second = "";
-	std::string res = "";
-	std::string name = "";
+	std::string res;
 
 	if (ttn == nullptr)
 		return;
@@ -64,10 +62,10 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 
 			if (ttn->parent != nullptr && ttn->parent->parent != nullptr && ttn->parent->parent->is(Condition))
 			{
-				name = Synthesizer::getBodyName();
+				const std::string name = Synthesizer::getBodyName();
 
-				first = Synthesizer::getTokenAsm(ttn->children[0]);
-				second = Synthesizer::getTokenAsm(ttn->children[1]);
+				const std::string first = Synthesizer::getTokenAsm(ttn->children[0]);
+				const std::string second = Synthesizer::getTokenAsm(ttn->children[1]);
 
 				res = "\tMOV EAX, " + second + "\n";
 				res += "\tCMP EAX, " + first + "\n";
@@ -133,41 +131,34 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 					}
 				}
 			}
-	}
 
-	for (size_t j = 0; ttn != nullptr && j < ttn->children.size(); j++)
-		if (ttn->children[j] != nullptr)
-			Synthesizer::generateOutput(ttn->children[j]);
-}
-
-int Synthesizer::getVariableOffset(const std::string& vname)
-{
-	bool flag = false;
-	int offset = -1;
-	for (auto& func : Globals::functions)
-	{
-		if (func.second.variables.find(vname) != func.second.variables.end())
-		{
-			offset = (int)func.second.variables.at(vname).offset;
-			flag = true;
+		default:
 			break;
-		}
 	}
 
-	return offset;
+	if (ttn == nullptr)
+		return;
+
+	for (TokenTreeNode* child : ttn->children)
+		if (child != nullptr)
+			Synthesizer::generateOutput(child);
 }
 
-std::string Synthesizer::getVariableOffsetStr(const std::string& vname)
+std::pair<size_t, bool> Synthesizer::getVariableOffset(const std::string& varName)
 {
-	int offset = Synthesizer::getVariableOffset(vname);
+	for (auto& [funcName, funcInfo] : Globals::functions)
+		if (funcInfo.variables.contains(varName))
+			return std::make_pair(funcInfo.variables.at(varName).offset, true);
 
-	if (offset == -1)
-		return "";
-
-	return std::to_string(offset);
+	throw std::runtime_error("Couldn't find variable offset for " + varName);
 }
 
-void Synthesizer::addToCurrentBody(std::string str)
+std::string Synthesizer::getVariableOffsetStr(const std::string& varName)
+{
+	return std::to_string(Synthesizer::getVariableOffset(varName).first);
+}
+
+void Synthesizer::addToCurrentBody(const std::string &str)
 {
 	if (Synthesizer::bodies.isLastEmpty())
 		Synthesizer::addToBody("$Globals", str);
@@ -243,11 +234,15 @@ std::string Synthesizer::getTokenAsm(TokenTreeNode* ttn)
 				return "JL";
 
 			break;
+
+		default:
+			break;
 	}
-	return "";
+
+	throw std::runtime_error("The current token isn't comparison!");
 }
 
-std::string Synthesizer::getOpposite(TokenTreeNode* ttn)
+std::string Synthesizer::getOpposite(const TokenTreeNode* ttn)
 {
 	if (ttn->is(Comparison))
 	{
@@ -270,10 +265,10 @@ std::string Synthesizer::getOpposite(TokenTreeNode* ttn)
 			return "JGE";
 	}
 
-	return "";
+	throw std::runtime_error("The current token isn't comparison");
 }
 
-size_t Synthesizer::getCurrentFunctionOffset(TokenTreeNode* ttn)
+size_t Synthesizer::getCurrentFunctionOffset(const TokenTreeNode* ttn)
 {
 	while (ttn != nullptr && ttn->generalType != Function_Definition)
 		ttn = ttn->parent;
@@ -284,26 +279,26 @@ size_t Synthesizer::getCurrentFunctionOffset(TokenTreeNode* ttn)
 	return 0;
 }
 
-void Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
+void Synthesizer::handleFunctionDefinition(const TokenTreeNode* ttn)
 {
-	std::string name = "_" + ttn->value.substr(ttn->value.find(' ') + 1);
+	const std::string name = "_" + ttn->value.substr(ttn->value.find(' ') + 1);
 	Synthesizer::bodies.pushLastBack(name);
 
 	Synthesizer::bodies[name] += "\tMOV EBP, ESP\n\tSUB ESP, " + std::to_string(Globals::functions.at(ttn->value).currentOffset) + "\n\n";
 }
 
-void Synthesizer::handleCall(TokenTreeNode* ttn)
+void Synthesizer::handleCall(const TokenTreeNode* ttn)
 {
-	std::deque<TokenTreeNode*> arguments = Globals::functions.at(ttn->value).start->children[0]->children;
+	const std::deque<TokenTreeNode*> arguments = Globals::functions.at(ttn->value).start->children[0]->children;
 	std::deque<std::string> varNames;
 
-	for (TokenTreeNode* argument : arguments)
+	for (const TokenTreeNode* argument : arguments)
 		if (argument->is(Variable_Definition))
 			varNames.push_back(argument->value);
 
-	std::string str = "";
+	std::string str;
 
-	for (TokenTreeNode* child : ttn->children[0]->children)
+	for (const TokenTreeNode* child : ttn->children[0]->children)
 	{
 		str = "\tPUSH ";
 
@@ -326,14 +321,14 @@ void Synthesizer::handleCall(TokenTreeNode* ttn)
 	Synthesizer::addToCurrentBody(str);
 }
 
-TokenTreeNode* Synthesizer::handleLoopFor(TokenTreeNode* ttn)
+TokenTreeNode* Synthesizer::handleLoopFor(const TokenTreeNode* ttn)
 {
-	std::string name = Synthesizer::getBodyName();
+	const std::string name = Synthesizer::getBodyName();
 
 	for (TokenTreeNode* child : ttn->children[0]->children)
 		Synthesizer::generateOutput(child);
 
-	Synthesizer::bodies.addToCurrentbody("\tJMP " + name + "_LOOP\n");
+	Synthesizer::bodies.addToCurrentBody("\tJMP " + name + "_LOOP\n");
 	Synthesizer::bodies.pushLastBack(name + "_LOOP");
 
 	Synthesizer::handleTermFor(ttn->children[1]);
@@ -367,7 +362,7 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 	if (ttn->children.size() != 2)
 		return ttn;
 
-	std::string str = "";
+	std::string str;
 
 	if (ttn->children[1]->is(LogOP))
 		Synthesizer::handleOrAnd(ttn, ttn->children[1]->is("&&"));
@@ -391,17 +386,10 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 		Synthesizer::addToCurrentBody(str);
 	}
 
-	else if (ttn->children[1]->is(Variable))
-	{
-		str = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]) + "\n";
-		str += "\tMOV " + Synthesizer::getTokenAsm(ttn->children[0]) + ", EAX\n\n";
-		Synthesizer::addToCurrentBody(str);
-	}
-
 	else if (ttn->children[1]->is(Function_Call))
 	{
 		Synthesizer::handleCall(ttn->children[1]);
-		int offset = Synthesizer::getVariableOffset(ttn->children[1]->value + "$return") - (int)Synthesizer::getCurrentFunctionOffset(ttn);
+		size_t offset = Synthesizer::getVariableOffset(ttn->children[1]->value + "$return").first - Synthesizer::getCurrentFunctionOffset(ttn);
 
 		if (offset > 0)
 			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP - " + std::to_string(offset) + "]\n";
@@ -419,15 +407,15 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 	return ttn;
 }
 
-void Synthesizer::handleAddSub(TokenTreeNode* ttn)
+void Synthesizer::handleAddSub(const TokenTreeNode* ttn)
 {
-	std::string command = ttn->children[1]->value == "+" ? "ADD" : "SUB";
+	const std::string command = ttn->children[1]->value == "+" ? "ADD" : "SUB";
 	Synthesizer::addToCurrentBody("\t" + command + " EAX, EBX\n");
 }
 
-void Synthesizer::handleMulDiv(TokenTreeNode* ttn)
+void Synthesizer::handleMulDiv(const TokenTreeNode* ttn)
 {
-	std::string command = ttn->children[1]->value == "*" ? "IMUL" : "IDIV";
+	const std::string command = ttn->children[1]->value == "*" ? "IMUL" : "IDIV";
 
 	std::string str = "\tCDQ\n";
 	str += "\t" + command + " EAX, EBX\n";
@@ -442,9 +430,9 @@ void Synthesizer::handleModulo(TokenTreeNode* ttn)
 	Synthesizer::addToCurrentBody(str);
 }
 
-void Synthesizer::handleBitwise(TokenTreeNode* ttn)
+void Synthesizer::handleBitwise(const TokenTreeNode* ttn)
 {
-	std::string command = "";
+	std::string command;
 
 	if (ttn->value == "&")
 		command = "AND";
@@ -462,29 +450,25 @@ void Synthesizer::handleBitwise(TokenTreeNode* ttn)
 	Synthesizer::addToCurrentBody("\t" + command + " EAX, EBX\n");
 }
 
-std::string Synthesizer::handleMathOpFloat(TokenTreeNode* ttn)
+std::string Synthesizer::handleMathOpFloat(const TokenTreeNode* ttn)
 {
-	if(ttn->token.value == "*")
-	{
+	if (ttn->is("*"))
 		return "fmul ";
-	}
-	else if(ttn->token.value == "-")
-	{
-		return "fsub ";
-	}
-	else if(ttn->token.value == "/")
-	{
-		return "fdiv ";
-	}
-	else if(ttn->token.value == "+")
-	{
-		return "fadd ";
-	}
 
-	return "";
+	if(ttn->is("-"))
+
+		return "fsub ";
+
+	if(ttn->is("/"))
+		return "fdiv ";
+
+	if(ttn->is("+"))
+		return "fadd ";
+
+	throw std::runtime_error("The current token isn't a float math operation!");
 }
 
-void Synthesizer::handleFloatOp(TokenTreeNode* ttn)
+void Synthesizer::handleFloatOp(const TokenTreeNode* ttn)
 {
 	std::string str = "\tfld dword ptr " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) + "\n";
 	str += "\t" + handleMathOpFloat(ttn->children[1]) + "dword ptr " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) + "\n";
@@ -495,7 +479,7 @@ void Synthesizer::handleFloatOp(TokenTreeNode* ttn)
 
 TokenTreeNode* Synthesizer::handleMath(TokenTreeNode* ttn)
 {
-	if (ttn->children[1]->children[0]->token.type == VariableType::Float) 
+	if (ttn->children[1]->children[0]->type == VariableType::Float) 
 	{
 		handleFloatOp(ttn);
 		return ttn;
@@ -521,9 +505,9 @@ TokenTreeNode* Synthesizer::handleMath(TokenTreeNode* ttn)
 	return nullptr;
 }
 
-void Synthesizer::handleOrAnd(TokenTreeNode* ttn, bool isAnd)
+void Synthesizer::handleOrAnd(const TokenTreeNode* ttn, const bool isAnd)
 {
-	std::string str = "";
+	std::string str;
 	str += "\tMOV eax, " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) + "\n";
 	str += "\tCMP EAX, 0\n";
 	str += "\tSETNZ AL\n\n";
@@ -542,9 +526,9 @@ void Synthesizer::handleOrAnd(TokenTreeNode* ttn, bool isAnd)
 	Synthesizer::addToCurrentBody(str);
 }
 
-void Synthesizer::handleComparison(TokenTreeNode* ttn)
+void Synthesizer::handleComparison(const TokenTreeNode* ttn)
 {
-	std::string str = "";
+	std::string str;
 	str += "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[0]) + "\n";
 	str += "\tCMP EAX, " + Synthesizer::getTokenAsm(ttn->children[1]->children[1]) + "\n";
 	str += "\tSET" + Synthesizer::getTokenAsm(ttn->children[1]).substr(1) + " AL\n";
@@ -555,59 +539,56 @@ void Synthesizer::handleComparison(TokenTreeNode* ttn)
 
 TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 {
-	if (ttn->is(Term) && !ttn->children.empty())
+	if (!ttn->is(Term) || ttn->children.empty())
+		return ttn;
+
+	const std::string name = Synthesizer::getBodyName();
+
+	std::string str = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[0]) + "\n";
+	str += "\tCMP EAX, 0\n";
+	str += "\tJNZ " + name + "\n";
+
+	size_t i = ttn->parent->i;
+	if (i < ttn->parent->parent->children.size() && Helper::vectorFind({ "else if", "else" }, ttn->parent->parent->children[i + 1]->value))
+		str += "\tJMP " + name + "_ELSE\n\n";
+
+	else
+		str += "\tJMP " + name + "_FINAL\n\n";
+
+	Synthesizer::addToCurrentBody(str);
+	Synthesizer::bodies.pushLastBack(name);
+
+	delete ttn->parent->children[0];
+	ttn->parent->children[0] = nullptr;
+
+	ttn->deleteChild(0);
+
+	for (TokenTreeNode* child : ttn->parent->children[2]->children)
+		Synthesizer::generateOutput(child);
+
+	for (size_t j = 0; j < ttn->parent->children[2]->children.size(); j++)
+		ttn->parent->children[2]->removeAndDelete(j);
+
+
+	i = ttn->parent->i;
+	if (i < ttn->parent->parent->children.size() && Helper::vectorFind({ "else if", "else" }, ttn->parent->parent->children[i + 1]->value))
 	{
-		std::string name = Synthesizer::getBodyName();
+		Synthesizer::addToCurrentBody("\tJMP " + name + "_FINAL\n");
+		Synthesizer::bodies.pushLastBack(name + "_ELSE");
 
-		std::string str = "\tMOV EAX, " + Synthesizer::getTokenAsm(ttn->children[0]) + "\n";
-		str += "\tCMP EAX, 0\n";
-		str += "\tJNZ " + name + "\n";
-
-		size_t i = ttn->parent->i;
-		if (i < ttn->parent->parent->children.size() && Helper::vectorFind({ "else if", "else" }, ttn->parent->parent->children[i + 1]->value))
-			str += "\tJMP " + name + "_ELSE\n\n";
-
-		else
-			str += "\tJMP " + name + "_FINAL\n\n";
-
-		Synthesizer::addToCurrentBody(str);
-		Synthesizer::bodies.pushLastBack(name);
-
-		delete ttn->parent->children[0];
-		ttn->parent->children[0] = nullptr;
-
-		ttn->deleteChild(0);
-
-		for (TokenTreeNode* child : ttn->parent->children[2]->children)
-			Synthesizer::generateOutput(child);
-
-		for (size_t j = 0; j < ttn->parent->children[2]->children.size(); j++)
-			ttn->parent->children[2]->removeAndDelete(j);
-
-
-		i = ttn->parent->i;
-		if (i < ttn->parent->parent->children.size() && Helper::vectorFind({ "else if", "else" }, ttn->parent->parent->children[i + 1]->value))
-		{
-			Synthesizer::addToCurrentBody("\tJMP " + name + "_FINAL\n");
-			Synthesizer::bodies.pushLastBack(name + "_ELSE");
-
-			Synthesizer::generateOutput(ttn->parent->parent->children[i + 1]);
-			ttn->parent->parent->deleteChild(i + 1);
-		}
-
-		else
-		{
-			Synthesizer::addToCurrentBody("\tJMP " + name + "_FINAL\n");
-			Synthesizer::bodies.pushLastBack(name + "_FINAL");
-		}
-
-		TokenTreeNode* temp = ttn;
-		temp->parent->deleteChild(temp->i);
-
-		return nullptr;
+		Synthesizer::generateOutput(ttn->parent->parent->children[i + 1]);
+		ttn->parent->parent->deleteChild(i + 1);
 	}
 
-	return ttn;
+	else
+	{
+		Synthesizer::addToCurrentBody("\tJMP " + name + "_FINAL\n");
+		Synthesizer::bodies.pushLastBack(name + "_FINAL");
+	}
+
+	ttn->parent->deleteChild(ttn->i);
+
+	return nullptr;
 }
 
 TokenTreeNode* Synthesizer::handleTermFor(TokenTreeNode* ttn)
