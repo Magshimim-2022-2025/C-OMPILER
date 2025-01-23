@@ -15,9 +15,9 @@ std::deque<Token> Tokenizer::tokenize(const std::string& input)
 
 	std::deque<Token> tokens;
 
-	while (Tokenizer::hasNext(input, pos))
+	while (hasNext(input, pos))
 	{
-		std::string tkn = Tokenizer::getNextToken(input, pos);
+		std::string tkn = getNextToken(input, pos);
 
 		if (tkn == "\\n")
 			line++;
@@ -56,10 +56,10 @@ std::deque<Token> Tokenizer::tokenize(const std::string& input)
 
 std::string Tokenizer::getNextToken(const std::string &input, size_t& pos)
 {
-	while (Tokenizer::hasNext(input, pos) && isspace(input[pos]) && input[pos] != '\n')
+	while (hasNext(input, pos) && isspace(input[pos]) && input[pos] != '\n')
 		pos++;
 
-	if (!Tokenizer::hasNext(input, pos))
+	if (!hasNext(input, pos))
 		return "";
 
 	const size_t start = pos;
@@ -84,17 +84,17 @@ std::string Tokenizer::getNextToken(const std::string &input, size_t& pos)
 	}
 
 	else if (isalnum(input[pos]))
-		while (Tokenizer::hasNext(input, pos) && (isalnum(input[pos]) || input[pos] == '_'))
+		while (hasNext(input, pos) && (isalnum(input[pos]) || input[pos] == '_'))
 			pos++;
 
 	else if (input[pos] == '"')
 	{
 		pos++;
 
-		while (Tokenizer::hasNext(input, pos) && input[pos] != '"')
+		while (hasNext(input, pos) && input[pos] != '"')
 			pos++;
 
-		if (Tokenizer::hasNext(input, pos))
+		if (hasNext(input, pos))
 			pos++;
 	}
 

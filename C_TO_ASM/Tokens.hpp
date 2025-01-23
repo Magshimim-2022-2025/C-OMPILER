@@ -160,7 +160,7 @@ class TokenTreeNode : public Token
 			this->i = ttn->i;
 			this->inFor = ttn->inFor;
 
-			for (TokenTreeNode* child : ttn->children)
+			for (const TokenTreeNode* child : ttn->children)
 				this->addChild(new TokenTreeNode(child));
 		}
 

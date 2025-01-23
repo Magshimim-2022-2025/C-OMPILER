@@ -7,16 +7,16 @@ std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 		if (tokens[i].is("\\n"))
 			continue;
 
-		tokens[i].generalType = Lexer::getTokenType(tokens[i].value);
+		tokens[i].generalType = getTokenType(tokens[i].value);
 
 		if (tokens[i].is(Value))
-			Lexer::handleValues(tokens, i);
+			handleValues(tokens, i);
 
 		if (tokens[i].is("for", "while", "if", "else", "else if"))
-			Lexer::handleShort(tokens, i);
+			handleShort(tokens, i);
 
 		if (i + 1 < tokens.size() && tokens[i].is("else") && tokens[i + 1].is("if"))
-			Lexer::handleElseIf(tokens, i);
+			handleElseIf(tokens, i);
 
 		if (tokens[i].is("++", "--"))
 		{
@@ -82,10 +82,10 @@ TokenType Lexer::getTokenType(const std::string& value)
 	if (Helper::vectorFind(comparisonOperators, value))
 		return Comparison;
 
-	if (Helper::stringContains(value, '"') || Lexer::isInt(value) || Lexer::isFloat(value) || Lexer::isBool(value))
+	if (Helper::stringContains(value, '"') || isInt(value) || isFloat(value) || isBool(value))
 		return Value;
 
-	if (Lexer::isIdentifier(value))
+	if (isIdentifier(value))
 		return Variable;
 
 	return Unknown;
@@ -113,7 +113,7 @@ bool Lexer::isKeyword(const std::string &value)
 
 bool Lexer::isInt(std::string value)
 {
-	return !value.empty() && std::ranges::all_of(value, ::isdigit);
+	return !value.empty() && std::ranges::all_of(value, isdigit);
 }
 
 bool Lexer::isFloat(const std::string &value)
@@ -141,10 +141,10 @@ void Lexer::handleValues(std::deque<Token>& tokens, const size_t i)
 	if (Helper::stringContains(tokens[i].value, '"'))
 		tokens[i].type = String;
 
-	else if (Lexer::isInt(tokens[i].value))
+	else if (isInt(tokens[i].value))
 		tokens[i].type = Int;
 
-	else if (Lexer::isFloat(tokens[i].value))
+	else if (isFloat(tokens[i].value))
 		tokens[i].type = Float;
 }
 

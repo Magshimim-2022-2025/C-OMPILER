@@ -22,16 +22,16 @@ VariableType ErrorFinderParser::findOperatorType(const TokenTreeNode* tempParent
 
 void ErrorFinderParser::findErrors(const TokenTreeNode* tempParent)
 {
-	for (TokenTreeNode* child : tempParent->children)
+	for (const TokenTreeNode* child : tempParent->children)
 	{
-		ErrorFinderParser::findErrors(child);
+		findErrors(child);
 
 		if (Helper::vectorFind(arithmeticOperators, child->value) || Helper::vectorFind(assignmentOperators, child->value) || Helper::vectorFind(comparisonOperators, child->value))
 		{
-			const VariableType type = ErrorFinderParser::findOperatorType(child);
+			const VariableType type = findOperatorType(child);
 
 			if (type != UnknownType)
-				ErrorFinderParser::findAssignmentErrors(child, type);
+				findAssignmentErrors(child, type);
 		}
 	}
 }
@@ -41,10 +41,10 @@ void ErrorFinderParser::findAssignmentErrors(const TokenTreeNode* currentParent,
 	if (currentParent == nullptr)
 		return;
 
-	TokenTreeNode* second = currentParent->children[1];
+	const TokenTreeNode* second = currentParent->children[1];
 
 	if (Helper::vectorFind(arithmeticOperators, second->value) || Helper::vectorFind(assignmentOperators, second->value) || Helper::vectorFind(comparisonOperators, second->value))
-		ErrorFinderParser::findAssignmentErrors(second, type);
+		findAssignmentErrors(second, type);
 }
 
 void ErrorFinderParser::countParenthesis()
@@ -89,7 +89,7 @@ void ErrorFinderParser::countParenthesis()
 
 void ErrorFinderParser::checkParenthesis()
 {
-	ErrorFinderParser::countParenthesis();
+	countParenthesis();
 
 	if (Parser::parentheses != 0)
 		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? ")" : "(") + " in your code!");

@@ -11,15 +11,15 @@ namespace Helper
 {
 	static std::string stringTrim(const std::string& str)
 	{
-		size_t first = str.find_first_not_of(" \t\n\r\f\v");
-		size_t last = str.find_last_not_of(" \t\n\r\f\v");
+		const size_t first = str.find_first_not_of(" \t\n\r\f\v");
+		const size_t last = str.find_last_not_of(" \t\n\r\f\v");
 		return (first == std::string::npos) ? "" : str.substr(first, last - first + 1);
 	}
 
 	static bool stringContains(const std::string& str, const char ch) { return str.find(ch) != std::string::npos; }
 
 	template <typename T>
-	static void vectorPrint(const std::deque<T> vec, bool newLine = false, const std::string& colour = "\033[0m")
+	static void vectorPrint(const std::deque<T> vec, const bool newLine = false, const std::string& colour = "\033[0m")
 	{
 		if (vec.empty())
 		{
@@ -31,8 +31,6 @@ namespace Helper
 
 		for (size_t i = 0; i < vec.size() - 1; i++)
 		{
-			
-
 			if (newLine)
 				std::cout << "\t" << vec[i] << std::endl;
 

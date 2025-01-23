@@ -26,7 +26,7 @@ std::string generateCode(TokenTreeNode *root);
 
 
 enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
-std::deque<Stages> options = { Stages::Input, Stages::PreProcessor, Stages::Tokenizer, Stages::Lexer, Stages::Parser, Stages::Synthesizer };
+std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Synthesizer };
 
 
 int main()
@@ -38,11 +38,11 @@ int main()
 
 	std::system("cls");
 	std::cout << std::filesystem::current_path().parent_path().string() << std::endl;
-	if (Helper::vectorFind(options, Stages::Input))
+	if (Helper::vectorFind(options, Input))
 		printOriginalFile(path);
 
 	const std::string& res = preprocess(path);
-	std::deque<Token> tokens = tokenize(res);
+	const std::deque<Token> tokens = tokenize(res);
 
 	lexicalAnalyze(tokens);
 	TokenTreeNode* root = parse();
@@ -67,9 +67,9 @@ void printOriginalFile(const std::string &path)
 
 std::string preprocess(const std::string& path)
 {
-	std::deque<std::string> res = Preprocessor::preparse(Helper::fileReaderLines(path));
+	const std::deque<std::string> res = Preprocessor::preparse(Helper::fileReaderLines(path));
 
-	if (Helper::vectorFind(options, Stages::PreProcessor))
+	if (Helper::vectorFind(options, PreProcessor))
 	{
 		std::cout << "\033[36mThe Preprocessor has generated: \033[0m" << std::endl;
 
@@ -91,7 +91,7 @@ std::deque<Token> tokenize(const std::string& res)
 {
 	std::deque<Token> tokens = Tokenizer::tokenize(res);
 
-	if (Helper::vectorFind(options, Stages::Tokenizer))
+	if (Helper::vectorFind(options, Tokenizer))
 	{
 		std::cout << "\033[36mThe Tokenizer has generated: \033[0m" << std::endl << std::endl;
 		Helper::vectorPrint(tokens);
@@ -105,7 +105,7 @@ void lexicalAnalyze(const std::deque<Token> &tokens)
 {
 	Globals::tokens = Lexer::lexicalAnalyze(tokens);
 
-	if (Helper::vectorFind(options, Stages::Lexer))
+	if (Helper::vectorFind(options, Lexer))
 	{
 		std::cout << "\033[36mThe Lexer has generated: \033[0m" << std::endl << std::endl;
 		Helper::vectorPrint(Globals::tokens);
@@ -117,7 +117,7 @@ TokenTreeNode* parse()
 {
 	TokenTreeNode * root = Parser::parse();
 
-	if (Helper::vectorFind(options, Stages::Parser))
+	if (Helper::vectorFind(options, Parser))
 	{
 		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
 
@@ -134,7 +134,7 @@ std::string generateCode(TokenTreeNode *root)
 {
 	std::string output = Synthesizer::synthesize(root);
 
-	if (Helper::vectorFind(options, Stages::Synthesizer))
+	if (Helper::vectorFind(options, Synthesizer))
 	{
 		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
 

@@ -31,9 +31,9 @@ class Synthesizer
 		static void generateOutput(TokenTreeNode* ttn);
 		static std::pair<size_t, bool> getVariableOffset(const std::string& varName);
 		static std::string getVariableOffsetStr(const std::string& varName);
-		static void addToBody(const std::string &name, const std::string &str) { Synthesizer::bodies[name] += str; }
+		static void addToBody(const std::string &name, const std::string &str) { bodies[name] += str; }
 		static void addToCurrentBody(const std::string &str);
-		static std::string getBodyName() { return "L" + std::to_string(++Synthesizer::bodyCount); }
+		static std::string getBodyName() { return "L" + std::to_string(++bodyCount); }
 		static std::string getTokenAsm(TokenTreeNode* ttn);
 		static std::string getOpposite(const TokenTreeNode* ttn);
 		static size_t getCurrentFunctionOffset(const TokenTreeNode* ttn);

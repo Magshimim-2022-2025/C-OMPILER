@@ -12,7 +12,7 @@ struct VariableInfo
 	VariableType type;
 	bool isArg;
 
-	explicit VariableInfo(const size_t offset = 0, const VariableType type = VariableType::UnknownType, const bool isArg = false) : offset(offset), type(type), isArg(isArg) {}
+	explicit VariableInfo(const size_t offset = 0, const VariableType type = UnknownType, const bool isArg = false) : offset(offset), type(type), isArg(isArg) {}
 };
 
 struct FunctionInfo
@@ -26,7 +26,7 @@ struct FunctionInfo
 	VariableType rType = Void;
 	TokenTreeNode* start;
 
-	FunctionInfo(const bool stage = true, const size_t line = 0, VariableType rType = UnknownType, TokenTreeNode* start = nullptr) : stage(stage), line(line), start(start) {}
+	explicit FunctionInfo(const bool stage = true, const size_t line = 0, VariableType rType = UnknownType, TokenTreeNode* start = nullptr) : stage(stage), line(line), start(start) {}
 
 	[[nodiscard]] bool hasVariable(const std::string& name) const
 	{

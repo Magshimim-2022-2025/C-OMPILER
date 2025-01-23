@@ -20,7 +20,7 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 			lines[i] = "";
 
 		for (const auto& [macroName, macroVal] : macros)
-			lines[i] = Preprocessor::replaceMacro(lines[i], macroName, macroVal);
+			lines[i] = replaceMacro(lines[i], macroName, macroVal);
 
 		if (!words.empty() && words[0] == "#define")
 		{
@@ -72,7 +72,7 @@ std::string Preprocessor::replaceMacro(std::string str, const std::string &name,
 	size_t pos = 0;
 	while ((pos = str.find(name, pos)) != std::string::npos)
 	{
-		if (Preprocessor::canBeMacro(str, pos))
+		if (canBeMacro(str, pos))
 			str.replace(pos, name.length(), value);
 
 		pos += name.length();
