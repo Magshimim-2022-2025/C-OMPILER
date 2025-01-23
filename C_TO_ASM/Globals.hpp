@@ -17,7 +17,7 @@ struct VariableInfo
 
 struct FunctionInfo
 {
-	size_t stage = 1;
+	bool stage = false;
 	size_t line = 0;
 	size_t currentOffset = 0;
 	std::deque<std::string> arguments;
@@ -26,7 +26,7 @@ struct FunctionInfo
 	VariableType rType = Void;
 	TokenTreeNode* start;
 
-	explicit FunctionInfo(size_t stage = 1, size_t line = 0, VariableType rType = Void, TokenTreeNode* start = nullptr);
+	FunctionInfo(const bool stage = true, const size_t line = 0, VariableType rType = UnknownType, TokenTreeNode* start = nullptr) : stage(stage), line(line), start(start) {}
 
 	[[nodiscard]] bool hasVariable(const std::string& name) const
 	{
@@ -39,9 +39,6 @@ struct FunctionInfo
 		return os;
 	}
 };
-
-
-inline FunctionInfo::FunctionInfo(const size_t stage, size_t line, VariableType rType, TokenTreeNode *start): stage(stage), rType(rType), start(start) {}
 
 
 class Globals

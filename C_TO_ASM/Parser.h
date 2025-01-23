@@ -52,9 +52,10 @@ class Parser
 
 		static void finalCorrections();
 
-		static void removeNoneVariablesArguments(const TokenTreeNode* currentParent);
+		static void removeNoneVariablesArguments();
 		static void correctMathPriorities(TokenTreeNode* currentParent);
 		static void correctParentheses(TokenTreeNode* currentParent);
+		static void fixVariablesNames(TokenTreeNode* currentParent, const std::string& target, const std::string& replace);
 		static void correctOperands(TokenTreeNode* currentParent);
 		static void correctAssignment(TokenTreeNode* currentParent);
 		static void correctOneChildCondition(TokenTreeNode* currentParent);

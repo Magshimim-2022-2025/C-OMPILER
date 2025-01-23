@@ -28,10 +28,10 @@ void ErrorFinderParser::findErrors(const TokenTreeNode* tempParent)
 
 		if (Helper::vectorFind(arithmeticOperators, child->value) || Helper::vectorFind(assignmentOperators, child->value) || Helper::vectorFind(comparisonOperators, child->value))
 		{
-			const VariableType generalType = ErrorFinderParser::findOperatorType(child);
+			const VariableType type = ErrorFinderParser::findOperatorType(child);
 
-			if (generalType != Unknown)
-				ErrorFinderParser::findAssignmentErrors(child, generalType);
+			if (type != UnknownType)
+				ErrorFinderParser::findAssignmentErrors(child, type);
 		}
 	}
 }
