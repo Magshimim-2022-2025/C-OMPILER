@@ -315,7 +315,7 @@ TokenTreeNode* Synthesizer::handleLoopFor(TokenTreeNode* ttn)
 
 	auto* term = new TokenTreeNode(ttn->children[1]);
 	ttn->addChild(term, static_cast<size_t>(1));
-	handleTermFor(term, name + "_LOOP");
+	handleTerm(term, name + "_LOOP");
 
 	for (TokenTreeNode* child : ttn->children[2]->children)
 		generateOutput(child);
@@ -323,7 +323,7 @@ TokenTreeNode* Synthesizer::handleLoopFor(TokenTreeNode* ttn)
 	for (TokenTreeNode* child : ttn->children[3]->children)
 		generateOutput(child);
 
-	handleTermFor(ttn->children[1], name + "_LOOP");
+	handleTerm(ttn->children[1], name + "_LOOP");
 
 	bodies.pushLastBack(name + "_LOOP_FINAL");
 
@@ -333,6 +333,20 @@ TokenTreeNode* Synthesizer::handleLoopFor(TokenTreeNode* ttn)
 
 TokenTreeNode* Synthesizer::handleLoopWhile(TokenTreeNode* ttn)
 {
+	const std::string name = getBodyName();
+
+	auto* term = new TokenTreeNode(ttn->children[0]);
+	ttn->addChild(term, static_cast<size_t>(1));
+	handleTerm(term, name + "_LOOP");
+
+	for (TokenTreeNode* child : ttn->children[1]->children)
+		generateOutput(child);
+
+	handleTerm(ttn->children[1], name + "_LOOP");
+
+	bodies.pushLastBack(name + "_LOOP_FINAL");
+
+	ttn->parent->deleteChild(ttn->i);
 	return nullptr;
 }
 
@@ -570,7 +584,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	return nullptr;
 }
 
-TokenTreeNode* Synthesizer::handleTermFor(TokenTreeNode* ttn, const std::string& targetName)
+TokenTreeNode* Synthesizer::handleTerm(TokenTreeNode* ttn, const std::string& targetName)
 {
 	if (ttn->is(Term) && !ttn->children.empty())
 	{

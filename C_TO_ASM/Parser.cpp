@@ -38,6 +38,9 @@ size_t Parser::generateAST(const size_t from, size_t to)
 	size_t i;
 	for (i = from; i < Globals::tokens.size() && i < to; i++)
 	{
+		if (currentParent == nullptr)
+			return i;
+
 		if (Helper::vectorFind({ Line_End, Close_Parentheses, Close_Body }, Globals::tokens[i].generalType) && currentParent->parent != nullptr && currentParent->parent->parent != nullptr && currentParent->parent->parent->is(Loop))
 			handleTwoChildCommands();
 
@@ -124,6 +127,9 @@ size_t Parser::generateAST(const size_t from, size_t to)
 				inFor = true;
 				handleFor(i);
 			}
+
+			else if (Globals::tokens[i].is("while"))
+				handleWhile(i);
 		}
 	}
 
@@ -483,8 +489,6 @@ void Parser::handleFor(size_t& i)
 		if (Globals::tokens[sem3].is(Close_Parentheses) && sem3 + 1 < Globals::tokens.size() && Globals::tokens[sem3 + 1].is(Open_Body))
 			break;
 
-	//sem3++;
-
 	TokenTreeNode* loop = currentParent;
 
 	auto* innitializer = new TokenTreeNode(Token("", currentParent->line, Innitializer), isArgs, inFor);
@@ -507,6 +511,24 @@ void Parser::handleFor(size_t& i)
 	currentParent = loop;
 
 	i = sem3;
+}
+
+void Parser::handleWhile(size_t& i)
+{
+	size_t end = 0;
+
+	for (end = i; end < Globals::tokens.size(); end++)
+		if (Globals::tokens[end].is(Close_Parentheses) && Globals::tokens[end + 1].is(Open_Body))
+			break;
+
+	TokenTreeNode* loop = currentParent;
+
+	auto* term = new TokenTreeNode(Token("", currentParent->line, Term), isArgs, inFor);
+	loop->addChild(term);
+	currentParent = term;
+
+	i = generateAST(i + 1, end);
+	currentParent = loop;
 }
 
 void Parser::finalCorrections()

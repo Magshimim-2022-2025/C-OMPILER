@@ -2,12 +2,17 @@
 
 int main(void)
 {
-    for (int i = 0; i < 5; i++)
+    int i = 0;
+    while (i < 5)
     {
-        for (int j = 0; j < i; j++)
+        int j = 0;
+        while (j < i)
         {
             return i * j;
+            j++;
         }
+
+        i++;
     }
     
     return 0;

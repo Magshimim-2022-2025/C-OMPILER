@@ -49,6 +49,7 @@ class Parser
 		static bool handleOperator(size_t& i);
 		static bool handleOperand(const size_t& i);
 		static void handleFor(size_t& i);
+		static void handleWhile(size_t& i);
 
 		static void finalCorrections();
 
@@ -61,4 +62,3 @@ class Parser
 		static void correctOneChildCondition(TokenTreeNode* currentParent);
 		static void changeValuesToBool(TokenTreeNode* currentParent);
 };
-
