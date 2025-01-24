@@ -81,7 +81,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 		case Close_Body:
 			if (ttn->parent->parent->is(Function_Definition) && ttn->parent->children.back() == ttn && ttn->parent->children.size() != 1 && !ttn->parent->children.at(ttn->i - 1)->is("return"))
 			{
-				addToCurrentBody("\tMOV ESP, EBP\n\tPOP EBP\n\tRET\n");
+				addToCurrentBody("\tMOV ESP, EBP\n\tPOP EBP\n\tRET\n\n");
 				bodies.popLastBack();
 			}
 
@@ -90,32 +90,9 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 		case Keyword:
 			if (ttn->is("return"))
 			{
-				if (bodies.hasCurrentBody())
-				{
-					const std::deque<std::string> words = Helper::wordsInString(bodies.lastBodyContent());
-
-					if (words.size() >= 2 && words[words.size() - 2] != "JMP")
-					{
-						res = "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
-						res += "\tMOV ESP, EBP\n\tPOP EBP\n\tRET\n";
-						addToCurrentBody(res);
-					}
-
-					else
-					{
-						res = "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
-						res += "\tMOV ESP, EBP\n\tPOP EBP\n\tRET\n";
-						addToCurrentBody(res);
-					}
-				}
-
-				else
-				{
-					res = "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
-					res += "\tMOV ESP, EBP\n\tPOP EBP\n\tRET\n";
-					addToCurrentBody(res);
-				}
-
+				res = "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
+				res += "\tMOV ESP, EBP\n\tPOP EBP\n\tRET\n\n";
+				addToCurrentBody(res);
 			}
 
 			break;
@@ -336,10 +313,9 @@ TokenTreeNode* Synthesizer::handleLoopFor(TokenTreeNode* ttn)
 	for (TokenTreeNode* child : ttn->children[0]->children)
 		generateOutput(child);
 
-	bodies.addToCurrentBody("\tJMP " + name + "_LOOP\n");
-	bodies.pushLastBack(name + "_LOOP");
-
-	handleTermFor(ttn->children[1]);
+	auto* term = new TokenTreeNode(ttn->children[1]);
+	ttn->addChild(term, static_cast<size_t>(1));
+	handleTermFor(term, name + "_LOOP");
 
 	for (TokenTreeNode* child : ttn->children[2]->children)
 		generateOutput(child);
@@ -347,13 +323,8 @@ TokenTreeNode* Synthesizer::handleLoopFor(TokenTreeNode* ttn)
 	for (TokenTreeNode* child : ttn->children[3]->children)
 		generateOutput(child);
 
-	//Synthesizer::addToCurrentBody("\tJMP " + name + "_LOOP\n\n");
-	//Synthesizer::bodies.pushLastBack(name + "_LOOP_FINAL");
+	handleTermFor(ttn->children[1], name + "_LOOP");
 
-	for (TokenTreeNode* child : ttn->children.back()->children)
-		generateOutput(child);
-
-	addToCurrentBody("\tJMP " + name + "_LOOP\n\n");
 	bodies.pushLastBack(name + "_LOOP_FINAL");
 
 	ttn->parent->deleteChild(ttn->i);
@@ -599,16 +570,18 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	return nullptr;
 }
 
-TokenTreeNode* Synthesizer::handleTermFor(TokenTreeNode* ttn)
+TokenTreeNode* Synthesizer::handleTermFor(TokenTreeNode* ttn, const std::string& targetName)
 {
 	if (ttn->is(Term) && !ttn->children.empty())
 	{
-		for (size_t i = 1; i < ttn->children.size(); i++)
-			generateOutput(ttn->children[i]);
+		for (TokenTreeNode* child : ttn->children[0]->children)
+			generateOutput(child);
 
-		const std::string name = bodies.lastBody();
+		std::string name = bodies.lastBody();
+		if (!targetName.empty())
+			name = targetName;
 
-		std::string str = "\tMOV EAX, " + getTokenAsm(ttn->children.back()) + "\n";
+		std::string str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
 		str += "\tCMP EAX, 0\n";
 		str += "\tJZ " + name + "_FINAL\n";
 		str += "\tJMP " + name + "\n\n";
@@ -616,22 +589,7 @@ TokenTreeNode* Synthesizer::handleTermFor(TokenTreeNode* ttn)
 		addToCurrentBody(str);
 		bodies.pushLastBack(name);
 
-		delete ttn->parent->children[0];
-		ttn->parent->children[0] = nullptr;
-
-		ttn->deleteChild(0);
-
-		for (TokenTreeNode* child : ttn->parent->children[3]->children)
-			generateOutput(child);
-
-		for (size_t j = 0; j < ttn->parent->children[3]->children.size(); j++)
-			ttn->parent->children[3]->deleteChild(j);
-
-		//Synthesizer::addToCurrentBody("\tJMP " + name + "_FINAL\n");
-		//Synthesizer::bodies.pushLastBack(name + "_FINAL");
-
-		const TokenTreeNode* temp = ttn;
-		temp->parent->deleteChild(temp->i);
+		ttn->parent->removeAndDelete(ttn->i);
 
 		return nullptr;
 	}

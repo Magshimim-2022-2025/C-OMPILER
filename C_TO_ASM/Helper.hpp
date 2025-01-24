@@ -47,7 +47,7 @@ namespace Helper
 	}
 
 	template <typename T>
-	static bool vectorFind(const std::deque<T> vec, T val, size_t i = 0)
+	static bool vectorFind(const std::deque<T> vec, const T val, const size_t i = 0)
 	{
 		return std::find(vec.begin() + i, vec.end(), val) != vec.end();
 	}

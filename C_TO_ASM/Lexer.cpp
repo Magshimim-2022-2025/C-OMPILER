@@ -3,7 +3,7 @@
 std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 {
 	for (size_t i = 0; i < tokens.size(); i++)
-		{
+	{
 		if (tokens[i].is("\\n"))
 			continue;
 
@@ -159,7 +159,6 @@ void Lexer::handleShort(std::deque<Token>& tokens, const size_t i)
 	size_t parentheses = 0;
 
 	size_t j = 0;
-
 	for (j = i + 1; j < tokens.size(); j++)
 	{
 		if (tokens[j].is("("))

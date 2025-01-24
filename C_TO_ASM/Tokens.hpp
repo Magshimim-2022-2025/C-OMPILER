@@ -19,13 +19,12 @@ static const std::deque<std::string> assignmentOperators = { "=", "+=", "-=", "*
 #pragma endregion
 
 
-// An enum which holds all possible token types as indexes.
 enum TokenType {
 	MathOP, BitOP, LogOP, Assignment, Value,
 	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
-	Innitializer, Term, Action, Loop, Condition, TempAssignments
+	Innitializer, Term, Action, Loop, Condition, TermAssignment
 };
 
 enum VariableType
@@ -38,7 +37,7 @@ static const std::map<TokenType, std::string> stringTypes = {
 	{Variable_Definition, "Variable Definition"}, {Variable, "Variable"}, {Function_Definition, "Function Definition"}, {Function_Call, "Function Call"},
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
-	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}, {TempAssignments, "Temp Assignments" }
+	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}, {TermAssignment, "Term Assignment"}
 };
 
 static const std::map<enum VariableType, std::string> variableStringTypes = {
@@ -91,7 +90,7 @@ struct Token
 	}
 
 	template <typename ... Args>
-	bool is(const std::string& first, const Args... args) const
+	[[nodiscard]] bool is(const std::string& first, const Args... args) const
 	{
 		return (this->value == first) || ((this->value == args) || ...);
 	}
@@ -134,7 +133,17 @@ class TokenTreeNode : public Token
 
 		explicit TokenTreeNode (const TokenTreeNode* ttn)
 		{
-			this->deepCopy(ttn);
+			this->value = ttn->value;
+			this->line = ttn->line;
+			this->generalType = ttn->generalType;
+			this->type = ttn->type;
+			this->isArgument = ttn->isArgument;
+			this->parent = ttn->parent;
+			this->i = ttn->i;
+			this->inFor = ttn->inFor;
+
+			for (const TokenTreeNode* child : ttn->children)
+				this->addChild(new TokenTreeNode(child));
 		}
 
 		/*
@@ -147,21 +156,6 @@ class TokenTreeNode : public Token
 				delete child;
 
 			this->children.clear();
-		}
-
-		void deepCopy(const TokenTreeNode* ttn)
-		{
-			this->value = ttn->value;
-			this->line = ttn->line;
-			this->generalType = ttn->generalType;
-			this->type = ttn->type;
-			this->isArgument = ttn->isArgument;
-			this->parent = ttn->parent;
-			this->i = ttn->i;
-			this->inFor = ttn->inFor;
-
-			for (const TokenTreeNode* child : ttn->children)
-				this->addChild(new TokenTreeNode(child));
 		}
 
 		bool operator==(const TokenTreeNode* ttn) const

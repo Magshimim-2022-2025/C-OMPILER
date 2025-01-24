@@ -644,22 +644,34 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 	for (TokenTreeNode* child : currentParent->children)
 		correctAssignment(child);
 
-	if (Helper::vectorFind({ Innitializer, Term, Action }, currentParent->generalType) && !currentParent->children.empty() && currentParent->children[0]->is(Assignment))
+	if (currentParent->is(Term))
+		std::cout << "";
+
+	if (currentParent->is(Innitializer, Term, Action) && !currentParent->children.empty() && currentParent->children[0]->is(Assignment))
 	{
 		Token tn(currentParent->children[0]->children[0]->value, currentParent->children[0]->children[0]->line, currentParent->children[0]->children[0]->generalType, currentParent->children[0]->children[0]->type);
 		tn.type = currentFunctionGetVariableType(tn.value);
 
-		TokenTreeNode* parent = currentParent->parent->children.front();
+		TokenTreeNode* parent = currentParent;
+		size_t i = 0;
+		if (parent->is(Term))
+		{
+			parent->addChild(new TokenTreeNode(Token("", parent->line, TermAssignment), isArgs, inFor), true);
+			parent = parent->children[0];
+			i = 1;
+		}
+
 		auto* child = new TokenTreeNode(tn, isArgs, inFor);
 
-		currentParent->addChild(new TokenTreeNode(currentParent->children[0]), true);
-		delete currentParent->children[0];
-		currentParent->removeChild(0);
+		parent->addChild(new TokenTreeNode(currentParent->children[i]), true);
+		currentParent->removeAndDelete(i);
 
-		currentParent->addChild(child, true);
+		currentParent->addChild(child);
+		root->printTree();
+		std::system("cls");
 	}
 
-	else if (currentParent->is(Assignment) && Helper::vectorFind({ LogOP, Comparison, MathOP, BitOP }, currentParent->children[1]->generalType))
+	else if (currentParent->is(Assignment) && currentParent->children[1]->is(LogOP, MathOP, BitOP, Comparison))
 	{
 		TokenTreeNode* temp = currentParent->children[1];
 
@@ -671,6 +683,9 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 
 				while (Helper::vectorFind({ Assignment, Comparison, LogOP, MathOP, BitOP, Condition }, parent->generalType) && !parent->parent->is(Open_Body) && !parent->parent->parent->is(Function_Definition))
 					parent = parent->parent;
+
+				if (parent->is(Term))
+					parent = parent->children[0];
 
 				const size_t index = parent->i;
 

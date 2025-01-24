@@ -53,6 +53,6 @@ class Synthesizer
 		static void handleOrAnd(TokenTreeNode* ttn, bool isAnd);
 		static void handleComparison(TokenTreeNode* ttn);
 		static TokenTreeNode * handleTermCondition(TokenTreeNode* ttn);
-		static TokenTreeNode * handleTermFor(TokenTreeNode* ttn);
+		static TokenTreeNode * handleTermFor(TokenTreeNode* ttn, const std::string& targetName);
 };
 

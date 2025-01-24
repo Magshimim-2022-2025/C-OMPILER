@@ -36,12 +36,12 @@ void ErrorFinderParser::findErrors(const TokenTreeNode* tempParent)
 	}
 }
 
-void ErrorFinderParser::findAssignmentErrors(const TokenTreeNode* currentParent, const VariableType type)
+void ErrorFinderParser::findAssignmentErrors(const TokenTreeNode* tempParent, const VariableType type)
 {
-	if (currentParent == nullptr)
+	if (tempParent == nullptr)
 		return;
 
-	const TokenTreeNode* second = currentParent->children[1];
+	const TokenTreeNode* second = tempParent->children[1];
 
 	if (Helper::vectorFind(arithmeticOperators, second->value) || Helper::vectorFind(assignmentOperators, second->value) || Helper::vectorFind(comparisonOperators, second->value))
 		findAssignmentErrors(second, type);
@@ -101,17 +101,17 @@ void ErrorFinderParser::checkParenthesis()
 		throw std::runtime_error("There is not enough " + std::string((Parser::brakets > 0) ? "]" : "[") + " in your code!");
 }
 
-void ErrorFinderParser::findOperatorErrors(const TokenTreeNode* currentParent)
+void ErrorFinderParser::findOperatorErrors(const TokenTreeNode* tempParent)
 {
-	if (currentParent->children[0]->is(Variable_Definition))
+	if (tempParent->children[0]->is(Variable_Definition))
 		return;
 
-	else if (currentParent->children[0]->is(Variable))
+	else if (tempParent->children[0]->is(Variable))
 	{
-		if (!Parser::currentFunctionHasVariable(currentParent->children[0]->value))
-			if (!Helper::vectorFind(Globals::errors, "Line " + std::to_string(currentParent->children[0]->line) + ": Couldn't find variable or function named: " + currentParent->children[0]->value))
-				Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->line) + ": Couldn't find variable or function named: " + currentParent->children[0]->value);
+		if (!Parser::currentFunctionHasVariable(tempParent->children[0]->value))
+			if (!Helper::vectorFind(Globals::errors, "Line " + std::to_string(tempParent->children[0]->line) + ": Couldn't find variable or function named: " + tempParent->children[0]->value))
+				Globals::errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Couldn't find variable or function named: " + tempParent->children[0]->value);
 	}
-	else if (!Helper::vectorFind({ Bool, Char, Int, Double, Float, Void, Struct, String }, currentParent->children[0]->type))
-		Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->line) + ": Assignment or mathematical functions must start with a value or a variable!");
+	else if (!Helper::vectorFind({ Bool, Char, Int, Double, Float, Void, Struct, String }, tempParent->children[0]->type))
+		Globals::errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Assignment or mathematical functions must start with a value or a variable!");
 }
