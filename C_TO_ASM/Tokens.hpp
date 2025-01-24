@@ -118,11 +118,11 @@ struct Token
 class TokenTreeNode : public Token
 {
 	public:
-		TokenTreeNode* parent{};
-		bool isArgument{};
-		bool inFor{};
-		size_t i{};
+		TokenTreeNode* parent;
 		std::deque<TokenTreeNode*> children;
+		bool isArgument;
+		bool inFor;
+		size_t i;
 
 		TokenTreeNode(const Token &token, const bool isArgument, const bool inFor) : parent(nullptr), isArgument(isArgument), inFor(inFor), i(0)
 		{

@@ -348,9 +348,6 @@ void Parser::handleCondition(size_t& i)
 	currentParent->addChild(child);
 	currentParent = child;
 
-	child = new TokenTreeNode(Token("", Globals::tokens[i].line, TempAssignments), isArgs, inFor);
-	currentParent->addChild(child);
-
 	child = new TokenTreeNode(Token("", Globals::tokens[i].line, Term), isArgs, inFor);
 	currentParent->addChild(child);
 	currentParent = child;
@@ -489,9 +486,6 @@ void Parser::handleFor(size_t& i)
 	//sem3++;
 
 	TokenTreeNode* loop = currentParent;
-
-	const auto tempAssignments = new TokenTreeNode(Token("", currentParent->line, TempAssignments), isArgs, inFor);
-	loop->addChild(tempAssignments);
 
 	auto* innitializer = new TokenTreeNode(Token("", currentParent->line, Innitializer), isArgs, inFor);
 	loop->addChild(innitializer);
@@ -658,11 +652,11 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 		TokenTreeNode* parent = currentParent->parent->children.front();
 		auto* child = new TokenTreeNode(tn, isArgs, inFor);
 
-		parent->addChild(new TokenTreeNode(currentParent->children[0]));
+		currentParent->addChild(new TokenTreeNode(currentParent->children[0]), true);
 		delete currentParent->children[0];
 		currentParent->removeChild(0);
 
-		currentParent->addChild(child);
+		currentParent->addChild(child, true);
 	}
 
 	else if (currentParent->is(Assignment) && Helper::vectorFind({ LogOP, Comparison, MathOP, BitOP }, currentParent->children[1]->generalType))
@@ -675,7 +669,7 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 			{
 				TokenTreeNode* parent = temp;
 
-				while (Helper::vectorFind({ Assignment, Comparison, LogOP, MathOP, BitOP, Loop, Term, Condition, Innitializer, Action }, parent->generalType) && !parent->parent->is(Open_Body) && !parent->parent->parent->is(Function_Definition))
+				while (Helper::vectorFind({ Assignment, Comparison, LogOP, MathOP, BitOP, Condition }, parent->generalType) && !parent->parent->is(Open_Body) && !parent->parent->parent->is(Function_Definition))
 					parent = parent->parent;
 
 				const size_t index = parent->i;
