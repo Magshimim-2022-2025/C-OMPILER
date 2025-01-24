@@ -528,8 +528,6 @@ TokenTreeNode* Synthesizer::handleLoopWhile(TokenTreeNode* ttn)
 	for (TokenTreeNode* child : ttn->children[1]->children)
 		generateOutput(child);
 
-	handleTerm(ttn->children[1], name + "_LOOP");
-
 	bodies.pushLastBack(name + "_LOOP_FINAL");
 
 	ttn->parent->deleteChild(ttn->i);

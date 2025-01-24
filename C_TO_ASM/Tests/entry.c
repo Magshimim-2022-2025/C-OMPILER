@@ -8,7 +8,7 @@ int main(void)
         do
         {
             i--;
-        } while(i < 5);
+        } while(i < 6);
         i++;
     } while(i < 5);
 
