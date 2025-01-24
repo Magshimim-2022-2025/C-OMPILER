@@ -68,6 +68,12 @@ size_t Parser::generateAST(const size_t from, size_t to)
 
 			if (Globals::tokens[i].is(Close_Body, Close_Bracket, Close_Parentheses))
 			{
+				bool flag1 = (Globals::tokens[i].is(Close_Body) && !currentParent->is(Open_Body));
+				bool flag2 = (Globals::tokens[i].is(Close_Bracket) && !currentParent->is(Open_Bracket));
+				bool flag3 = (Globals::tokens[i].is(Close_Parentheses) && !currentParent->is(Open_Parentheses));
+				bool flag4 = flag1 || flag2 || flag3;
+
+				root->printTree();
 				while ((Globals::tokens[i].is(Close_Body) && !currentParent->is(Open_Body) ||
 					Globals::tokens[i].is(Close_Bracket) && !currentParent->is(Open_Bracket) ||
 					Globals::tokens[i].is(Close_Parentheses) && !currentParent->is(Open_Parentheses)) &&
@@ -90,7 +96,7 @@ size_t Parser::generateAST(const size_t from, size_t to)
 			{
 				currentParent = currentParent->parent;
 
-				if (currentParent->is(Condition, Loop, LogOP, MathOP, BitOP, Function_Definition))
+				if (currentParent->is(Condition, Loop, LogOP, MathOP, BitOP))
 					currentParent = currentParent->parent;
 			}
 
@@ -112,6 +118,12 @@ size_t Parser::generateAST(const size_t from, size_t to)
 
 		else if (!Globals::tokens[i].is(Unknown))
 		{
+			if (Globals::tokens[i].is("do"))
+			{
+				handleDoWhile(i);
+				continue;
+			}
+
 			auto* child = new TokenTreeNode(Globals::tokens[i], isArgs, inFor);
 
 			currentParent->addChild(child);
@@ -529,6 +541,43 @@ void Parser::handleWhile(size_t& i)
 
 	i = generateAST(i + 1, end);
 	currentParent = loop;
+}
+
+void Parser::handleDoWhile(size_t& i)
+{
+	size_t bodies = 0;
+
+	size_t j = 0;
+	for (j = i + 1; j < Globals::tokens.size(); j++)
+	{
+		if (Globals::tokens[j].is(Open_Body))
+			bodies++;
+
+		else if (Globals::tokens[j].is(Close_Body))
+			bodies--;
+
+		if (bodies == 0)
+			break;
+	}
+
+	const size_t endBody = j;
+
+	j = 0;
+	for (j = endBody + 1; j < Globals::tokens.size(); j++)
+		if (Globals::tokens[j].is(Line_End))
+			break;
+
+	const size_t endWhile = j;
+
+	root->printTree();
+	const size_t end = generateAST(endBody + 1, endWhile);
+	TokenTreeNode* loop = currentParent;
+
+	i = generateAST(i + 1, endBody + 1);
+	i = end;
+	currentParent = loop;
+	loop->type = Do_While;
+
 }
 
 void Parser::finalCorrections()

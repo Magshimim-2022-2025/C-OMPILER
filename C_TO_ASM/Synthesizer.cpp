@@ -40,7 +40,13 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 				ttn = handleLoopFor(ttn);
 
 			else if (ttn->value == "while")
-				ttn = handleLoopWhile(ttn);
+			{
+				if (ttn->type == Do_While)
+					ttn = handleLoopDoWhile(ttn);
+
+				else
+					ttn = handleLoopWhile(ttn);
+			}
 			break;
 
 		case Assignment:
@@ -306,50 +312,6 @@ void Synthesizer::handleCall(TokenTreeNode* ttn)
 	addToCurrentBody(str);
 }
 
-TokenTreeNode* Synthesizer::handleLoopFor(TokenTreeNode* ttn)
-{
-	const std::string name = getBodyName();
-
-	for (TokenTreeNode* child : ttn->children[0]->children)
-		generateOutput(child);
-
-	auto* term = new TokenTreeNode(ttn->children[1]);
-	ttn->addChild(term, static_cast<size_t>(1));
-	handleTerm(term, name + "_LOOP");
-
-	for (TokenTreeNode* child : ttn->children[2]->children)
-		generateOutput(child);
-
-	for (TokenTreeNode* child : ttn->children[3]->children)
-		generateOutput(child);
-
-	handleTerm(ttn->children[1], name + "_LOOP");
-
-	bodies.pushLastBack(name + "_LOOP_FINAL");
-
-	ttn->parent->deleteChild(ttn->i);
-	return nullptr;
-}
-
-TokenTreeNode* Synthesizer::handleLoopWhile(TokenTreeNode* ttn)
-{
-	const std::string name = getBodyName();
-
-	auto* term = new TokenTreeNode(ttn->children[0]);
-	ttn->addChild(term, static_cast<size_t>(1));
-	handleTerm(term, name + "_LOOP");
-
-	for (TokenTreeNode* child : ttn->children[1]->children)
-		generateOutput(child);
-
-	handleTerm(ttn->children[1], name + "_LOOP");
-
-	bodies.pushLastBack(name + "_LOOP_FINAL");
-
-	ttn->parent->deleteChild(ttn->i);
-	return nullptr;
-}
-
 TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 {
 	if (ttn->children.size() != 2)
@@ -528,6 +490,68 @@ void Synthesizer::handleComparison(TokenTreeNode* ttn)
 	str += "\tMOVZX EAX, AL\n";
 	str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
 	addToCurrentBody(str);
+}
+
+TokenTreeNode* Synthesizer::handleLoopFor(TokenTreeNode* ttn)
+{
+	const std::string name = getBodyName();
+
+	for (TokenTreeNode* child : ttn->children[0]->children)
+		generateOutput(child);
+
+	auto* term = new TokenTreeNode(ttn->children[1]);
+	ttn->addChild(term, static_cast<size_t>(1));
+	handleTerm(term, name + "_LOOP");
+
+	for (TokenTreeNode* child : ttn->children[2]->children)
+		generateOutput(child);
+
+	for (TokenTreeNode* child : ttn->children[3]->children)
+		generateOutput(child);
+
+	handleTerm(ttn->children[1], name + "_LOOP");
+
+	bodies.pushLastBack(name + "_LOOP_FINAL");
+
+	ttn->parent->deleteChild(ttn->i);
+	return nullptr;
+}
+
+TokenTreeNode* Synthesizer::handleLoopWhile(TokenTreeNode* ttn)
+{
+	const std::string name = getBodyName();
+
+	auto* term = new TokenTreeNode(ttn->children[0]);
+	ttn->addChild(term, static_cast<size_t>(1));
+	handleTerm(term, name + "_LOOP");
+
+	for (TokenTreeNode* child : ttn->children[1]->children)
+		generateOutput(child);
+
+	handleTerm(ttn->children[1], name + "_LOOP");
+
+	bodies.pushLastBack(name + "_LOOP_FINAL");
+
+	ttn->parent->deleteChild(ttn->i);
+	return nullptr;
+}
+
+TokenTreeNode* Synthesizer::handleLoopDoWhile(TokenTreeNode* ttn)
+{
+	const std::string name = getBodyName();
+
+	bodies.addToCurrentBody("\tJMP " + name + "_LOOP");
+	bodies.pushLastBack(name + "_LOOP");
+
+	for (TokenTreeNode* child : ttn->children[1]->children)
+		generateOutput(child);
+
+	handleTerm(ttn->children[0], name + "_LOOP");
+
+	bodies.pushLastBack(name + "_LOOP_FINAL");
+
+	ttn->parent->deleteChild(ttn->i);
+	return nullptr;
 }
 
 TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)

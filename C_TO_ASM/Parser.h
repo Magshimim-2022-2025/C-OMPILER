@@ -50,6 +50,7 @@ class Parser
 		static bool handleOperand(const size_t& i);
 		static void handleFor(size_t& i);
 		static void handleWhile(size_t& i);
+		static void handleDoWhile(size_t& i);
 
 		static void finalCorrections();
 

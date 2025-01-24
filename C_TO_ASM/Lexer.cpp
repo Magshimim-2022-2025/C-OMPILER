@@ -12,8 +12,8 @@ std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 		if (tokens[i].is(Value))
 			handleValues(tokens, i);
 
-		if (tokens[i].is("for", "while", "if", "else", "else if"))
-			handleShort(tokens, i);
+		//if (tokens[i].is("for", "while", "if", "else", "else if"))
+			//handleShort(tokens, i);
 
 		if (i + 1 < tokens.size() && tokens[i].is("else") && tokens[i + 1].is("if"))
 			handleElseIf(tokens, i);

@@ -29,7 +29,7 @@ enum TokenType {
 
 enum VariableType
 {
-	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType
+	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType, Do_While
 };
 
 static const std::map<TokenType, std::string> stringTypes = {
@@ -37,7 +37,8 @@ static const std::map<TokenType, std::string> stringTypes = {
 	{Variable_Definition, "Variable Definition"}, {Variable, "Variable"}, {Function_Definition, "Function Definition"}, {Function_Call, "Function Call"},
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
-	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}, {TermAssignment, "Term Assignment"}
+	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"},
+	{TermAssignment, "Term Assignment"},
 };
 
 static const std::map<enum VariableType, std::string> variableStringTypes = {
@@ -45,7 +46,7 @@ static const std::map<enum VariableType, std::string> variableStringTypes = {
 	{Double, "Double"}, {Float, "Float"}, {Void, "Void"},
 	{Struct, "Struct"}, {String, "String"}, {Short, "Short"},
 	{Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
-	{UnknownType, "Unknown"}
+	{UnknownType, "Unknown"}, {Do_While, "Do While"}
 };
 
 static std::map<VariableType, size_t> typeByteSize = {
@@ -113,7 +114,6 @@ struct Token
 	}
 };
 
-// A class which represents a node in an AST tree of tokens.
 class TokenTreeNode : public Token
 {
 	public:
@@ -146,10 +146,6 @@ class TokenTreeNode : public Token
 				this->addChild(new TokenTreeNode(child));
 		}
 
-		/*
-			This function is the destructor of the AST tree's node.
-			It works recursively, therefor it will call to each child destructor, goes to infinity if needed.
-		*/
 		~TokenTreeNode()
 		{
 			for (const TokenTreeNode* child : this->children)
@@ -266,17 +262,11 @@ class TokenTreeNode : public Token
 			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->generalType) + "(" + this->value + ")";
 		}
 
-		// This function call to printTree function because of "this" limitations.
 		void printTree()
 		{
 			this->printTree(this);
 		}
 
-		/*
-			This function prints the AST tree recursively from the given node.
-			@param node - The node to begin the print from.
-			@param level - The current level. (adjustable accordingly to the first node).
-		*/
 		void printTree(const TokenTreeNode* node, const size_t level = 0)
 		{
 			if (node == nullptr)
