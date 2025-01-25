@@ -350,7 +350,7 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP - " + std::to_string(offset) + "]\n";
 
 		else
-			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP + " + std::to_string(-offset) + "]\n";
+			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP + " + std::to_string(0 - offset) + "]\n";
 
 		str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
 		addToCurrentBody(str);
@@ -538,7 +538,7 @@ TokenTreeNode* Synthesizer::handleLoopDoWhile(TokenTreeNode* ttn)
 {
 	const std::string name = getBodyName();
 
-	bodies.addToCurrentBody("\tJMP " + name + "_LOOP");
+	bodies.addToCurrentBody("\tJMP " + name + "_LOOP\n");
 	bodies.pushLastBack(name + "_LOOP");
 
 	for (TokenTreeNode* child : ttn->children[1]->children)

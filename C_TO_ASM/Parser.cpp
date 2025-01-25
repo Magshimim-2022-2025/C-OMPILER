@@ -38,6 +38,9 @@ size_t Parser::generateAST(const size_t from, size_t to)
 	size_t i;
 	for (i = from; i < Globals::tokens.size() && i < to; i++)
 	{
+		std::system("cls");
+		root->printTree();
+
 		if (currentParent == nullptr)
 			return i;
 
@@ -56,8 +59,11 @@ size_t Parser::generateAST(const size_t from, size_t to)
 		if (Globals::tokens[i].is(Line_End, Close_Body, Close_Parentheses) && wasKeyword)
 		{
 			wasKeyword = false;
-			currentParent = currentParent->parent;
+
+			if (!currentParent->is(Do_While))
+				currentParent = currentParent->parent;
 		}
+
 
 		if (currentParent == nullptr)
 			break;
@@ -68,12 +74,6 @@ size_t Parser::generateAST(const size_t from, size_t to)
 
 			if (Globals::tokens[i].is(Close_Body, Close_Bracket, Close_Parentheses))
 			{
-				bool flag1 = (Globals::tokens[i].is(Close_Body) && !currentParent->is(Open_Body));
-				bool flag2 = (Globals::tokens[i].is(Close_Bracket) && !currentParent->is(Open_Bracket));
-				bool flag3 = (Globals::tokens[i].is(Close_Parentheses) && !currentParent->is(Open_Parentheses));
-				bool flag4 = flag1 || flag2 || flag3;
-
-				root->printTree();
 				while ((Globals::tokens[i].is(Close_Body) && !currentParent->is(Open_Body) ||
 					Globals::tokens[i].is(Close_Bracket) && !currentParent->is(Open_Bracket) ||
 					Globals::tokens[i].is(Close_Parentheses) && !currentParent->is(Open_Parentheses)) &&
@@ -140,7 +140,7 @@ size_t Parser::generateAST(const size_t from, size_t to)
 				handleFor(i);
 			}
 
-			else if (Globals::tokens[i].is("while"))
+			else if (Globals::tokens[i].is("while") && !Globals::tokens[i].is(Do_While))
 				handleWhile(i);
 		}
 	}
@@ -507,19 +507,19 @@ void Parser::handleFor(size_t& i)
 	loop->addChild(innitializer);
 	currentParent = innitializer;
 
-	generateAST(i + 1, sem1);
+	generateAST(i + 1, sem1 + 1);
 
 	auto* term = new TokenTreeNode(Token("", currentParent->line, Term), isArgs, inFor);
 	loop->addChild(term);
 	currentParent = term;
 
-	generateAST(sem1, sem2);
+	generateAST(sem1 + 1, sem2 + 1);
 
 	auto* action = new TokenTreeNode(Token("", currentParent->line, Action), isArgs, inFor);
 	loop->addChild(action);
 	currentParent = action;
 
-	generateAST(sem2, sem3);
+	generateAST(sem2 + 1, sem3);
 	currentParent = loop;
 
 	i = sem3;
@@ -560,22 +560,42 @@ void Parser::handleDoWhile(size_t& i)
 			break;
 	}
 
+	if (bodies != 0)
+		throw std::runtime_error("Error: No end of body found");
+
 	const size_t endBody = j;
 
 	j = 0;
 	for (j = endBody + 1; j < Globals::tokens.size(); j++)
-		if (Globals::tokens[j].is(Line_End))
+		if (Globals::tokens[j].is(Line_End) && Globals::tokens[j - 1].is(Close_Parentheses))
 			break;
 
-	const size_t endWhile = j;
+	const size_t endWhile = j + 1;
 
-	root->printTree();
-	const size_t end = generateAST(endBody + 1, endWhile);
-	TokenTreeNode* loop = currentParent;
+	if (endWhile >= Globals::tokens.size())
+		throw std::runtime_error("Error: No match line end was found");
 
-	i = generateAST(i + 1, endBody + 1);
-	i = end;
+	Globals::tokens[endBody + 1].type = Do_While;
+	TokenTreeNode* loop = new TokenTreeNode(Token("while", Globals::tokens[endBody + 1].line, Loop, Do_While), isArgs, inFor);
+	currentParent->addChild(loop);
 	currentParent = loop;
+
+	loop->addChild(new TokenTreeNode(Token("", Globals::tokens[endBody + 1].line, Term), isArgs, inFor));
+	currentParent = loop->children.back();
+
+	const size_t end = generateAST(endBody + 2, endWhile);
+
+	std::fill(Globals::tokens.begin() + static_cast<long long>(endBody + 1), Globals::tokens.begin() + static_cast<long long>(endWhile), Token());
+
+	currentParent = loop;
+	const size_t from = i + 1;
+	i = generateAST(i + 1, endBody + 1);
+
+	if (from < endBody)
+		std::fill(Globals::tokens.begin() + static_cast<long long>(from), Globals::tokens.begin() + static_cast<long long>(endBody + 1), Token());
+
+	i = end;
+	currentParent = loop->parent;
 	loop->type = Do_While;
 
 }
@@ -599,6 +619,7 @@ void Parser::finalCorrections()
 			}
 		}
 	}
+
 	correctAssignment(root);
 }
 
@@ -633,7 +654,7 @@ void Parser::correctParentheses(TokenTreeNode* currentParent)
 	if (currentParent->is(Open_Parentheses))
 	{ const TokenTreeNode* open = currentParent;
 
-		if (open->is(Open_Parentheses) && open->children.back()->is(Close_Parentheses) && open->parent->is(Arguments))
+		if (open->is(Open_Parentheses) && !open->children.empty() && open->children.back()->is(Close_Parentheses) && open->parent->is(Arguments))
 		{
 			TokenTreeNode* parent = open->parent;
 			parent->children.pop_back();
@@ -738,8 +759,6 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 		currentParent->removeAndDelete(i);
 
 		currentParent->addChild(child);
-		root->printTree();
-		std::system("cls");
 	}
 
 	else if (currentParent->is(Assignment) && currentParent->children[1]->is(LogOP, MathOP, BitOP, Comparison))

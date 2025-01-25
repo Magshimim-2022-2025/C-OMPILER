@@ -3,14 +3,16 @@
 int main(void)
 {
     int i = 0;
-    do
+
+    for (;i < 5;)
     {
-        do
+        for (;i < 6;)
         {
             i--;
-        } while(i < 6);
+        }
+
         i++;
-    } while(i < 5);
+    }
 
     
     return 0;
