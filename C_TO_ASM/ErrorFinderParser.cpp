@@ -1,6 +1,7 @@
 #include "ErrorFinderParser.h"
+#include "Globals.hpp"
 
-VariableType ErrorFinderParser::findOprtatorType(TokenTreeNode* tempParent)
+VariableType ErrorFinderParser::findOperatorType(const TokenTreeNode* tempParent)
 {
 	if (tempParent->children[0]->is(Variable_Definition))
 		return tempParent->children[0]->type;
@@ -19,53 +20,40 @@ VariableType ErrorFinderParser::findOprtatorType(TokenTreeNode* tempParent)
 	return tempParent->children[0]->type;
 }
 
-void ErrorFinderParser::findErrors(TokenTreeNode* tempParent)
+void ErrorFinderParser::findErrors(const TokenTreeNode* tempParent)
 {
-	for (TokenTreeNode* child : tempParent->children)
+	for (const TokenTreeNode* child : tempParent->children)
 	{
-		ErrorFinderParser::findErrors(child);
+		findErrors(child);
 
 		if (Helper::vectorFind(arithmeticOperators, child->value) || Helper::vectorFind(assignmentOperators, child->value) || Helper::vectorFind(comparisonOperators, child->value))
 		{
-			VariableType generalType = ErrorFinderParser::findOprtatorType(child);
+			const VariableType type = findOperatorType(child);
 
-			if (generalType != Unknown)
-				ErrorFinderParser::findAssignmentErrors(child, generalType);
+			if (type != UnknownType)
+				findAssignmentErrors(child, type);
 		}
 	}
 }
 
-void ErrorFinderParser::findAssignmentErrors(TokenTreeNode* currentParent, VariableType type)
+void ErrorFinderParser::findAssignmentErrors(const TokenTreeNode* tempParent, const VariableType type)
 {
-	if (currentParent == nullptr)
+	if (tempParent == nullptr)
 		return;
 
-	TokenTreeNode* first = currentParent->children[0];
-	TokenTreeNode* second = currentParent->children[1];
-
-	TokenType firstTp = first->generalType, secondTp = second->generalType;
-	VariableType firstVTp = first->type, secondVTp = second->type;
-
-	if (firstTp == Variable_Definition)
-		firstVTp = strTypes.at(first->value.substr(0, first->value.find(' ')));
-
-	if (firstTp == Variable)
-		firstVTp = Parser::currentFunctionGetVariableType(first->value);
-
-	if (secondTp == Variable)
-		secondVTp = Parser::currentFunctionGetVariableType(second->value);
+	const TokenTreeNode* second = tempParent->children[1];
 
 	if (Helper::vectorFind(arithmeticOperators, second->value) || Helper::vectorFind(assignmentOperators, second->value) || Helper::vectorFind(comparisonOperators, second->value))
-		ErrorFinderParser::findAssignmentErrors(second, type);
+		findAssignmentErrors(second, type);
 }
 
-void ErrorFinderParser::countParenthesis(void)
+void ErrorFinderParser::countParenthesis()
 {
 	Parser::parentheses = 0;
 	Parser::curledParentheses = 0;
 	Parser::brakets = 0;
 
-	for (const Token& token : Globals::tokens)
+	for (const Token& token : Parser::tokens)
 	{
 		switch (token.generalType)
 		{
@@ -92,34 +80,38 @@ void ErrorFinderParser::countParenthesis(void)
 			case Close_Bracket:
 				Parser::brakets--;
 				break;
+
+			default:
+				break;
 		}
 	}
 }
 
-void ErrorFinderParser::checkParenthesis(void)
+void ErrorFinderParser::checkParenthesis()
 {
-	ErrorFinderParser::countParenthesis();
+	countParenthesis();
 
 	if (Parser::parentheses != 0)
 		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? ")" : "(") + " in your code!");
 
 	if (Parser::curledParentheses != 0)
-		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? "}" : "{") + " in your code!");
+		throw std::runtime_error("There is not enough " + std::string((Parser::curledParentheses > 0) ? "}" : "{") + " in your code!");
 
 	if (Parser::brakets != 0)
-		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? "]" : "[") + " in your code!");
+		throw std::runtime_error("There is not enough " + std::string((Parser::brakets > 0) ? "]" : "[") + " in your code!");
 }
 
-void ErrorFinderParser::findOperatorErrors(TokenTreeNode* currentParent)
+void ErrorFinderParser::findOperatorErrors(const TokenTreeNode* tempParent)
 {
-	if (currentParent->children[0]->is(Variable_Definition))
+	if (tempParent->children[0]->is(Variable_Definition))
 		return;
 
-	else if (currentParent->children[0]->is(Variable))
-		if (!Parser::currentFunctionHasVariable(currentParent->children[0]->value))
-			if (!Helper::vectorFind(Globals::errors, "Line " + std::to_string(currentParent->children[0]->line) + ": Couldn't find variable or function named: " + currentParent->children[0]->value))
-				Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->line) + ": Couldn't find variable or function named: " + currentParent->children[0]->value);
-
-	else if (!Helper::vectorFind({ Bool, Char, Int, Double, Float, Void, Struct, String }, currentParent->children[0]->type))
-		Globals::errors.push_back("Line " + std::to_string(currentParent->children[0]->line) + ": Assignment or mathematical functions must start with a value or a variable!");
+	else if (tempParent->children[0]->is(Variable))
+	{
+		if (!Parser::currentFunctionHasVariable(tempParent->children[0]->value))
+			if (!Helper::vectorFind(Globals::errors, "Line " + std::to_string(tempParent->children[0]->line) + ": Couldn't find variable or function named: " + tempParent->children[0]->value))
+				Globals::errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Couldn't find variable or function named: " + tempParent->children[0]->value);
+	}
+	else if (!Helper::vectorFind({ Bool, Char, Int, Double, Float, Void, Struct, String }, tempParent->children[0]->type))
+		Globals::errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Assignment or mathematical functions must start with a value or a variable!");
 }

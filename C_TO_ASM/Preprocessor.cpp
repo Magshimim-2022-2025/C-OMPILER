@@ -1,10 +1,9 @@
 #include "Preprocessor.h"
 
-#include <iostream>
 #include <deque>
 #include <fstream>
 #include <regex>
-#include <sstream>
+#include <string>
 
 static std::map<std::string, std::string> macros;
 
@@ -12,7 +11,6 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 {
 	std::deque<std::string> included;
 	std::string line;
-	bool isString = false;
 
 	for (size_t i = 0; i < lines.size(); ++i)
 	{
@@ -21,8 +19,8 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 		if (!words.empty() && words[0].starts_with("//"))
 			lines[i] = "";
 
-		for (const std::pair<std::string, std::string>& pair : macros)
-			lines[i] = Preprocessor::replaceMacro(lines[i], pair.first, pair.second);
+		for (const auto& [macroName, macroVal] : macros)
+			lines[i] = replaceMacro(lines[i], macroName, macroVal);
 
 		if (!words.empty() && words[0] == "#define")
 		{
@@ -51,8 +49,8 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 
 			file.close();
 
-			lines.erase(lines.begin() + i);
-			lines.insert(lines.begin() + i, included.begin(), included.end());
+			lines.erase(lines.begin() + static_cast<long long>(i));
+			lines.insert(lines.begin() + static_cast<long long>(i), included.begin(), included.end());
 
 			included.clear();
 
@@ -65,16 +63,16 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 
 bool Preprocessor::canBeMacro(const std::string& str, size_t pos)
 {
-	return (pos == 0 || pos - 1 >= 0 && !std::isalnum(str[pos - 1]) && str[pos - 1] != '_') &&
+	return (pos == 0 || pos - 1 < 0 && !std::isalnum(str[pos - 1]) && str[pos - 1] != '_') &&
 		(pos == str.size() - 1 || pos + 1 < str.size() && !std::isalnum(str[pos + 1]) && str[pos + 1] != '_');
 }
 
-std::string Preprocessor::replaceMacro(std::string str, std::string name, std::string value)
+std::string Preprocessor::replaceMacro(std::string str, const std::string &name, const std::string &value)
 {
 	size_t pos = 0;
 	while ((pos = str.find(name, pos)) != std::string::npos)
 	{
-		if (Preprocessor::canBeMacro(str, pos))
+		if (canBeMacro(str, pos))
 			str.replace(pos, name.length(), value);
 
 		pos += name.length();

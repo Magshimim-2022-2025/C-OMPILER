@@ -1,38 +1,36 @@
 #include "Lexer.h"
 
-std::deque<Token> Lexer::lexicalAnalize(std::deque<Token> tokens)
+std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 {
-	bool isCondition = false;
-	size_t parentheses = 0, counter = 0;
-
-	for (size_t i = 0; i < tokens.size(); i++) {
-		if (tokens[i] == "\\n")
+	for (size_t i = 0; i < tokens.size(); i++)
+	{
+		if (tokens[i].is("\\n"))
 			continue;
 
-		tokens[i].generalType = Lexer::getTokenType(tokens[i].value);
+		tokens[i].generalType = getTokenType(tokens[i].value);
 
-		if (tokens[i] == Value)
-			Lexer::handleValues(tokens, i);
+		if (tokens[i].is(Value))
+			handleValues(tokens, i);
 
-		if (Helper::vectorFind({ "for", "while", "if", "else if", "else" }, tokens[i].value))
-			Lexer::handleShort(tokens, i);
+		//if (tokens[i].is("for", "while", "if", "else", "else if"))
+			//handleShort(tokens, i);
 
-		if (i + 1 < tokens.size() && tokens[i] == "else" && tokens[i + 1] == "if")
-			Lexer::handleElseIf(tokens, i);
+		if (i + 1 < tokens.size() && tokens[i].is("else") && tokens[i + 1].is("if"))
+			handleElseIf(tokens, i);
 
-		if (Helper::vectorFind({ "++", "--" }, tokens[i].value))
+		if (tokens[i].is("++", "--"))
 		{
-			if (tokens[i - 1] == Variable)
+			if (tokens[i - 1].is(Variable))
 			{
-				if (tokens[i] == "++")
+				if (tokens[i].is("++"))
 					tokens[i].value = "+=";
 
-				else if (tokens[i] == "--")
+				else if (tokens[i].is("--"))
 					tokens[i].value = "-=";
 
 				tokens[i].generalType = Assignment;
 
-				tokens.insert(tokens.begin() + i + 1, Token("1", tokens[i].line, Value, tokens[i - 1].type));
+				tokens.insert(tokens.begin() + static_cast<long long>(i) + 1, Token("1", tokens[i].line, Value, tokens[i - 1].type));
 			}
 		}
 	}
@@ -40,7 +38,8 @@ std::deque<Token> Lexer::lexicalAnalize(std::deque<Token> tokens)
 	return tokens;
 }
 
-TokenType Lexer::getTokenType(const std::string& value) {
+TokenType Lexer::getTokenType(const std::string& value)
+{
 	if (value == ";")
 		return Line_End;
 
@@ -55,6 +54,12 @@ TokenType Lexer::getTokenType(const std::string& value) {
 
 	if (value == "}")
 		return Close_Body;
+
+	if (value == "?")
+		return Ternary_Condition;
+
+	if (value == ":")
+		return Ternary_Dividor;
 
 	if (Helper::vectorFind({ "while", "for" }, value))
 		return Loop;
@@ -83,10 +88,10 @@ TokenType Lexer::getTokenType(const std::string& value) {
 	if (Helper::vectorFind(comparisonOperators, value))
 		return Comparison;
 
-	if (Helper::stringContains(value, '"') || Lexer::isInt(value) || Lexer::isFloat(value) || Lexer::isBool(value))
+	if (Helper::stringContains(value, '"') || isInt(value) || isFloat(value) || isBool(value))
 		return Value;
 
-	if (Lexer::isIdentifier(value))
+	if (isIdentifier(value))
 		return Variable;
 
 	return Unknown;
@@ -102,71 +107,70 @@ bool Lexer::isIdentifier(std::string value)
 	return std::all_of(value.begin() + 1, value.end(), [](char c) { return std::isalnum(c) || c == '_'; });
 }
 
-bool Lexer::isType(std::string value)
+bool Lexer::isType(const std::string &value)
 {
 	return !value.empty() && Helper::vectorFind(types, value);
 }
 
-bool Lexer::isKeyword(std::string value)
+bool Lexer::isKeyword(const std::string &value)
 {
 	return !value.empty() && Helper::vectorFind(keywords, value);
 }
 
 bool Lexer::isInt(std::string value)
 {
-	return !value.empty() && std::all_of(value.begin(), value.end(), ::isdigit);
+	return !value.empty() && std::ranges::all_of(value, isdigit);
 }
 
-bool Lexer::isFloat(std::string value)
+bool Lexer::isFloat(const std::string &value)
 {
 	return !value.empty() && value.find('.') != std::string::npos && value.find_first_not_of("0123456789.-") == std::string::npos;
 }
 
-bool Lexer::isBool(std::string value)
+bool Lexer::isBool(const std::string &value)
 {
 	return Helper::vectorFind({ "true", "false" }, value);
 }
 
-bool Lexer::isCalculation(std::string value)
+bool Lexer::isCalculation(const std::string &value)
 {
 	return !value.empty() && (Helper::vectorFind(arithmeticOperators, value) || Helper::vectorFind(bitwiseOperators, value));
 }
 
-bool Lexer::isComparison(std::string value)
+bool Lexer::isComparison(const std::string &value)
 {
 	return !value.empty() && Helper::vectorFind(comparisonOperators, value);
 }
 
-void Lexer::handleValues(std::deque<Token>& tokens, size_t i)
+void Lexer::handleValues(std::deque<Token>& tokens, const size_t i)
 {
 	if (Helper::stringContains(tokens[i].value, '"'))
 		tokens[i].type = String;
 
-	else if (Lexer::isInt(tokens[i].value))
+	else if (isInt(tokens[i].value))
 		tokens[i].type = Int;
 
-	else if (Lexer::isFloat(tokens[i].value))
+	else if (isFloat(tokens[i].value))
 		tokens[i].type = Float;
 }
 
 void Lexer::handleElseIf(std::deque<Token>& tokens, size_t i)
 {
 	tokens[i].value = "else if";
-	tokens.erase(tokens.begin() + i + 1);
+	tokens.erase(tokens.begin() + static_cast<long long>(i) + 1);
 }
 
-void Lexer::handleShort(std::deque<Token>& tokens, size_t i)
+void Lexer::handleShort(std::deque<Token>& tokens, const size_t i)
 {
 	size_t parentheses = 0;
 
 	size_t j = 0;
-
 	for (j = i + 1; j < tokens.size(); j++)
 	{
-		if (tokens[j] == "(")
+		if (tokens[j].is("("))
 			parentheses++;
 
-		if (tokens[j] == ")")
+		if (tokens[j].is(")"))
 			parentheses--;
 
 		if (parentheses == 0)
@@ -175,20 +179,20 @@ void Lexer::handleShort(std::deque<Token>& tokens, size_t i)
 
 	if (j < tokens.size())
 	{
-		if (tokens[j + 1] != "{")
+		if (!tokens[j + 1].is("{"))
 		{
-			if (tokens[i] != "else")
-				tokens.insert(tokens.begin() + j + 1, Token("{", tokens[j].line, Open_Body));
+			if (!tokens[i].is("else"))
+				tokens.insert(tokens.begin() + static_cast<long long>(j) + 1, Token("{", tokens[j].line, Open_Body));
 
 			else
-				tokens.insert(tokens.begin() + j, Token("{", tokens[j].line, Open_Body));
+				tokens.insert(tokens.begin() + static_cast<long long>(j), Token("{", tokens[j].line, Open_Body));
 
 			for (j += 1; j < tokens.size(); j++)
-				if (tokens[j] == ";")
+				if (tokens[j].is(";"))
 					break;
 
 			if (j < tokens.size())
-				tokens.insert(tokens.begin() + j + 1, Token("}", tokens[j].line, Close_Body));
+				tokens.insert(tokens.begin() + static_cast<long long>(j) + 1, Token("}", tokens[j].line, Close_Body));
 		}
 	}
 }

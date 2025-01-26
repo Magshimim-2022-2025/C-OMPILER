@@ -5,46 +5,32 @@
 #include <string>
 #include <deque>
 #include <map>
+#include <utility>
 
 #pragma region Lists&Dictionaries
-//	A vector which holds all supported keywords.
-static const std::deque<std::string> keywords = { "alignas", "alignof", "break", "case", "const", "constexpr", "continue", "default", "do", "else", "extern", "for", "goto", "if", "inline", "nullptr", "register", "restrict", "return", "signed", "sizeof", "static", "static_assert", "struct", "switch", "thread_local", "typedef", "typeof", "typeof_unqual", "union", "usigned", "volatiole", "while" };
-
-//	A vector which holds all supported types.
+static const std::deque<std::string> keywords = { "alignas", "alignof", "break", "case", "const", "constexpr", "continue", "default", "do", "else", "extern", "for", "goto", "if", "inline", "nullptr", "register", "restrict", "return", "signed", "sizeof", "static", "static_assert", "struct", "switch", "thread_local", "typedef", "typeof", "typeof_unqual", "union", "usigned", "volatile", "while" };
 static const std::deque<std::string> types = { "bool", "char", "int", "long", "short", "double", "float", "struct", " ", "void", "enum" };
-
-//	A vector which holds all supported operators.
 static const std::deque<std::string> operators = { "+", "-", "*", "/", "%", "!", "&", "|", "^", "~", "<<", ">>", "++", "--" };
-
-//	A vector which holds all supported arthimetic operators (mathematics operators).
 static const std::deque<std::string> arithmeticOperators = { "+", "-", "*", "/", "%", "++", "--" };
-
-//	A vector which holds all supported comparison operators.
 static const std::deque<std::string> comparisonOperators = { "==", "!=", "<", ">", "<=", ">=" };
-
-//	A vector which holds all supported logical operators.
 static const std::deque<std::string> logicalOperators = { "&&", "||", "!" };
-
-//	A vector which holds all supported bitwise operatos.
 static const std::deque<std::string> bitwiseOperators = { "&", "|", "^", "~", "<<", ">>" };
-
-//	A vector which holds all supported Assignment operatos.
 static const std::deque<std::string> assignmentOperators = { "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=" };
 #pragma endregion
 
 
-// An enum which holds all possible token types as indexes.
-const enum TokenType {
+enum TokenType {
 	MathOP, BitOP, LogOP, Assignment, Value,
 	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
-	Innitializer, Term, Action, Loop, Condition, TempAssignments
+	Innitializer, Term, Action, Loop, Condition, TermAssignment,
+	Ternary_Condition, Ternary_Dividor
 };
 
-const enum VariableType
+enum VariableType
 {
-	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType
+	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType, Do_While
 };
 
 static const std::map<TokenType, std::string> stringTypes = {
@@ -52,7 +38,8 @@ static const std::map<TokenType, std::string> stringTypes = {
 	{Variable_Definition, "Variable Definition"}, {Variable, "Variable"}, {Function_Definition, "Function Definition"}, {Function_Call, "Function Call"},
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
-	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"}, {TempAssignments, "Temp Assignments" }
+	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"},
+	{TermAssignment, "Term Assignment"}, {Ternary_Condition, "Ternary Condition"}, {Ternary_Dividor, "Ternary Dividor"}
 };
 
 static const std::map<enum VariableType, std::string> variableStringTypes = {
@@ -60,7 +47,7 @@ static const std::map<enum VariableType, std::string> variableStringTypes = {
 	{Double, "Double"}, {Float, "Float"}, {Void, "Void"},
 	{Struct, "Struct"}, {String, "String"}, {Short, "Short"},
 	{Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
-	{UnknownType, "Unknown"}
+	{UnknownType, "Unknown"}, {Do_While, "Do While"}
 };
 
 static std::map<VariableType, size_t> typeByteSize = {
@@ -87,104 +74,61 @@ const std::map<std::string, VariableType> strTypes = {
 	{ "struct", Struct}
 };
 
-// A struct which represents the stracture of a token.
 struct Token
 {
-	std::string value = "";
+	std::string value;
 	size_t line = 0;
 	TokenType generalType = Unknown;
 	VariableType type = Void;
 	bool isReference = false;
 	bool isPointer = false;
-	/*
-		This function is the constructor of a token.
-		@param value - The new token's value.
-		@param type - The new token's type.
-	*/
-	Token (std::string value, size_t line, TokenType generalType = Unknown, VariableType type = Void) : value(value), line(line), generalType(generalType), type(type) {}
-	Token(void) : value(""), line(0), generalType(Unknown), type(Void) {}
 
-	bool operator== (const Token& token) const
+	Token (std::string value, const size_t line, const TokenType generalType = Unknown, const VariableType type = Void) : value(std::move(value)), line(line), generalType(generalType), type(type) {}
+	Token() = default;
+
+	template <typename ... Args>
+	[[nodiscard]] bool is(const std::string& first, const Args... args) const
 	{
-		return this->generalType == token.generalType && this->value == token.value && this->type == token.type;
+		return (this->value == first) || ((this->value == args) || ...);
 	}
 
-	bool operator==(const TokenType generalType) const
+	template <typename ... Args>
+	[[nodiscard]] bool is(const TokenType first, const Args... args) const
 	{
-		return this->generalType == generalType;
+		return (this->generalType == first) || ((this->generalType == args) || ...);
 	}
 
-	bool operator==(const std::string& str) const
+	template <typename ... Args>
+	bool is(const VariableType first, const Args... args) const
 	{
-		return this->value == str;
+		return (this->type == first) || ((this->type == args) || ...);
 	}
 
-	bool operator==(const char* str) const
-	{
-		return this->value == str;
-	}
-
-	/*
-		This function returns the token as string.
-		@return The token as string.
-	*/
 	friend std::ostream& operator<<(std::ostream& os, const Token& t)
 	{
 		return os << "{" << stringTypes.at(t.generalType) << ", " << t.value << "}";
 	}
 };
 
-// A class which represents a node in an AST tree of tokens.
 class TokenTreeNode : public Token
 {
 	public:
-		Token token;
 		TokenTreeNode* parent;
+		std::deque<TokenTreeNode*> children;
 		bool isArgument;
 		bool inFor;
 		size_t i;
-		std::deque<TokenTreeNode*> children;
 
-		/*
-			This function is the constructor of the AST tree's node.
-			@param type - The new node's token type.
-			@param value - The new node's token value.
-			@param isArgument - A flag which is true if is argument, else false.
-		*/
-		TokenTreeNode(Token token, bool isArgument, bool inFor) : parent(nullptr), isArgument(isArgument), inFor(inFor), i(0)
+		TokenTreeNode(const Token &token, const bool isArgument, const bool inFor) : parent(nullptr), isArgument(isArgument), inFor(inFor), i(0)
 		{
 			this->value = token.value;
 			this->line = token.line;
 			this->generalType = token.generalType;
 			this->type = token.type;
-			this->token = token;	// Just for debuging, viewing
 		}
 
-		/*
-			This function is the constructor of the AST tree's node.
-			@param ttn - The AST tree's node to copy from
-		*/
-		TokenTreeNode (TokenTreeNode* ttn)
+		explicit TokenTreeNode (const TokenTreeNode* ttn)
 		{
-			this->deepCopy(ttn);
-		}
-
-		/*
-			This function is the destructor of the AST tree's node.
-			It works recursively, therefor it will call to each child destructor, goes to infinity if needed.
-		*/
-		~TokenTreeNode(void)
-		{
-			for (TokenTreeNode* child : this->children)
-				delete child;
-
-			this->children.clear();
-		}
-
-		void deepCopy(const TokenTreeNode* ttn)
-		{
-			this->token = ttn->token;
-
 			this->value = ttn->value;
 			this->line = ttn->line;
 			this->generalType = ttn->generalType;
@@ -194,45 +138,28 @@ class TokenTreeNode : public Token
 			this->i = ttn->i;
 			this->inFor = ttn->inFor;
 
-			for (TokenTreeNode* child : ttn->children)
+			for (const TokenTreeNode* child : ttn->children)
 				this->addChild(new TokenTreeNode(child));
 		}
 
-		bool operator==(const TokenTreeNode* ttn)
+		~TokenTreeNode()
+		{
+			for (const TokenTreeNode* child : this->children)
+				delete child;
+
+			this->children.clear();
+		}
+
+		bool operator==(const TokenTreeNode* ttn) const
 		{
 			return this->i == ttn->i && this->inFor == ttn->inFor && this->isArgument == ttn->isArgument &&
 				this->line == ttn->line && this->type == ttn->type && this->generalType == ttn->generalType &&
 				this->value == ttn->value && this->parent == ttn->parent && this->children == ttn->children;
 		}
 		
-		bool operator==(const Token& token)
+		bool operator==(const Token& token) const
 		{
 			return this->value == token.value && this->generalType == token.generalType && this->type == token.type && this->line == token.line;
-		}
-
-		bool operator==(const TokenType& generalType)
-		{
-			return this->generalType == generalType;
-		}
-
-		bool operator == (const std::string& str)
-		{
-			return this->value == str;
-		}
-
-		bool is(const Token& token)
-		{
-			return this->value == token.value && this->generalType == token.generalType && this->type == token.type && this->line == token.line;
-		}
-
-		bool is(const TokenType& generalType)
-		{
-			return this->generalType == generalType;
-		}
-
-		bool is(const std::string& str)
-		{
-			return this->value == str;
 		}
 
 		void setToken(const Token& token)
@@ -243,19 +170,7 @@ class TokenTreeNode : public Token
 			this->type = token.type;
 		}
 
-		TokenTreeNode* operator[](size_t index)
-		{
-			if (index < this->children.size())
-				return this->children[index];
-
-			return nullptr;
-		}
-
-		/*
-			This function adds a child to the current node.
-			@param child - The new child.
-		*/
-		void addChild(TokenTreeNode* child, bool front = false)
+		void addChild(TokenTreeNode* child, const bool front = false)
 		{
 			if (child != nullptr && child->generalType != Line_End)
 			{
@@ -272,20 +187,20 @@ class TokenTreeNode : public Token
 			}
 		}
 
-		void addChild(TokenTreeNode* child, size_t i)
+		void addChild(TokenTreeNode* child, const size_t i)
 		{
 			if (child != nullptr && child->generalType != Line_End)
 			{
 				child->parent = this;
 
-				this->children.insert(this->children.begin() + i, child);
+				this->children.insert(this->children.begin() + static_cast<long long>(i), child);
 
 				for (size_t j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;
 			}
 		}
 
-		void setChild(TokenTreeNode* child, size_t i)
+		void setChild(TokenTreeNode* child, const size_t i)
 		{
 			if (child != nullptr && child->generalType != Line_End && i < this->children.size())
 			{
@@ -295,41 +210,40 @@ class TokenTreeNode : public Token
 			}
 		}
 
-		void removeChild(size_t i)
+		void removeChild(const size_t i)
 		{
-			this->children.erase(this->children.begin() + i);
+			this->children.erase(this->children.begin() + static_cast<long long>(i));
 
 			for (size_t j = 0; j < this->children.size(); j++)
 				if (this->children[j] != nullptr)
 					this->children[j]->i = j;
 		}
 
-		TokenTreeNode* removeAndDelete(size_t i)
+		TokenTreeNode* removeAndDelete(const size_t i)
 		{
-			TokenTreeNode* temp = this->children[i];
+			delete this->children[i];
 			this->removeChild(i);
-			delete temp;
 
 			return nullptr;
 		}
 
-		void deleteChild(int i)
+		void deleteChild(const size_t i)
 		{
 			delete this->children[i];
 			this->children[i] = nullptr;
 		}
 
-		bool inBody(void)
+		[[nodiscard]] bool inBody() const
 		{
 			return inBody(this);
 		}
 
-		static bool inBody(TokenTreeNode* ttn)
+		static bool inBody(const TokenTreeNode* ttn)
 		{
 			if (ttn == nullptr || ttn->parent == nullptr)
 				return false;
 
-			if (Helper::vectorFind({ Loop, Condition }, ttn->parent->generalType))
+			if (ttn->parent->is(Loop, Condition))
 				return true;
 
 			return inBody(ttn->parent);
@@ -339,23 +253,17 @@ class TokenTreeNode : public Token
 			This function returns the node as string.
 			@return The node as string.
 		*/
-		std::string ToString(void) const
+		[[nodiscard]] std::string ToString() const
 		{
 			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->generalType) + "(" + this->value + ")";
 		}
 
-		// This function call to printTree function because of "this" limitations.
-		void printTree(void)
+		void printTree()
 		{
 			this->printTree(this);
 		}
 
-		/*
-			This function prints the AST tree recursively from the given node.
-			@param node - The node to begin the print from.
-			@param level - The current level. (adjustable accordingly to the first node).
-		*/
-		void printTree(TokenTreeNode* node, size_t level = 0)
+		void printTree(const TokenTreeNode* node, const size_t level = 0)
 		{
 			if (node == nullptr)
 				return;
