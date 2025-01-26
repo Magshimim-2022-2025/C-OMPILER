@@ -320,6 +320,16 @@ void Parser::handleAssignment(size_t& i)
 	if (tokens[i + 1].is(Line_End))
 		i++;
 
+	for (size_t k = i + 1; k < tokens.size(); k++)
+	{
+		if (tokens[k].is(Ternary_Condition))
+		{
+			currentParent = currentParent->parent;
+			i--;
+			return;
+		}
+	}
+
 	currentParent = child;
 
 	if (Helper::vectorFind(assignmentOperators, currentParent->value, 1))
@@ -336,6 +346,7 @@ void Parser::handleAssignment(size_t& i)
 	}
 
 	currentParent = child->parent;
+	i--;
 
 }
 
@@ -434,17 +445,15 @@ void Parser::handleNormalTernary(size_t& i)
 
 	auto* temp = currentParent = new TokenTreeNode(Token(), false, false);
 	generateAST(i + 1, j);
-	auto* value1 = currentParent->children.back();
-	currentParent->removeChild(0);
 
-	std::system("cls");
-	temp->printTree();
+	auto* value1 = new TokenTreeNode(temp->children.back());
+	temp->removeChild(0);
 
+	currentParent = temp;
 	generateAST(j + 1, lineEnd);
-	auto* value2 = currentParent->children.back();
-	currentParent->removeChild(0);
 
-	//delete temp;
+	auto* value2 = new TokenTreeNode(temp->children.back());
+	temp->removeChild(0);
 
 	if (currentParent->is(Assignment))
 	{
@@ -452,6 +461,9 @@ void Parser::handleNormalTernary(size_t& i)
 	}
 
 	currentParent = lastParent;
+
+	auto* before = currentParent;
+	before->parent->removeChild(before->i);
 
 	while (currentParent->is(Assignment, Comparison, Condition, Loop, MathOP, LogOP, BitOP, Keyword))
 		currentParent = currentParent->parent;
@@ -470,12 +482,12 @@ void Parser::handleNormalTernary(size_t& i)
 	condition->addChild(body);
 	body->addChild(lastParent);
 	lastParent->addChild(value1);
-	currentParent->addChild(value1);
 	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body), isArgs, inFor));
 
 	currentParent = condition->parent;
 	condition = new TokenTreeNode(Token("else", condition->line, Condition), isArgs, inFor);
 	currentParent->addChild(condition);
+	
 
 	body = new TokenTreeNode(Token("{", body->line, Open_Body), isArgs, inFor);
 	condition->addChild(body);
@@ -483,6 +495,7 @@ void Parser::handleNormalTernary(size_t& i)
 	otherBody->addChild(value2);
 	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body), isArgs, inFor));
 	currentParent = condition->parent;
+	i = lineEnd;
 }
 
 void Parser::handleTernary(size_t& i)
