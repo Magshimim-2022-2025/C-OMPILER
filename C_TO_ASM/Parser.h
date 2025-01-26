@@ -43,6 +43,9 @@ class Parser
 		static void handleAssignment(size_t& i);
 		static void handleComparison(size_t& i);
 		static void handleCondition(size_t& i);
+		static void handleArgumentTernary(size_t i);
+		static void handleNormalTernary(size_t i);
+		static void handleTernary(size_t& i);
 		static bool handleParentheses(size_t& i);
 		static bool handleCall(size_t& i);
 		static void handleDecInc(size_t& i);

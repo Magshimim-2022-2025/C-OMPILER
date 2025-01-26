@@ -55,6 +55,12 @@ TokenType Lexer::getTokenType(const std::string& value)
 	if (value == "}")
 		return Close_Body;
 
+	if (value == "?")
+		return Ternary_Condition;
+
+	if (value == ":")
+		return Ternary_Dividor;
+
 	if (Helper::vectorFind({ "while", "for" }, value))
 		return Loop;
 

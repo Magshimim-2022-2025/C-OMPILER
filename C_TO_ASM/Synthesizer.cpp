@@ -85,7 +85,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 			break;
 
 		case Close_Body:
-			if (ttn->parent->parent->is(Function_Definition) && ttn->parent->children.back() == ttn && ttn->parent->children.size() != 1 && !ttn->parent->children.at(ttn->i - 1)->is("return"))
+			if (ttn->parent->parent != nullptr && ttn->parent->parent->is(Function_Definition) && ttn->parent->children.back() == ttn && ttn->parent->children.size() != 1 && !ttn->parent->children.at(ttn->i - 1)->is("return"))
 			{
 				addToCurrentBody("\tMOV ESP, EBP\n\tPOP EBP\n\tRET\n\n");
 				bodies.popLastBack();
@@ -555,11 +555,14 @@ TokenTreeNode* Synthesizer::handleLoopDoWhile(TokenTreeNode* ttn)
 TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 {
 	if (!ttn->is(Term) || ttn->children.empty())
-		return ttn;
+		throw std::runtime_error("The current Token must be a Term and with children!");
 
 	const std::string name = getBodyName();
 
-	std::string str = "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
+	for (auto* child : ttn->children[0]->children)
+		generateOutput(child);
+
+	std::string str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
 	str += "\tCMP EAX, 0\n";
 	str += "\tJNZ " + name + "\n";
 
@@ -573,16 +576,14 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	addToCurrentBody(str);
 	bodies.pushLastBack(name);
 
-	delete ttn->parent->children[0];
-	ttn->parent->children[0] = nullptr;
+	for (const auto* child : ttn->children)
+		ttn->deleteChild(child->i);
 
-	ttn->deleteChild(0);
-
-	for (TokenTreeNode* child : ttn->parent->children[2]->children)
+	for (TokenTreeNode* child : ttn->parent->children[1]->children)
 		generateOutput(child);
 
-	for (size_t j = 0; j < ttn->parent->children[2]->children.size(); j++)
-		ttn->parent->children[2]->removeAndDelete(j);
+	for (size_t j = 0; j < ttn->parent->children[1]->children.size(); j++)
+		ttn->parent->children[1]->removeAndDelete(j);
 
 
 	i = ttn->parent->i;
@@ -592,7 +593,11 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 		bodies.pushLastBack(name + "_ELSE");
 
 		generateOutput(ttn->parent->parent->children[i + 1]);
+
 		ttn->parent->parent->deleteChild(i + 1);
+
+		addToCurrentBody("\tJMP " + name + "_FINAL\n");
+		bodies.pushLastBack(name + "_FINAL");
 	}
 
 	else

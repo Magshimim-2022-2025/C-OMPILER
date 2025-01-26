@@ -24,7 +24,8 @@ enum TokenType {
 	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
-	Innitializer, Term, Action, Loop, Condition, TermAssignment
+	Innitializer, Term, Action, Loop, Condition, TermAssignment,
+	Ternary_Condition, Ternary_Dividor
 };
 
 enum VariableType
@@ -38,7 +39,7 @@ static const std::map<TokenType, std::string> stringTypes = {
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
 	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"},
-	{TermAssignment, "Term Assignment"},
+	{TermAssignment, "Term Assignment"}, {Ternary_Condition, "Ternary Condition"}, {Ternary_Dividor, "Ternary Dividor"}
 };
 
 static const std::map<enum VariableType, std::string> variableStringTypes = {
@@ -84,11 +85,6 @@ struct Token
 
 	Token (std::string value, const size_t line, const TokenType generalType = Unknown, const VariableType type = Void) : value(std::move(value)), line(line), generalType(generalType), type(type) {}
 	Token() = default;
-
-	bool operator== (const Token& token) const
-	{
-		return this->generalType == token.generalType && this->value == token.value && this->type == token.type;
-	}
 
 	template <typename ... Args>
 	[[nodiscard]] bool is(const std::string& first, const Args... args) const

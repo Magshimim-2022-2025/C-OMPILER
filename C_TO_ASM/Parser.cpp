@@ -38,9 +38,6 @@ size_t Parser::generateAST(const size_t from, size_t to)
 	size_t i;
 	for (i = from; i < Globals::tokens.size() && i < to; i++)
 	{
-		std::system("cls");
-		root->printTree();
-
 		if (currentParent == nullptr)
 			return i;
 
@@ -103,6 +100,9 @@ size_t Parser::generateAST(const size_t from, size_t to)
 			if (Globals::tokens[i].is(Close_Parentheses) && currentParent->is(Open_Parentheses) && currentParent->parent->is("for"))
 				inFor = false;
 		}
+
+		else if (Globals::tokens[i].is(Ternary_Condition))
+			handleTernary(i);
 
 		else if (handleDefinition(i) || handleCall(i) || handleOperand(i) || handleOperator(i))
 			continue;
@@ -362,28 +362,112 @@ void Parser::handleComparison(size_t& i)
 
 void Parser::handleCondition(size_t& i)
 {
-	auto* child = new TokenTreeNode(Globals::tokens[i], isArgs, inFor);
-	currentParent->addChild(child);
-	currentParent = child;
+	auto* condition = new TokenTreeNode(Globals::tokens[i], isArgs, inFor);
+	currentParent->addChild(condition);
+	currentParent = condition;
 
-	child = new TokenTreeNode(Token("", Globals::tokens[i].line, Term), isArgs, inFor);
-	currentParent->addChild(child);
-	currentParent = child;
+	if (Globals::tokens[i].is("else"))
+		return;
+
+	auto* term = new TokenTreeNode(Token("", Globals::tokens[i].line, Term), isArgs, inFor);
+	condition->addChild(term);
+	currentParent = term;
 
 	i += 1;
 
 	handleParentheses(i);
-	currentParent = child->parent;
+	currentParent = condition;
 	i--;
+}
 
-	if (Globals::tokens[i].is("else"))
-		child->addChild(new TokenTreeNode(Token("1", Globals::tokens[i].line, Value), isArgs, inFor));
+void Parser::handleArgumentTernary(size_t i)
+{
+
+}
+
+void Parser::handleNormalTernary(size_t i)
+{
+	size_t dividors = 0;
+	size_t j = 0;
+	for (j = i + 1; j < Globals::tokens.size(); j++)
+	{
+		if (Globals::tokens[j].is(Ternary_Condition))
+			dividors--;
+
+		if (Globals::tokens[j].is(Ternary_Dividor))
+			dividors++;
+
+		if (dividors == 1)
+			break;
+	}
+
+	if (j >= Globals::tokens.size())
+		throw std::runtime_error("Couldn't find ternary dividor which matches your code!");
+
+	size_t lineEnd = 0;
+	for (lineEnd = j; lineEnd < Globals::tokens.size(); lineEnd++)
+		if (Globals::tokens[lineEnd].is(Line_End))
+			break;
+
+	lineEnd++;
+
+	auto* lastParent = currentParent;
+	lastParent->parent->removeChild(lastParent->i);
+
+	while (currentParent->is(Assignment, Comparison, Condition, Loop, MathOP, LogOP, BitOP, Keyword))
+		currentParent = currentParent->parent;
+
+	auto* condition = new TokenTreeNode(Token("if", Globals::tokens[i].line, Condition), isArgs, inFor);
+	currentParent->addChild(condition, lastParent->i);
+	currentParent = condition;
+
+	auto* term = new TokenTreeNode(Token("", Globals::tokens[i].line, Term), isArgs, inFor);
+	condition->addChild(term);
+
+	auto* comparison = lastParent->children[0];
+	comparison->parent->removeChild(comparison->i);
+	term->addChild(comparison);
+
+	auto* otherBody = new TokenTreeNode(lastParent);
+
+	auto* body = new TokenTreeNode(Token("{", Globals::tokens[i].line, Open_Body), isArgs, inFor);
+	condition->addChild(body);
+	body->addChild(lastParent);
+	currentParent = lastParent;
+
+	i = generateAST(i + 1, j);
+	body->addChild(new TokenTreeNode(Token("}", Globals::tokens[i].line, Close_Body), isArgs, inFor));
+	
+	currentParent = condition->parent;
+	condition = new TokenTreeNode(Token("else", condition->line, Condition), isArgs, inFor);
+	currentParent->addChild(condition);
+
+	body = new TokenTreeNode(Token("{", body->line, Open_Body), isArgs, inFor);
+	condition->addChild(body);
+	body->addChild(otherBody);
+	currentParent = otherBody;
+
+	i = generateAST(j + 1, lineEnd) - 1;
+	body->addChild(new TokenTreeNode(Token("}", Globals::tokens[i].line, Close_Body), isArgs, inFor));
+}
+
+void Parser::handleTernary(size_t& i)
+{
+	if (!Globals::tokens[i].is(Ternary_Condition))
+		throw std::runtime_error("The current Token isn't a ternary condition symbol!");
+
+	if (currentParent->is(Function_Call))
+		handleArgumentTernary(i);
+
+	else
+		handleNormalTernary(i);
+
 }
 
 bool Parser::handleParentheses(size_t& i)
 {
-	if (Globals::tokens[i].is(Open_Parentheses))
-		return false;
+	if (!Globals::tokens[i].is(Open_Parentheses))
+		throw std::runtime_error("The current Token isn't a parentheses!");
 
 	size_t counter = 1;
 
@@ -602,6 +686,8 @@ void Parser::handleDoWhile(size_t& i)
 
 void Parser::finalCorrections()
 {
+	root->printTree();
+
 	removeNoneVariablesArguments();
 	correctParentheses(root);
 	correctOneChildCondition(root);
@@ -773,7 +859,7 @@ void Parser::correctAssignment(TokenTreeNode* currentParent)
 			{
 				TokenTreeNode* parent = temp;
 
-				while (Helper::vectorFind({ Assignment, Comparison, LogOP, MathOP, BitOP, Condition }, parent->generalType) && !parent->parent->is(Open_Body) && !parent->parent->parent->is(Function_Definition))
+				while (Helper::vectorFind({ Assignment, Comparison, LogOP, MathOP, BitOP }, parent->generalType) && !parent->parent->is(Open_Body) && !parent->parent->parent->is(Function_Definition))
 					parent = parent->parent;
 
 				if (parent->is(Term))
