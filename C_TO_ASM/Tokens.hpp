@@ -219,18 +219,18 @@ class TokenTreeNode : public Token
 					this->children[j]->i = j;
 		}
 
-		TokenTreeNode* removeAndDelete(const size_t i)
-		{
-			delete this->children[i];
-			this->removeChild(i);
-
-			return nullptr;
-		}
-
 		void deleteChild(const size_t i)
 		{
 			delete this->children[i];
 			this->children[i] = nullptr;
+		}
+
+		TokenTreeNode* removeAndDelete(const size_t i)
+		{
+			deleteChild(i);
+			this->removeChild(i);
+
+			return nullptr;
 		}
 
 		[[nodiscard]] bool inBody() const

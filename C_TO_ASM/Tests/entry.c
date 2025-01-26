@@ -2,14 +2,8 @@
 
 int main(void)
 {
-    for (int i = 0; i < 5; i++)
-    {
-        for (int j = 0; j < 6; j++)
-        {
-            return i * j;
-        }
-    }
-    
+    int i = 0;
 
+    int j = i > 5 ? i + 1 : 5;
     return 0;
 }
