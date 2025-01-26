@@ -3,21 +3,19 @@
 int main(void)
 {
     int i = 0;
-
-    if (i > 5)
+    int j = 0;
+    do
     {
-        return i;
-    }
+        j = 0;
 
-    else if (i == 5)
-    {
-        return 5;
-    }
-
-    else
-    {
-        return 4;
-    }
+        do
+        {
+            j++;
+        } while (j < 5);
+        
+        i++;
+    } while (i < 5);
+    
 
     return 0;
 }

@@ -38,6 +38,9 @@ size_t Parser::generateAST(const size_t from, size_t to)
 	size_t i;
 	for (i = from; i < Globals::tokens.size() && i < to; i++)
 	{
+		std::system("cls");
+		root->printTree();
+
 		if (currentParent == nullptr)
 			return i;
 
@@ -294,8 +297,17 @@ void Parser::handleArguments(size_t& i)
 
 void Parser::handleAssignment(size_t& i)
 {
+	if (!Globals::tokens[i].is(Assignment))
+		throw std::runtime_error("Must be an assignment!");
+
 	if (currentParent->children.empty())
-		return;
+		throw std::runtime_error("Assignment must be to a Variable!");
+
+	if (!currentParent->children.back()->is(Variable, Variable_Definition))
+	{
+		root->printTree();
+		throw std::runtime_error("Assignment must be to a Value, Variable or a Function Call return!");
+	}
 
 	TokenTreeNode* temp = currentParent->children.back();
 	currentParent->children.pop_back();
@@ -660,7 +672,7 @@ void Parser::handleDoWhile(size_t& i)
 		throw std::runtime_error("Error: No match line end was found");
 
 	Globals::tokens[endBody + 1].type = Do_While;
-	TokenTreeNode* loop = new TokenTreeNode(Token("while", Globals::tokens[endBody + 1].line, Loop, Do_While), isArgs, inFor);
+	auto* loop = new TokenTreeNode(Token("while", Globals::tokens[endBody + 1].line, Loop, Do_While), isArgs, inFor);
 	currentParent->addChild(loop);
 	currentParent = loop;
 
@@ -669,16 +681,16 @@ void Parser::handleDoWhile(size_t& i)
 
 	const size_t end = generateAST(endBody + 2, endWhile);
 
-	std::fill(Globals::tokens.begin() + static_cast<long long>(endBody + 1), Globals::tokens.begin() + static_cast<long long>(endWhile), Token());
+	//std::fill(Globals::tokens.begin() + static_cast<long long>(endBody + 1), Globals::tokens.begin() + static_cast<long long>(endWhile), Token());
 
 	currentParent = loop;
 	const size_t from = i + 1;
-	i = generateAST(i + 1, endBody + 1);
+	i = generateAST(from, endBody + 1);
 
 	if (from < endBody)
-		std::fill(Globals::tokens.begin() + static_cast<long long>(from), Globals::tokens.begin() + static_cast<long long>(endBody + 1), Token());
+		//std::fill(Globals::tokens.begin() + static_cast<long long>(from), Globals::tokens.begin() + static_cast<long long>(endBody + 1), Token());
 
-	i = end;
+	i = end - 1;
 	currentParent = loop->parent;
 	loop->type = Do_While;
 
