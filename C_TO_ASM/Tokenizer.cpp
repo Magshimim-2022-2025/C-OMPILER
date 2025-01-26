@@ -1,7 +1,7 @@
 #include "Tokenizer.h"
 #include "Globals.hpp"
 
-std::deque<Token> Tokenizer::tokenize(std::string input)
+std::deque<Token> Tokenizer::tokenize(const std::string& input)
 {
 	size_t pos = 0;
 	size_t line = 0;
@@ -15,15 +15,15 @@ std::deque<Token> Tokenizer::tokenize(std::string input)
 
 	std::deque<Token> tokens;
 
-	while (Tokenizer::hasNext(input, pos))
+	while (hasNext(input, pos))
 	{
-		std::string tkn = Tokenizer::getNextToken(input, pos);
+		std::string tkn = getNextToken(input, pos);
 
 		if (tkn == "\\n")
 			line++;
 
-		if (tkn != "" && tkn != "\\n")
-			tokens.push_back(Token(tkn, line));
+		if (!tkn.empty() && tkn != "\\n")
+			tokens.emplace_back(tkn, line);
 	}
 
 	std::deque<std::string> conditions = { "!", "<", ">", "=" };
@@ -33,7 +33,7 @@ std::deque<Token> Tokenizer::tokenize(std::string input)
 	{
 		Token curr = tokens[i];
 
-		if (i < tokens.size() - 1 && tokens[i + 1] == "=")
+		if (i < tokens.size() - 1 && tokens[i + 1].is("="))
 		{
 			if (Helper::vectorFind(conditions, tokens[i].value))
 			{
@@ -42,9 +42,9 @@ std::deque<Token> Tokenizer::tokenize(std::string input)
 			}
 		}
 
-		if (i + 1 < tokens.size() && tokens[i] == "else" && tokens[i + 1] == "if")
+		if (i + 1 < tokens.size() && tokens[i].is("else") && tokens[i + 1].is("if"))
 		{
-			tokens.erase(tokens.begin() + i + 1);
+			tokens.erase(tokens.begin() + static_cast<long long>(i) + 1);
 			curr.value = "else if";
 		}
 
@@ -54,15 +54,15 @@ std::deque<Token> Tokenizer::tokenize(std::string input)
 	return newTokens;
 }
 
-std::string Tokenizer::getNextToken(std::string input, size_t& pos)
+std::string Tokenizer::getNextToken(const std::string &input, size_t& pos)
 {
-	while (Tokenizer::hasNext(input, pos) && isspace(input[pos]) && input[pos] != '\n')
+	while (hasNext(input, pos) && isspace(input[pos]) && input[pos] != '\n')
 		pos++;
 
-	if (!Tokenizer::hasNext(input, pos))
+	if (!hasNext(input, pos))
 		return "";
 
-	size_t start = pos;
+	const size_t start = pos;
 
 	if (input[pos] == '\n') {
 		pos++;
@@ -84,17 +84,17 @@ std::string Tokenizer::getNextToken(std::string input, size_t& pos)
 	}
 
 	else if (isalnum(input[pos]))
-		while (Tokenizer::hasNext(input, pos) && (isalnum(input[pos]) || input[pos] == '_'))
+		while (hasNext(input, pos) && (isalnum(input[pos]) || input[pos] == '_'))
 			pos++;
 
 	else if (input[pos] == '"')
 	{
 		pos++;
 
-		while (Tokenizer::hasNext(input, pos) && input[pos] != '"')
+		while (hasNext(input, pos) && input[pos] != '"')
 			pos++;
 
-		if (Tokenizer::hasNext(input, pos))
+		if (hasNext(input, pos))
 			pos++;
 	}
 
