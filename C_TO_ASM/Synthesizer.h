@@ -51,10 +51,10 @@ class Synthesizer
 		static std::string handleMathOpFloat(TokenTreeNode* ttn);;
 		static void handleOrAnd(TokenTreeNode* ttn, bool isAnd);
 		static void handleComparison(TokenTreeNode* ttn);
-		static TokenTreeNode * handleLoopFor(TokenTreeNode* ttn);
-		static TokenTreeNode * handleLoopWhile(TokenTreeNode* ttn);
-		static TokenTreeNode * handleLoopDoWhile(TokenTreeNode* ttn);
-		static TokenTreeNode * handleTermCondition(TokenTreeNode* ttn);
-		static TokenTreeNode * handleTerm(TokenTreeNode* ttn, const std::string& targetName);
+		static TokenTreeNode* handleLoopFor(TokenTreeNode* ttn);
+		static TokenTreeNode* handleLoopWhile(TokenTreeNode* ttn);
+		static TokenTreeNode* handleLoopDoWhile(TokenTreeNode* ttn);
+		static TokenTreeNode* handleTermCondition(TokenTreeNode* ttn);
+		static void handleTermLoop(TokenTreeNode* ttn, const std::string& targetName);
 };
 

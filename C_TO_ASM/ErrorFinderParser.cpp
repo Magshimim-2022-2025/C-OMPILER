@@ -53,7 +53,7 @@ void ErrorFinderParser::countParenthesis()
 	Parser::curledParentheses = 0;
 	Parser::brakets = 0;
 
-	for (const Token& token : Globals::tokens)
+	for (const Token& token : Parser::tokens)
 	{
 		switch (token.generalType)
 		{

@@ -44,7 +44,6 @@ struct FunctionInfo
 class Globals
 {
 	public:
-		static std::deque<Token> tokens;
 		static std::deque<std::string> errors;
 		static std::map<std::string, FunctionInfo> functions;
 };

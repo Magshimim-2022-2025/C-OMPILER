@@ -15,6 +15,7 @@ class Parser
 		static size_t operandsCounter;
 
 		static std::string currentFunction;
+		static std::deque<Token> tokens;
 
 		static TokenTreeNode* root;
 		static TokenTreeNode* currentParent;
@@ -23,7 +24,7 @@ class Parser
 		friend class Synthesizer;
 
 	public:
-		static TokenTreeNode* parse();
+		static TokenTreeNode* parse(const std::deque<Token>& tokens);
 
 	private:
 		static size_t generateAST(size_t from = 0, size_t to = -1);

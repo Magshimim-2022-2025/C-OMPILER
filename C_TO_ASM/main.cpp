@@ -11,7 +11,6 @@
 #include <iomanip>
 #include <cmath>
 
-std::deque<Token> Globals::tokens;
 std::deque<std::string> Globals::errors;
 std::map<std::string, FunctionInfo> Globals::functions = { {"", FunctionInfo()}};
 
@@ -19,14 +18,15 @@ std::map<std::string, FunctionInfo> Globals::functions = { {"", FunctionInfo()}}
 void printOriginalFile(const std::string &path);
 std::string preprocess(const std::string& path);
 std::deque<Token> tokenize(const std::string& res);
-void lexicalAnalyze(const std::deque<Token> &tokens);
-TokenTreeNode* parse();
+void lexicalAnalyze(std::deque<Token>& tokens);
+TokenTreeNode* parse(std::deque<Token>& tokens);
 
 std::string generateCode(TokenTreeNode *root);
 
 
 enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
-std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Synthesizer };
+//std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Synthesizer };
+std::deque<Stages> options = {  Synthesizer };
 
 
 int main()
@@ -42,10 +42,10 @@ int main()
 		printOriginalFile(path);
 
 	const std::string& res = preprocess(path);
-	const std::deque<Token> tokens = tokenize(res);
+	std::deque<Token> tokens = tokenize(res);
 
 	lexicalAnalyze(tokens);
-	TokenTreeNode* root = parse();
+	TokenTreeNode* root = parse(tokens);
 
 	if (!Globals::errors.empty())
 	{
@@ -101,21 +101,21 @@ std::deque<Token> tokenize(const std::string& res)
 	return tokens;
 }
 
-void lexicalAnalyze(const std::deque<Token> &tokens)
+void lexicalAnalyze(std::deque<Token> &tokens)
 {
-	Globals::tokens = Lexer::lexicalAnalyze(tokens);
+	tokens = Lexer::lexicalAnalyze(tokens);
 
 	if (Helper::vectorFind(options, Lexer))
 	{
 		std::cout << "\033[36mThe Lexer has generated: \033[0m" << std::endl << std::endl;
-		Helper::vectorPrint(Globals::tokens);
+		Helper::vectorPrint(tokens);
 		std::cout << std::endl;
 	}
 }
 
-TokenTreeNode* parse()
+TokenTreeNode* parse(std::deque<Token>& tokens)
 {
-	TokenTreeNode * root = Parser::parse();
+	TokenTreeNode * root = Parser::parse(tokens);
 
 	if (Helper::vectorFind(options, Parser))
 	{

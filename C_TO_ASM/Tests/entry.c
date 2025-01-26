@@ -2,19 +2,13 @@
 
 int main(void)
 {
-    int i = 0;
-    int j = 0;
-    do
+    for (int i = 0; i < 5; i++)
     {
-        j = 0;
-
-        do
+        for (int j = 0; j < 6; j++)
         {
-            j++;
-        } while (j < 5);
-        
-        i++;
-    } while (i < 5);
+            return i * j;
+        }
+    }
     
 
     return 0;
