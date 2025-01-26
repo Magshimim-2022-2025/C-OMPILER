@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Tokens.hpp"
-#include "Globals.hpp"
 
 class Parser
 {
@@ -16,6 +15,7 @@ class Parser
 		static size_t operandsCounter;
 
 		static std::string currentFunction;
+		static std::deque<Token> tokens;
 
 		static TokenTreeNode* root;
 		static TokenTreeNode* currentParent;
@@ -24,41 +24,46 @@ class Parser
 		friend class Synthesizer;
 
 	public:
-		static TokenTreeNode* parse(void);
+		static TokenTreeNode* parse(const std::deque<Token>& tokens);
 
 	private:
 		static size_t generateAST(size_t from = 0, size_t to = -1);
 
-		static bool functionHasVariable(const std::string & fname, const std::string& vname);
-		static VariableType getVariableType(const std::string& fname, const std::string& vname);
-		static bool currentFunctionHasVariable(const std::string& vname);
-		static VariableType currentFunctionGetVariableType(const std::string& vname);
-		static void setVariableType(const std::string& fname, const std::string& vname, VariableType type, bool isArg);
-		static void currentFunctionSetVariableType(const std::string& vname, VariableType type, bool isArg);
-		static void removeVariable(const std::string& fname, const std::string& vname);
-		static void currentFunctionRemoveVariable(const std::string& vname);
+		static bool functionHasVariable(const std::string & funcName, const std::string& varName);
+		static VariableType getVariableType(const std::string& funcName, const std::string& varName);
+		static bool currentFunctionHasVariable(const std::string& varName);
+		static VariableType currentFunctionGetVariableType(const std::string& varName);
+		static void setVariableType(const std::string& funcName, const std::string& varName, VariableType type, bool isArg);
+		static void currentFunctionSetVariableType(const std::string& varName, VariableType type, bool isArg);
+		static void removeVariable(const std::string& funcName, const std::string& varName);
+		static void currentFunctionRemoveVariable(const std::string& varName);
 
-		static void handleTwoChildCommands(void);
+		static void handleTwoChildCommands();
 		static bool handleDefinition(size_t& i);
 		static void handleArguments(size_t& i);
 		static void handleAssignment(size_t& i);
 		static void handleComparison(size_t& i);
 		static void handleCondition(size_t& i);
+		static void handleArgumentTernary(size_t i);
+		static void handleNormalTernary(size_t i);
+		static void handleTernary(size_t& i);
 		static bool handleParentheses(size_t& i);
 		static bool handleCall(size_t& i);
 		static void handleDecInc(size_t& i);
 		static bool handleOperator(size_t& i);
-		static bool handleOperand(size_t& i);
+		static bool handleOperand(const size_t& i);
 		static void handleFor(size_t& i);
+		static void handleWhile(size_t& i);
+		static void handleDoWhile(size_t& i);
 
-		static void finalCorrections(void);
+		static void finalCorrections();
 
-		static void removeNoneVariablesArguments(TokenTreeNode* currentParent);
+		static void removeNoneVariablesArguments();
 		static void correctMathPriorities(TokenTreeNode* currentParent);
 		static void correctParentheses(TokenTreeNode* currentParent);
+		static void fixVariablesNames(TokenTreeNode* currentParent, const std::string& target, const std::string& replace);
 		static void correctOperands(TokenTreeNode* currentParent);
 		static void correctAssignment(TokenTreeNode* currentParent);
 		static void correctOneChildCondition(TokenTreeNode* currentParent);
 		static void changeValuesToBool(TokenTreeNode* currentParent);
 };
-

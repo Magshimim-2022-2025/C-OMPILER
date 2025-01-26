@@ -11,15 +11,15 @@ namespace Helper
 {
 	static std::string stringTrim(const std::string& str)
 	{
-		size_t first = str.find_first_not_of(" \t\n\r\f\v");
-		size_t last = str.find_last_not_of(" \t\n\r\f\v");
+		const size_t first = str.find_first_not_of(" \t\n\r\f\v");
+		const size_t last = str.find_last_not_of(" \t\n\r\f\v");
 		return (first == std::string::npos) ? "" : str.substr(first, last - first + 1);
 	}
 
 	static bool stringContains(const std::string& str, const char ch) { return str.find(ch) != std::string::npos; }
 
 	template <typename T>
-	static void vectorPrint(const std::deque<T> vec, bool newLine = false, std::string colour = "\033[0m")
+	static void vectorPrint(const std::deque<T> vec, const bool newLine = false, const std::string& colour = "\033[0m")
 	{
 		if (vec.empty())
 		{
@@ -31,8 +31,6 @@ namespace Helper
 
 		for (size_t i = 0; i < vec.size() - 1; i++)
 		{
-			
-
 			if (newLine)
 				std::cout << "\t" << vec[i] << std::endl;
 
@@ -49,7 +47,7 @@ namespace Helper
 	}
 
 	template <typename T>
-	static bool vectorFind(const std::deque<T> vec, T val, size_t i = 0)
+	static bool vectorFind(const std::deque<T> vec, const T val, const size_t i = 0)
 	{
 		return std::find(vec.begin() + i, vec.end(), val) != vec.end();
 	}
@@ -62,7 +60,7 @@ namespace Helper
 			throw std::runtime_error("Couldn't find file in " + path);
 
 		
-		std::string lines = "", line = "";
+		std::string lines, line;
 
 		while (std::getline(file, line))
 			lines += line + '\n';
@@ -80,7 +78,7 @@ namespace Helper
 			throw std::runtime_error("Couldn't find file in " + path);
 
 		std::deque<std::string> lines;
-		std::string line = "";
+		std::string line;
 
 		while (std::getline(file, line))
 			lines.push_back(line);
@@ -90,7 +88,7 @@ namespace Helper
 		return lines;
 	}
 
-	static std::deque<std::string> wordsInString(std::string str)
+	static std::deque<std::string> wordsInString(const std::string &str)
 	{
 		std::stringstream ss(str);
 		std::deque<std::string> words;
@@ -104,7 +102,7 @@ namespace Helper
 
 	static std::string wordsToString(const std::deque<std::string>& words)
 	{
-		std::string str = "";
+		std::string str;
 
 		for (const std::string& word : words)
 			str += word + " ";
