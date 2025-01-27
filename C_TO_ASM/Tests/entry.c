@@ -2,8 +2,9 @@
 
 int main(void)
 {
-    int i = 0;
-
-    int j = i > 5 ? i + 1 : 5;
+    int a = 5;
+    int b = 10;
+    int c = 15;
+    int result = a > b ? a > b : b > a;
     return 0;
 }

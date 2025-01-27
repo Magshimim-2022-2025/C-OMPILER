@@ -320,7 +320,7 @@ void Parser::handleAssignment(size_t& i)
 	if (tokens[i + 1].is(Line_End))
 		i++;
 
-	for (size_t k = i + 1; k < tokens.size(); k++)
+	for (size_t k = i + 1; k < j + 1; k++)
 	{
 		if (tokens[k].is(Ternary_Condition))
 		{
@@ -463,7 +463,8 @@ void Parser::handleNormalTernary(size_t& i)
 	currentParent = lastParent;
 
 	auto* before = currentParent;
-	before->parent->removeChild(before->i);
+	if (before->parent != nullptr)
+		before->parent->removeChild(before->i);
 
 	while (currentParent->is(Assignment, Comparison, Condition, Loop, MathOP, LogOP, BitOP, Keyword))
 		currentParent = currentParent->parent;
@@ -482,7 +483,6 @@ void Parser::handleNormalTernary(size_t& i)
 	condition->addChild(body);
 	body->addChild(lastParent);
 	lastParent->addChild(value1);
-	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body), isArgs, inFor));
 
 	currentParent = condition->parent;
 	condition = new TokenTreeNode(Token("else", condition->line, Condition), isArgs, inFor);
@@ -494,8 +494,9 @@ void Parser::handleNormalTernary(size_t& i)
 	body->addChild(otherBody);
 	otherBody->addChild(value2);
 	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body), isArgs, inFor));
-	currentParent = condition->parent;
+
 	i = lineEnd;
+	tokens.insert(tokens.begin() + static_cast<long long>(i), Token("}", tokens[i].line, Close_Body));
 }
 
 void Parser::handleTernary(size_t& i)
