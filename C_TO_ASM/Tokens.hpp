@@ -115,11 +115,9 @@ class TokenTreeNode : public Token
 	public:
 		TokenTreeNode* parent;
 		std::deque<TokenTreeNode*> children;
-		bool isArgument;
-		bool inFor;
 		size_t i;
 
-		TokenTreeNode(const Token &token, const bool isArgument, const bool inFor) : parent(nullptr), isArgument(isArgument), inFor(inFor), i(0)
+		TokenTreeNode(const Token &token) : parent(nullptr), i(0)
 		{
 			this->value = token.value;
 			this->line = token.line;
@@ -133,10 +131,8 @@ class TokenTreeNode : public Token
 			this->line = ttn->line;
 			this->generalType = ttn->generalType;
 			this->type = ttn->type;
-			this->isArgument = ttn->isArgument;
 			this->parent = ttn->parent;
 			this->i = ttn->i;
-			this->inFor = ttn->inFor;
 
 			for (const TokenTreeNode* child : ttn->children)
 				this->addChild(new TokenTreeNode(child));
@@ -152,9 +148,9 @@ class TokenTreeNode : public Token
 
 		bool operator==(const TokenTreeNode* ttn) const
 		{
-			return this->i == ttn->i && this->inFor == ttn->inFor && this->isArgument == ttn->isArgument &&
-				this->line == ttn->line && this->type == ttn->type && this->generalType == ttn->generalType &&
-				this->value == ttn->value && this->parent == ttn->parent && this->children == ttn->children;
+			return this->i == ttn->i && this->line == ttn->line && this->type == ttn->type
+				&& this->generalType == ttn->generalType && this->value == ttn->value
+				&& this->parent == ttn->parent && this->children == ttn->children;
 		}
 		
 		bool operator==(const Token& token) const
@@ -255,7 +251,7 @@ class TokenTreeNode : public Token
 		*/
 		[[nodiscard]] std::string ToString() const
 		{
-			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->generalType) + "(" + this->value + ")";
+			return std::to_string(this->generalType) + "(" + this->value + ")";
 		}
 
 		void printTree()

@@ -5,14 +5,7 @@
 class Parser
 {
 	private:
-		static bool isArgs;
-		static bool wasKeyword;
-		static bool inFor;
-		static size_t parentheses;
-		static size_t curledParentheses;
-		static size_t brakets;
 		static size_t tempVars;
-		static size_t operandsCounter;
 
 		static std::string currentFunction;
 		static std::deque<Token> tokens;
@@ -33,8 +26,8 @@ class Parser
 		static VariableType getVariableType(const std::string& funcName, const std::string& varName);
 		static bool currentFunctionHasVariable(const std::string& varName);
 		static VariableType currentFunctionGetVariableType(const std::string& varName);
-		static void setVariableType(const std::string& funcName, const std::string& varName, VariableType type, bool isArg);
-		static void currentFunctionSetVariableType(const std::string& varName, VariableType type, bool isArg);
+		static void setVariableType(const std::string& funcName, const std::string& varName, VariableType type);
+		static void currentFunctionSetVariableType(const std::string& varName, VariableType type);
 		static void removeVariable(const std::string& funcName, const std::string& varName);
 		static void currentFunctionRemoveVariable(const std::string& varName);
 

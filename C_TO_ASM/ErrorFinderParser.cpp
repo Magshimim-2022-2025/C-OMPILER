@@ -47,58 +47,51 @@ void ErrorFinderParser::findAssignmentErrors(const TokenTreeNode* tempParent, co
 		findAssignmentErrors(second, type);
 }
 
-void ErrorFinderParser::countParenthesis()
+void ErrorFinderParser::checkParenthesis()
 {
-	Parser::parentheses = 0;
-	Parser::curledParentheses = 0;
-	Parser::brakets = 0;
+	size_t parentheses = 0, curledParentheses = 0, brakets = 0;
 
 	for (const Token& token : Parser::tokens)
 	{
 		switch (token.generalType)
 		{
-			case Open_Body:
-				Parser::curledParentheses++;
-				break;
+		case Open_Body:
+			curledParentheses++;
+			break;
 
-			case Close_Body:
-				Parser::curledParentheses--;
-				break;
+		case Close_Body:
+			curledParentheses--;
+			break;
 
-			case Open_Parentheses:
-				Parser::parentheses++;
-				break;
+		case Open_Parentheses:
+			parentheses++;
+			break;
 
-			case Close_Parentheses:
-				Parser::parentheses--;
-				break;
+		case Close_Parentheses:
+			parentheses--;
+			break;
 
-			case Open_Bracket:
-				Parser::brakets++;
-				break;
+		case Open_Bracket:
+			brakets++;
+			break;
 
-			case Close_Bracket:
-				Parser::brakets--;
-				break;
+		case Close_Bracket:
+			brakets--;
+			break;
 
-			default:
-				break;
+		default:
+			break;
 		}
 	}
-}
 
-void ErrorFinderParser::checkParenthesis()
-{
-	countParenthesis();
+	if (parentheses != 0)
+		throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? ")" : "(") + " in your code!");
 
-	if (Parser::parentheses != 0)
-		throw std::runtime_error("There is not enough " + std::string((Parser::parentheses > 0) ? ")" : "(") + " in your code!");
+	if (curledParentheses != 0)
+		throw std::runtime_error("There is not enough " + std::string((curledParentheses > 0) ? "}" : "{") + " in your code!");
 
-	if (Parser::curledParentheses != 0)
-		throw std::runtime_error("There is not enough " + std::string((Parser::curledParentheses > 0) ? "}" : "{") + " in your code!");
-
-	if (Parser::brakets != 0)
-		throw std::runtime_error("There is not enough " + std::string((Parser::brakets > 0) ? "]" : "[") + " in your code!");
+	if (brakets != 0)
+		throw std::runtime_error("There is not enough " + std::string((brakets > 0) ? "]" : "[") + " in your code!");
 }
 
 void ErrorFinderParser::findOperatorErrors(const TokenTreeNode* tempParent)
