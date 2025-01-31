@@ -435,65 +435,47 @@ void Parser::handleNormalTernary(size_t& i)
 	lineEnd++;
 
 	auto* lastParent = currentParent;
-	//lastParent->parent->removeChild(lastParent->i);
 	auto* comparison = currentParent->children.back();
+
+	auto* temp = new TokenTreeNode(Token("?", tokens[i].line, Ternary_Condition));
+	currentParent->addChild(temp);
+	currentParent = temp;
+
+	temp = new TokenTreeNode(Token("", tokens[i].line, Term));
+	currentParent->addChild(temp);
+	currentParent = temp;
+
+	temp->addChild(new TokenTreeNode(Token("", tokens[i].line, TermAssignment)));
+
 	comparison->parent->removeChild(comparison->i);
 
-	auto* temp = currentParent = new TokenTreeNode(Token());
-	generateAST(i + 1, j);
+	temp->addChild(comparison);
 
-	auto* value1 = new TokenTreeNode(temp->children.back());
-	temp->removeChild(0);
+	currentParent = temp->parent;
 
+	temp = new TokenTreeNode(Token("{", tokens[i].line, Open_Body));
+	currentParent->addChild(temp);
 	currentParent = temp;
-	generateAST(j + 1, lineEnd);
 
+	generateAST(i + 1, j);
+	auto* value1 = new TokenTreeNode(temp->children.front());
+
+	currentParent = temp->parent;
+
+	generateAST(j + 1, lineEnd);
 	auto* value2 = new TokenTreeNode(temp->children.back());
-	temp->removeChild(0);
+
+	temp->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body)));
+
+	std::system("cls");
+	root->printTree();
 
 	if (currentParent->is(Assignment))
 	{
 		handleAssignmentTernary(i, value1, value2);
 	}
 
-	currentParent = lastParent;
-
-	auto* before = currentParent;
-	if (before->parent != nullptr)
-		before->parent->removeChild(before->i);
-
-	while (currentParent->is(Assignment, Comparison, Condition, Loop, MathOP, LogOP, BitOP, Keyword))
-		currentParent = currentParent->parent;
-
-	auto* condition = new TokenTreeNode(Token("if", tokens[i].line, Condition));
-	currentParent->addChild(condition, lastParent->i);
-	currentParent = condition;
-
-	auto* term = new TokenTreeNode(Token("", tokens[i].line, Term));
-	condition->addChild(term);
-	term->addChild(new TokenTreeNode(Token("", tokens[i].line, TermAssignment)));
-	term->addChild(comparison);
-
-	auto* otherBody = new TokenTreeNode(lastParent);
-
-	auto* body = new TokenTreeNode(Token("{", tokens[i].line, Open_Body));
-	condition->addChild(body);
-	body->addChild(lastParent);
-	lastParent->addChild(value1);
-
-	currentParent = condition->parent;
-	condition = new TokenTreeNode(Token("else", condition->line, Condition));
-	currentParent->addChild(condition);
-	
-
-	body = new TokenTreeNode(Token("{", body->line, Open_Body));
-	condition->addChild(body);
-	body->addChild(otherBody);
-	otherBody->addChild(value2);
-	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body)));
-
 	i = lineEnd;
-	tokens.insert(tokens.begin() + static_cast<long long>(i), Token("}", tokens[i].line, Close_Body));
 }
 
 void Parser::handleTernary(size_t& i)
