@@ -30,7 +30,7 @@ enum TokenType {
 
 enum VariableType
 {
-	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType, Do_While
+	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType, Do_While, Ternary
 };
 
 static const std::map<TokenType, std::string> stringTypes = {
@@ -47,7 +47,7 @@ static const std::map<enum VariableType, std::string> variableStringTypes = {
 	{Double, "Double"}, {Float, "Float"}, {Void, "Void"},
 	{Struct, "Struct"}, {String, "String"}, {Short, "Short"},
 	{Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
-	{UnknownType, "Unknown"}, {Do_While, "Do While"}
+	{UnknownType, "Unknown"}, {Do_While, "Do While"}, {Ternary, "Ternary"}
 };
 
 static std::map<VariableType, size_t> typeByteSize = {
@@ -208,6 +208,9 @@ class TokenTreeNode : public Token
 
 		void removeChild(const size_t i)
 		{
+			if (this->children[i] != nullptr)
+				this->children[i]->parent = nullptr;
+
 			this->children.erase(this->children.begin() + static_cast<long long>(i));
 
 			for (size_t j = 0; j < this->children.size(); j++)

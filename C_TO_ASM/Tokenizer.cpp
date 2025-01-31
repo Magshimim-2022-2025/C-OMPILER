@@ -48,6 +48,9 @@ std::deque<Token> Tokenizer::tokenize(const std::string& input)
 			curr.value = "else if";
 		}
 
+		if (tokens[i].is("?"))
+			handleTernary(tokens, i);
+
 		newTokens.push_back(curr);
 	}
 
@@ -102,4 +105,37 @@ std::string Tokenizer::getNextToken(const std::string &input, size_t& pos)
 		pos++;
 
 	return input.substr(start, pos - start);
+}
+
+void Tokenizer::handleTernary(std::deque<Token>& tokens, size_t i)
+{
+	size_t dividors = 0;
+
+	size_t j = 0;
+	for (j = i + 1; j < tokens.size(); j++)
+	{
+		if (tokens[j].is("?"))
+			dividors--;
+
+		if (tokens[j].is(":"))
+			dividors++;
+
+		if (dividors == 1)
+			break;
+	}
+
+	if (j >= tokens.size())
+		throw std::runtime_error("Couldn't find ternary dividor which matches your code!");
+
+	size_t lineEnd = 0;
+	for (lineEnd = j; lineEnd < tokens.size(); lineEnd++)
+		if (tokens[lineEnd].is(";"))
+			break;
+
+	lineEnd++;
+
+	tokens.insert(tokens.begin() + lineEnd - 1, Token(")", tokens[i].line, Close_Parentheses));
+	tokens.insert(tokens.begin() + j + 1, Token("(", tokens[i].line, Open_Parentheses));
+	tokens.insert(tokens.begin() + j, Token(")", tokens[i].line, Close_Parentheses));
+	tokens.insert(tokens.begin() + i + 1, Token("(", tokens[i].line, Open_Parentheses));
 }

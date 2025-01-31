@@ -401,10 +401,6 @@ void Parser::handleAssignmentTernary(size_t& i, TokenTreeNode* value1, TokenTree
 
 	if (currentParent->children.size() != 2)
 		throw std::runtime_error("Assignment Token must have 2 children!");
-
-
-	
-
 }
 
 void Parser::handleNormalTernary(size_t& i)
@@ -434,38 +430,45 @@ void Parser::handleNormalTernary(size_t& i)
 
 	lineEnd++;
 
-	auto* lastParent = currentParent;
-	auto* comparison = currentParent->children.back();
+	auto* lastParent = currentParent->parent;
+	auto* action = new TokenTreeNode(currentParent);
 
-	auto* temp = new TokenTreeNode(Token("?", tokens[i].line, Ternary_Condition));
-	currentParent->addChild(temp);
-	currentParent = temp;
-
-	temp = new TokenTreeNode(Token("", tokens[i].line, Term));
-	currentParent->addChild(temp);
-	currentParent = temp;
-
-	temp->addChild(new TokenTreeNode(Token("", tokens[i].line, TermAssignment)));
-
+	auto* comparison = new TokenTreeNode(currentParent->children.back());
 	comparison->parent->removeChild(comparison->i);
 
-	temp->addChild(comparison);
+	action->parent->removeAndDelete(action->i);
 
-	currentParent = temp->parent;
+	currentParent = lastParent;
+	TokenTreeNode* condition = nullptr;
 
-	temp = new TokenTreeNode(Token("{", tokens[i].line, Open_Body));
-	currentParent->addChild(temp);
-	currentParent = temp;
+	if (currentParent->is(Open_Body) && currentParent->parent->is(Ternary))
+	{
+		currentParent = currentParent->parent->parent;
+		condition = new TokenTreeNode(Token("else if", tokens[i].line, Condition, Ternary));
+	}
+
+	else
+		condition = new TokenTreeNode(Token("if", tokens[i].line, Condition, Ternary));
+
+	currentParent->addChild(condition);
+	currentParent = condition;
+
+	auto* term = new TokenTreeNode(Token("", tokens[i].line, Term));
+	currentParent->addChild(term);
+	term->addChild(new TokenTreeNode(Token("", tokens[i].line, TermAssignment)));
+	term->addChild(comparison);
+
+	auto* body = new TokenTreeNode(Token("{", tokens[i].line, Open_Body));
+	condition->addChild(body);
+	currentParent = body;
 
 	generateAST(i + 1, j);
-	auto* value1 = new TokenTreeNode(temp->children.front());
-
-	currentParent = temp->parent;
+	auto* value1 = new TokenTreeNode(body->children.back());
 
 	generateAST(j + 1, lineEnd);
-	auto* value2 = new TokenTreeNode(temp->children.back());
+	auto* value2 = new TokenTreeNode(body->children.back());
 
-	temp->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body)));
+	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body)));
 
 	std::system("cls");
 	root->printTree();
@@ -475,7 +478,8 @@ void Parser::handleNormalTernary(size_t& i)
 		handleAssignmentTernary(i, value1, value2);
 	}
 
-	i = lineEnd;
+	currentParent = lastParent;
+	i = lineEnd - 1;
 }
 
 void Parser::handleTernary(size_t& i)
@@ -488,7 +492,6 @@ void Parser::handleTernary(size_t& i)
 
 	else
 		handleNormalTernary(i);
-
 }
 
 bool Parser::handleParentheses(size_t& i)
@@ -786,14 +789,7 @@ void Parser::correctParentheses(TokenTreeNode* tempParent)
 		}
 
 		else if (open->children.size() == 1 && open->children.front()->is(Close_Parentheses) || open->children.empty())
-		{
-			const size_t i = tempParent->i;
-			TokenTreeNode* parent = tempParent->parent;
-
-			tempParent->parent->deleteChild(tempParent->i);
-
-			parent->removeChild(i);
-		}
+			tempParent->parent->removeAndDelete(tempParent->i);
 	}
 
 	else if (!tempParent->children.empty() && tempParent->children.back()->is(Close_Parentheses))
@@ -843,10 +839,10 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 	for (TokenTreeNode* child : tempParent->children)
 		correctAssignment(child);
 
-	if (!tempParent->is(Assignment) || tempParent->parent == nullptr)
+	if (tempParent == nullptr || !tempParent->is(Assignment) || tempParent->parent == nullptr)
 		return;
 
-	if (tempParent->parent->is(Assignment))
+	if (tempParent->parent->is(Assignment, LogOP, MathOP, BitOP))
 	{
 		auto* body = tempParent->parent->parent;
 		auto* before = tempParent->parent;
@@ -869,7 +865,7 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 		body->addChild(assignment, before->i);
 	}
 
-	if (tempParent->parent->is(Term))
+	else if (tempParent->parent->is(Term))
 	{
 		auto* assignment = tempParent;
 
@@ -880,7 +876,7 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 		assignment->parent->removeAndDelete(assignment->i);
 	}
 
-	if (tempParent->parent->is(Keyword))
+	else if (tempParent->parent->is(Keyword))
 	{
 		auto* assignment = tempParent;
 

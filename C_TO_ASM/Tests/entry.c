@@ -5,6 +5,8 @@ int main(void)
     int a = 5;
     int b = 10;
     int c = 15;
-    return a > b ? a : b > c ? b : c;
+    int d = 20;
+
+    return a > b ? a : b > c ? b : c > d ? c : d && 1;
     return 0;
 }
