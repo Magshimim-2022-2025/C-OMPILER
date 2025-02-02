@@ -355,7 +355,7 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 
 		str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
 		addToCurrentBody(str);
-		ttn->removeChild(1);
+		ttn->removeAndDelete(1);
 
 		return nullptr;
 	}
@@ -463,7 +463,7 @@ TokenTreeNode* Synthesizer::handleMath(TokenTreeNode* ttn)
 		handleBitwise(ttn);
 
 	str = "\tMOV " + getTokenAsm(ttn->children[0]) += ", EAX\n\n";
-	ttn->parent->deleteChild(ttn->i);
+	ttn->parent->removeAndDelete(ttn->i);
 	addToCurrentBody(str);
 
 	return nullptr;
@@ -523,7 +523,7 @@ TokenTreeNode* Synthesizer::handleLoopFor(TokenTreeNode* ttn)
 	addToCurrentBody("\tJMP " + name + "_LOOP\n");
 	bodies.pushLastBack(name + "_LOOP_FINAL");
 
-	ttn->parent->deleteChild(ttn->i);
+	ttn->parent->removeAndDelete(ttn->i);
 	return nullptr;
 }
 
@@ -545,7 +545,7 @@ TokenTreeNode* Synthesizer::handleLoopWhile(TokenTreeNode* ttn)
 	addToCurrentBody("\tJMP " + name + "_LOOP\n");
 	bodies.pushLastBack(name + "_LOOP_FINAL");
 
-	ttn->parent->deleteChild(ttn->i);
+	ttn->parent->removeAndDelete(ttn->i);
 	return nullptr;
 }
 
@@ -563,7 +563,7 @@ TokenTreeNode* Synthesizer::handleLoopDoWhile(TokenTreeNode* ttn)
 
 	bodies.pushLastBack(name + "_LOOP_FINAL");
 
-	ttn->parent->deleteChild(ttn->i);
+	ttn->parent->removeAndDelete(ttn->i);
 	return nullptr;
 }
 
@@ -595,7 +595,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	bodies.pushLastBack(name);
 
 	for (const auto* child : ttn->children)
-		ttn->deleteChild(child->i);
+		ttn->removeAndDelete(child->i);
 
 	for (TokenTreeNode* child : ttn->parent->children[1]->children)
 		generateOutput(child);
@@ -612,7 +612,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 
 		generateOutput(ttn->parent->parent->children[i + 1]);
 
-		ttn->parent->parent->deleteChild(i + 1);
+		ttn->parent->parent->removeAndDelete(i + 1);
 
 		addToCurrentBody("\tJMP " + name + "_FINAL\n");
 		bodies.pushLastBack(name + "_FINAL");
@@ -624,7 +624,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 		bodies.pushLastBack(name + "_FINAL");
 	}
 
-	ttn->parent->deleteChild(ttn->i);
+	ttn->parent->removeAndDelete(ttn->i);
 
 	return nullptr;
 }
