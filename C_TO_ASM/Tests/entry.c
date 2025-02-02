@@ -8,5 +8,4 @@ int main(void)
     int d = 20;
 
     return a > b ? a : b > c ? b : c > d ? c : d && 1;
-    return 0;
 }

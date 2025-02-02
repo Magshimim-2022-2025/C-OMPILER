@@ -125,7 +125,7 @@ class TokenTreeNode : public Token
 			this->type = token.type;
 		}
 
-		explicit TokenTreeNode (const TokenTreeNode* ttn)
+		explicit TokenTreeNode (const TokenTreeNode* ttn, const bool withChildren = true)
 		{
 			this->value = ttn->value;
 			this->line = ttn->line;
@@ -134,8 +134,9 @@ class TokenTreeNode : public Token
 			this->parent = ttn->parent;
 			this->i = ttn->i;
 
-			for (const TokenTreeNode* child : ttn->children)
-				this->addChild(new TokenTreeNode(child));
+			if (withChildren)
+				for (const TokenTreeNode* child : ttn->children)
+					this->addChild(new TokenTreeNode(child));
 		}
 
 		~TokenTreeNode()
@@ -198,6 +199,9 @@ class TokenTreeNode : public Token
 
 		void setChild(TokenTreeNode* child, const size_t i)
 		{
+			if (i >= this->children.size() && i >= 0)
+				throw std::runtime_error("Out of bounds!");
+
 			if (child != nullptr && child->generalType != Line_End && i < this->children.size())
 			{
 				child->parent = this;
@@ -206,27 +210,40 @@ class TokenTreeNode : public Token
 			}
 		}
 
-		void removeChild(const size_t i)
+		void removeChild(long long i)
 		{
-			if (this->children[i] != nullptr)
-				this->children[i]->parent = nullptr;
+			if (i >= this->children.size() && i >= 0)
+				throw std::runtime_error("Out of bounds!");
 
-			this->children.erase(this->children.begin() + static_cast<long long>(i));
+			if (i < 0)
+				i = this->children.size() + i;
+
+			this->children.erase(this->children.begin() + i);
 
 			for (size_t j = 0; j < this->children.size(); j++)
 				if (this->children[j] != nullptr)
 					this->children[j]->i = j;
 		}
 
-		void deleteChild(const size_t i)
+		void deleteChild(long long i)
 		{
+			if (i >= this->children.size() && i >= 0)
+				throw std::runtime_error("Out of bounds!");
+
+			if (i < 0)
+				i = this->children.size() + i;
+
 			delete this->children[i];
 			this->children[i] = nullptr;
+
+			for (size_t j = 0; j < this->children.size(); j++)
+				if (this->children[j] != nullptr)
+					this->children[j]->i = j;
 		}
 
-		TokenTreeNode* removeAndDelete(const size_t i)
+		TokenTreeNode* removeAndDelete(const long long i)
 		{
-			deleteChild(i);
+			this->deleteChild(i);
 			this->removeChild(i);
 
 			return nullptr;

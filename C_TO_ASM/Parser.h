@@ -12,6 +12,7 @@ class Parser
 
 		static TokenTreeNode* root;
 		static TokenTreeNode* currentParent;
+		static TokenTreeNode* currentAction;
 
 		friend class ErrorFinderParser;
 		friend class Synthesizer;
