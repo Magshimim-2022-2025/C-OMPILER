@@ -1,11 +1,10 @@
 #define A 1
 
-int main(void)
+int main()
 {
-    int a = 5;
-    int b = 10;
-    int c = 15;
-    int d = 20;
+    //return 1 > 2 ? 1 : 2 > 3 ? 2 : 3;
+    return 1 > 2 ? 1 > 3 ? 1 : 3 : 2;
 
-    return a > b ? a : b > c ? b : c > d ? c : d && 1;
 }
+
+

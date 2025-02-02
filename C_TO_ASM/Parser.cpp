@@ -38,6 +38,9 @@ size_t Parser::generateAST(const size_t from, size_t to)
 
 	for (i = from; i < tokens.size() && i < to; i++)
 	{
+		std::system("cls");
+		root->printTree();
+
 		if (currentParent == nullptr)
 			break;
 
@@ -78,6 +81,9 @@ size_t Parser::generateAST(const size_t from, size_t to)
 					!currentParent->is(Innitializer, Term, Action))
 				{
 					currentParent = currentParent->parent;
+
+					if (currentParent == nullptr)
+						throw std::runtime_error("This is nullptr!");
 				}
 
 				currentParent->addChild(child);
@@ -303,19 +309,16 @@ void Parser::handleAssignment(size_t& i)
 	if (tokens[j].is(Open_Body))
 		j--;
 
+	const size_t before = i + 1;
 	i = generateAST(i + 1, j + 1) - 1;
 
 	if (tokens[i + 1].is(Line_End))
 		i++;
 
-	for (size_t k = i + 1; k < j + 1; k++)
+	for (size_t k = before; k < j + 1; k++)
 	{
 		if (tokens[k].is(Ternary_Condition))
-		{
-			currentParent = currentParent->parent;
-			i--;
 			return;
-		}
 	}
 
 	currentParent = child;
@@ -419,7 +422,7 @@ void Parser::handleNormalTernary(size_t& i)
 
 	size_t lineEnd = 0;
 	for (lineEnd = j; lineEnd < tokens.size(); lineEnd++)
-		if (tokens[lineEnd].is(Line_End))
+		if (tokens[lineEnd].is(Line_End, Ternary_Dividor))
 			break;
 
 	lineEnd++;
@@ -429,8 +432,13 @@ void Parser::handleNormalTernary(size_t& i)
 		lastParent = currentParent->parent;
 
 	if (currentParent->is(Keyword, Assignment))
-		currentAction = new TokenTreeNode(currentParent, false);
+		currentAction = new TokenTreeNode(currentParent, currentParent->is(Assignment));
 
+	if (currentAction->is(Assignment))
+	{
+		for (size_t i = 1; i < currentAction->children.size(); i++)
+			currentAction->removeAndDelete(i);
+	}
 	auto* comparison = new TokenTreeNode(currentParent->children.back());
 	currentParent->removeAndDelete(currentParent->children.back()->i);
 
@@ -438,9 +446,7 @@ void Parser::handleNormalTernary(size_t& i)
 		currentParent->parent->removeAndDelete(currentParent->i);
 
 	currentParent = lastParent;
-	TokenTreeNode* condition = nullptr;
-
-	condition = new TokenTreeNode(Token("if", tokens[i].line, Condition, Ternary));
+	TokenTreeNode* condition = new TokenTreeNode(Token("if", tokens[i].line, Condition, Ternary));
 
 	currentParent->addChild(condition);
 	currentParent = condition;
@@ -456,6 +462,7 @@ void Parser::handleNormalTernary(size_t& i)
 
 	generateAST(i + 1, j);
 	auto* value1 = body->children.back();
+
 	if (value1->is(Value, Variable, Variable_Definition, Open_Parentheses, LogOP, BitOP, MathOP, Comparison, Assignment))
 	{
 		body->removeChild(-1);
@@ -463,7 +470,11 @@ void Parser::handleNormalTernary(size_t& i)
 		body->addChild(new TokenTreeNode(currentAction));
 		body->children.back()->addChild(value1);
 	}
+
 	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body)));
+
+	std::system("cls");
+	root->printTree();
 
 	currentParent = body->parent->parent;
 	
@@ -476,7 +487,11 @@ void Parser::handleNormalTernary(size_t& i)
 	currentParent = body;
 
 	generateAST(j + 1, lineEnd);
+	std::system("cls");
+	root->printTree();
+
 	auto* value2 = body->children.back();
+
 	if (value2->is(Value, Variable, Variable_Definition, Open_Parentheses, LogOP, BitOP, MathOP, Comparison, Assignment))
 	{
 		body->removeChild(-1);
