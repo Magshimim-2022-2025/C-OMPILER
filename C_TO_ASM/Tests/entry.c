@@ -1,6 +1,6 @@
 #define A 1
 
-int main(void)
+int main()
 {
     int arr[] = {10, 11, 12, 13, 14};
     int arr1[5];
@@ -21,3 +21,5 @@ int main(void)
 
     return 0;
 }
+
+
