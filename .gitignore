@@ -492,3 +492,4 @@ $RECYCLE.BIN/
 testing/
 test/
 includes.txt
+/cmake-build-debug
