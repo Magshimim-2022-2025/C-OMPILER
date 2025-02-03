@@ -75,7 +75,7 @@ size_t Parser::generateAST(const size_t from, size_t to)
 
 			if (tokens[i].is(Close_Body, Close_Bracket, Close_Parentheses))
 			{
-				while ((tokens[i].is(Close_Body) && !currentParent->is(Open_Body) ||
+				while (!currentParent->is(Ternary) && (tokens[i].is(Close_Body) && !currentParent->is(Open_Body) ||
 					tokens[i].is(Close_Bracket) && !currentParent->is(Open_Bracket) ||
 					tokens[i].is(Close_Parentheses) && !currentParent->is(Open_Parentheses)) &&
 					!currentParent->is(Innitializer, Term, Action))
@@ -421,9 +421,12 @@ void Parser::handleNormalTernary(size_t& i)
 		throw std::runtime_error("Couldn't find ternary dividor which matches your code!");
 
 	size_t lineEnd = 0;
-	for (lineEnd = j; lineEnd < tokens.size(); lineEnd++)
+	for (lineEnd = j + 1; lineEnd < tokens.size(); lineEnd++)
 		if (tokens[lineEnd].is(Line_End, Ternary_Dividor))
 			break;
+
+	if (tokens[lineEnd].is(Ternary_Dividor))
+		lineEnd--;
 
 	lineEnd++;
 
@@ -485,6 +488,9 @@ void Parser::handleNormalTernary(size_t& i)
 	body = new TokenTreeNode(Token("{", tokens[i].line, Open_Body));
 	condition->addChild(body);
 	currentParent = body;
+
+	std::system("cls");
+	root->printTree();
 
 	generateAST(j + 1, lineEnd);
 	std::system("cls");
