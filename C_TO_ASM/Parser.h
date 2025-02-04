@@ -38,9 +38,6 @@ class Parser
 		static void handleAssignment(size_t& i);
 		static void handleComparison(size_t& i);
 		static void handleCondition(size_t& i);
-		static void handleArgumentTernary(size_t& i);
-		static void handleAssignmentTernary(size_t& i, TokenTreeNode* value1, TokenTreeNode* value2);
-		static void handleNormalTernary(size_t& i);
 		static void handleTernary(size_t& i);
 		static bool handleParentheses(size_t& i);
 		static bool handleCall(size_t& i);
@@ -53,9 +50,9 @@ class Parser
 
 		static void finalCorrections();
 
-		static void removeNoneVariablesArguments();
 		static void correctMathPriorities(TokenTreeNode* currentParent);
 		static void correctParentheses(TokenTreeNode* currentParent);
+		static void removeNoneVariablesArguments();
 		static void fixVariablesNames(TokenTreeNode* currentParent, const std::string& target, const std::string& replace);
 		static void correctOperands(TokenTreeNode* currentParent);
 		static void correctAssignment(TokenTreeNode* currentParent);
