@@ -235,6 +235,10 @@ bool Parser::handleDefinition(size_t& i)
 
 	if (temp.is(Variable_Definition))
 	{
+		if(tokens[i+1].value == "*")
+		{
+			temp.isPointer = true;
+		}
 		temp.value = currentFunction + "$" + temp.value;
 		currentFunctionSetVariableType(temp.value, temp.type);
 	}
@@ -295,7 +299,7 @@ void Parser::handleAssignment(size_t& i)
 
 	TokenTreeNode* temp = currentParent->children.back();
 	currentParent->children.pop_back();
-
+	
 	auto* child = new TokenTreeNode(tokens[i]);
 	currentParent->addChild(child);
 	child->addChild(temp);

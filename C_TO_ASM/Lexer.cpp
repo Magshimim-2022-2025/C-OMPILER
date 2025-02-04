@@ -7,6 +7,13 @@ std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 		if (tokens[i].is("\\n"))
 			continue;
 
+		if (tokens[i].value == "*" && tokens[i-1].generalType == Type)
+		{
+			tokens[i+1].isPointer = true;
+			tokens[i].value = tokens[i].value.substr(0, tokens[i].value.size() - 1);
+			std::cout << "marked " << tokens[i + 1].value << "as pointer " << std::endl;
+		}
+		
 		tokens[i].generalType = getTokenType(tokens[i].value);
 
 		if (tokens[i].is(Value))
