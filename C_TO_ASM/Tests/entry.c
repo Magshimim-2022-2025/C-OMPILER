@@ -2,7 +2,7 @@
 
 int main()
 {
-    int a = temp(5);
+    int a = temp(2 > 1 ? 2 : 1);
     return 0;
 }
 

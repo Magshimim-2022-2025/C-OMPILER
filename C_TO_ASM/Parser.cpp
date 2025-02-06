@@ -389,6 +389,11 @@ void Parser::handleCondition(size_t& i)
 	i--;
 }
 
+void Parser::handleCallTernary(size_t& i, size_t j, size_t lineEnd)
+{
+
+}
+
 void Parser::handleTernary(size_t& i)
 {
 	size_t dividors = 0;
@@ -427,11 +432,20 @@ void Parser::handleTernary(size_t& i)
 
 	lineEnd++;
 
+	if (currentParent->is(Arguments) && currentParent->parent->is(Function_Call))
+	{
+		handleCallTernary(i, j, lineEnd);
+		return;
+	}
+
 	auto* lastParent = currentParent;
 	if (!currentParent->parent->is(Ternary))
 		lastParent = currentParent->parent;
 
-	if (currentParent->is(Keyword, Assignment))
+	if (lastParent->is(Arguments) && lastParent->parent->is(Function_Call))
+		lastParent = currentParent->parent->parent;
+
+	if (currentParent->is(Keyword, Assignment) || currentParent->is(Open_Parentheses) && currentParent->parent->is(Arguments))
 		currentAction = new TokenTreeNode(currentParent, currentParent->is(Assignment));
 
 	if (currentAction->is(Assignment))
@@ -501,9 +515,9 @@ void Parser::handleTernary(size_t& i)
 	i = lineEnd - 1;
 }
 
-bool Parser::handleParentheses(size_t& i)
+bool Parser::handleParentheses(size_t& i, bool hasOpen)
 {
-	if (!tokens[i].is(Open_Parentheses))
+	if (!tokens[i].is(Open_Parentheses) && hasOpen)
 		throw std::runtime_error("The current Token isn't a parentheses!");
 
 	size_t counter = 1;
@@ -520,6 +534,9 @@ bool Parser::handleParentheses(size_t& i)
 
 	if (counter != 0)
 		return false;
+
+	if (!hasOpen)
+		j--;
 
 	i = generateAST(i, j);
 
@@ -539,9 +556,9 @@ bool Parser::handleCall(size_t& i)
 	currentParent->addChild(child);
 	currentParent = child;
 
-	i++;
+	i += 2;
 
-	handleParentheses(i);
+	handleParentheses(i, false);
 
 	currentParent = child->parent->parent;
 
