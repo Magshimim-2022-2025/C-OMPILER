@@ -14,13 +14,11 @@ std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 			std::cout << "marked " << tokens[i + 1].value << "as pointer " << std::endl;
 			tokens.erase(tokens.begin() + i);
 		}
-		else if(tokens[i].value == "*" && tokens[i-1].generalType == Variable)
+		else if(tokens[i].value == "*" && getTokenType(tokens[i+1].value) == Variable)
 		{	
-			// TODO:
-			// add temp variable
-			// set it to be not a pointer
-			// its type should be the type of the pointer
-			// value should be <?>
+			tokens[i] = Token(tokens[i + 1].value, tokens[i].line, Variable, tokens[i + 1].type);
+			tokens.erase(tokens.begin() + i + 1);
+			std::cout << "replaced with non pointer variable";
 		}
 
 		
