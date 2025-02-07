@@ -10,36 +10,16 @@ _main:
 	and	esp, -16
 	sub	esp, 16
 	call	___main
-	fld		DWORD PTR LC0
-	fstp	DWORD PTR [esp+12]
-	fld		DWORD PTR LC1
-	fstp	DWORD PTR [esp+8]
-	mov		DWORD PTR [esp+4], 12
-	fld		DWORD PTR [esp+12]
-	fadd	DWORD PTR [esp+8]
-	fstp	DWORD PTR [esp+12]
-	fld		DWORD PTR [esp+8]
-	fmul	DWORD PTR [esp+12]
-	fstp	DWORD PTR [esp+8]
-	fld		DWORD PTR [esp+12]
-	fsub	DWORD PTR [esp+12]
-	fstp	DWORD PTR [esp+12]
-	fld		DWORD PTR [esp+8]
-	fmul	DWORD PTR [esp+12]
-	fstp	DWORD PTR [esp+8]
+	mov	DWORD PTR [esp+12], 0
+	mov	DWORD PTR [esp+8], 3
+	mov	DWORD PTR [esp+4], 0
+	mov	edx, DWORD PTR [esp+8]
+	mov	eax, DWORD PTR [esp+12]
+	mov	DWORD PTR [eax], edx
+	mov	eax, DWORD PTR [esp+12]
+	mov	eax, DWORD PTR [eax]
+	mov	DWORD PTR [esp+12], eax
 	mov	eax, 0
 	leave
 	ret
-	
-
-.section .rdata,"dr"
-
-.align 4
-LC0:
-.long	1096810496
-
-.align 4
-LC1:
-.long	1094713344
-
-.ident	"GCC: (MinGW.org GCC-6.3.0-1) 6.3.0"
+	.ident	"GCC: (MinGW.org GCC-6.3.0-1) 6.3.0"
