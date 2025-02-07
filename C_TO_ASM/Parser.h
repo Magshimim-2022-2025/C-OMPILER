@@ -47,6 +47,7 @@ class Parser
 		static void handleFor(size_t& i);
 		static void handleWhile(size_t& i);
 		static void handleDoWhile(size_t& i);
+		static void handleReturn(size_t& i);
 
 		static void finalCorrections();
 

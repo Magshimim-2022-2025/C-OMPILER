@@ -33,10 +33,13 @@ size_t Parser::generateAST(const size_t from, size_t to)
 		to = tokens.size();
 
 	size_t i;
-	bool inReturn = false;
+	int inReturn = 0;
 
 	for (i = from; i < tokens.size() && i < to; i++)
 	{
+		std::system("cls");
+		root->printTree();
+
 		if (currentParent == nullptr)
 			break;
 
@@ -50,20 +53,7 @@ size_t Parser::generateAST(const size_t from, size_t to)
 			currentParent->type = currentFunctionGetVariableType(currentParent->value);
 
 		if (tokens[i].is("return"))
-			inReturn = true;
-
-		if (tokens[i].is(Line_End) && inReturn)
-		{
-			inReturn = false;
-
-			while (currentParent != nullptr && !currentParent->is("return"))
-				currentParent = currentParent->parent;
-
-			currentParent = currentParent->parent;
-
-			if (currentParent == nullptr)
-				throw std::runtime_error("Could not find return parent!");
-		}
+			handleReturn(i);
 
 		else if (tokens[i].is(Open_Body, Close_Body, Open_Bracket, Close_Bracket, Open_Parentheses, Close_Parentheses))
 		{
@@ -485,11 +475,11 @@ void Parser::handleTernary(size_t& i)
 		if (tokens[lineEnd].is(Close_Parentheses))
 			parentheses++;
 
-		if (tokens[lineEnd].is(Line_End, Ternary_Dividor) || tokens[lineEnd].is(",") || parentheses == 1)
+		if (tokens[lineEnd].is(Line_End) || tokens[lineEnd].is(",") || parentheses == 1)
 			break;
 	}
 
-	if (tokens[lineEnd].is(Ternary_Dividor) || tokens[lineEnd].is(",") || parentheses == 1)
+	if (tokens[lineEnd].is(",") || parentheses == 1)
 		lineEnd--;
 
 	lineEnd++;
@@ -575,6 +565,10 @@ void Parser::handleTernary(size_t& i)
 
 	currentParent = lastParent;
 	i = lineEnd - 1;
+
+
+	std::system("cls");
+	root->printTree();
 }
 
 bool Parser::handleParentheses(size_t& i, bool hasOpen)
@@ -790,6 +784,70 @@ void Parser::handleDoWhile(size_t& i)
 	i = end - 1;
 	currentParent = loop->parent;
 	loop->type = Do_While;
+}
+
+void Parser::handleReturn(size_t& i)
+{
+	if (!tokens[i].is("return"))
+		throw std::runtime_error("Must be return!");
+
+	bool notRegular = false;
+
+	size_t j = i + 1;
+	for (j = i + 1; j < tokens.size(); j++)
+		if (tokens[j].is(Line_End))
+			break;
+
+	j++;
+
+	for (size_t k = i + 1; k < j; k++)
+	{
+		if (tokens[k].is(Line_End))
+			break;
+
+		if (!tokens[k].is(Value, Variable, Variable_Definition))
+			notRegular = true;
+	}
+
+	if (notRegular)
+	{
+		TokenTreeNode* lastParent = currentParent;
+
+		TokenTreeNode* temp = new TokenTreeNode(Token("{", 0, Open_Body));
+		currentParent = temp;
+
+		generateAST(i + 1, j);
+
+		TokenTreeNode* value = new TokenTreeNode(currentParent->children.back());
+
+		while (!value->children.empty())
+			value = value->children.back();
+
+		const std::string name = getCurrentFunction() + "$$temp" + std::to_string(tempVars++);
+		VariableType type = value->type;
+		delete value;
+		currentFunctionSetVariableType(name, type);
+
+		currentParent = lastParent;
+
+		TokenTreeNode* assignment = new TokenTreeNode(Token("=", tokens[i].line, Assignment));
+		assignment->addChild(new TokenTreeNode(Token(name, tokens[i].line, Variable_Definition)));
+		currentParent->addChild(assignment);
+		currentParent = assignment;
+
+		i = generateAST(i + 1, j) - 2;
+
+		currentParent = lastParent;
+		currentParent->addChild(new TokenTreeNode(Token("return", tokens[i].line, Keyword)));
+		currentParent->children.back()->addChild(new TokenTreeNode(Token(name, tokens[i].line, Variable, type)));
+	}
+
+	else
+	{
+		currentParent->addChild(new TokenTreeNode(Token("return", tokens[i].line, Keyword)));
+		currentParent = currentParent->children.back();
+		i = generateAST(i + 1, j) - 1;
+	}
 }
 
 void Parser::finalCorrections()
