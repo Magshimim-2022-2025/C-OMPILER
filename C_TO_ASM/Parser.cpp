@@ -295,7 +295,7 @@ void Parser::handleAssignment(size_t& i)
 
 	TokenTreeNode* temp = currentParent->children.back();
 	currentParent->children.pop_back();
-	
+
 	auto* child = new TokenTreeNode(tokens[i]);
 	currentParent->addChild(child);
 	child->addChild(temp);

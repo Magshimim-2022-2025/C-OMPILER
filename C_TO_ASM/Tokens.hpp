@@ -123,9 +123,6 @@ class TokenTreeNode : public Token
 			this->line = token.line;
 			this->generalType = token.generalType;
 			this->type = token.type;
-			this->isPointer = token.isPointer;
-			this->isReference = token.isReference;
-
 		}
 
 		explicit TokenTreeNode (const TokenTreeNode* ttn, const bool withChildren = true)
@@ -137,9 +134,6 @@ class TokenTreeNode : public Token
 			this->parent = ttn->parent;
 			this->i = ttn->i;
 
-			this->isPointer = ttn->isPointer;
-			this->isReference = ttn->isReference;
-			
 			if (withChildren)
 				for (const TokenTreeNode* child : ttn->children)
 					this->addChild(new TokenTreeNode(child));
