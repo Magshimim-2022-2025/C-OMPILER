@@ -6,8 +6,6 @@ class Parser
 {
 	private:
 		static size_t tempVars;
-
-		static std::string currentFunction;
 		static std::deque<Token> tokens;
 
 		static TokenTreeNode* root;
@@ -23,6 +21,7 @@ class Parser
 	private:
 		static size_t generateAST(size_t from = 0, size_t to = -1);
 
+		static std::string getCurrentFunction(TokenTreeNode* tempParent = Parser::currentParent);
 		static bool functionHasVariable(const std::string & funcName, const std::string& varName);
 		static VariableType getVariableType(const std::string& funcName, const std::string& varName);
 		static bool currentFunctionHasVariable(const std::string& varName);

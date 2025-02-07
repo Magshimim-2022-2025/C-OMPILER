@@ -2,11 +2,11 @@
 
 int main()
 {
-    int a = temp(2 > 1 ? 2 : 1);
+    temp(2 > 1 ? 2 : 1, 3);
     return 0;
 }
 
-int temp(int a)
+int temp(int a, int b)
 {
     return a;
 }
