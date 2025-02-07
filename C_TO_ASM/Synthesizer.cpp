@@ -389,7 +389,16 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 		else
 			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP + " + std::to_string(0 - offset) + "]\n";
 
-		str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
+		if(ttn->children[0]->isReference)
+		{
+			str += "\tMOV EDX, " + getTokenAsm(ttn->children[0]) + "\n";
+			str += "\tMOV DWORD PTR[EDX], EAX\n";
+		}
+		else
+		{
+			str += "\tMOV " + getTokenAsm(ttn->children[0]) + "EAX\n\n";
+		}
+		
 		addToCurrentBody(str);
 		ttn->removeAndDelete(1);
 
