@@ -10,14 +10,15 @@ int main()
 
 
     *a = c;
-    // MOV EAX, DWORD PTR [A_LOC]
-    // MOV EDX, DWORD PTR [C_LOC]
-    // MOV DWORD PTR [EAX], EDX
+
+    *c = a;
+
 
     a = *a;
-    // MOV EAX, DWORD PTR [A_LOC]
-    // MOV EAX, DWORD PTR[EAX]
-    // MOV DWORD PTR[A_LOC], EAX
+    *a = a;
+    a = *c;
+
+    *a = *c;
 
     
     return 0;
