@@ -30,7 +30,7 @@ enum TokenType {
 
 enum VariableType
 {
-	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType, Do_While
+	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType, Do_While, Ternary
 };
 
 static const std::map<TokenType, std::string> stringTypes = {
@@ -47,7 +47,7 @@ static const std::map<enum VariableType, std::string> variableStringTypes = {
 	{Double, "Double"}, {Float, "Float"}, {Void, "Void"},
 	{Struct, "Struct"}, {String, "String"}, {Short, "Short"},
 	{Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
-	{UnknownType, "Unknown"}, {Do_While, "Do While"}
+	{UnknownType, "Unknown"}, {Do_While, "Do While"}, {Ternary, "Ternary"}
 };
 
 static std::map<VariableType, size_t> typeByteSize = {
@@ -115,11 +115,9 @@ class TokenTreeNode : public Token
 	public:
 		TokenTreeNode* parent;
 		std::deque<TokenTreeNode*> children;
-		bool isArgument;
-		bool inFor;
 		size_t i;
 
-		TokenTreeNode(const Token &token, const bool isArgument, const bool inFor) : parent(nullptr), isArgument(isArgument), inFor(inFor), i(0)
+		TokenTreeNode(const Token &token) : parent(nullptr), i(0)
 		{
 			this->value = token.value;
 			this->line = token.line;
@@ -127,19 +125,18 @@ class TokenTreeNode : public Token
 			this->type = token.type;
 		}
 
-		explicit TokenTreeNode (const TokenTreeNode* ttn)
+		explicit TokenTreeNode (const TokenTreeNode* ttn, const bool withChildren = true)
 		{
 			this->value = ttn->value;
 			this->line = ttn->line;
 			this->generalType = ttn->generalType;
 			this->type = ttn->type;
-			this->isArgument = ttn->isArgument;
 			this->parent = ttn->parent;
 			this->i = ttn->i;
-			this->inFor = ttn->inFor;
 
-			for (const TokenTreeNode* child : ttn->children)
-				this->addChild(new TokenTreeNode(child));
+			if (withChildren)
+				for (const TokenTreeNode* child : ttn->children)
+					this->addChild(new TokenTreeNode(child));
 		}
 
 		~TokenTreeNode()
@@ -152,9 +149,9 @@ class TokenTreeNode : public Token
 
 		bool operator==(const TokenTreeNode* ttn) const
 		{
-			return this->i == ttn->i && this->inFor == ttn->inFor && this->isArgument == ttn->isArgument &&
-				this->line == ttn->line && this->type == ttn->type && this->generalType == ttn->generalType &&
-				this->value == ttn->value && this->parent == ttn->parent && this->children == ttn->children;
+			return this->i == ttn->i && this->line == ttn->line && this->type == ttn->type
+				&& this->generalType == ttn->generalType && this->value == ttn->value
+				&& this->parent == ttn->parent && this->children == ttn->children;
 		}
 		
 		bool operator==(const Token& token) const
@@ -202,6 +199,9 @@ class TokenTreeNode : public Token
 
 		void setChild(TokenTreeNode* child, const size_t i)
 		{
+			if (i >= this->children.size() && i >= 0)
+				throw std::runtime_error("Out of bounds!");
+
 			if (child != nullptr && child->generalType != Line_End && i < this->children.size())
 			{
 				child->parent = this;
@@ -210,24 +210,40 @@ class TokenTreeNode : public Token
 			}
 		}
 
-		void removeChild(const size_t i)
+		void removeChild(long long i)
 		{
-			this->children.erase(this->children.begin() + static_cast<long long>(i));
+			if (i >= this->children.size() && i >= 0)
+				throw std::runtime_error("Out of bounds!");
+
+			if (i < 0)
+				i = this->children.size() + i;
+
+			this->children.erase(this->children.begin() + i);
 
 			for (size_t j = 0; j < this->children.size(); j++)
 				if (this->children[j] != nullptr)
 					this->children[j]->i = j;
 		}
 
-		void deleteChild(const size_t i)
+		void deleteChild(long long i)
 		{
+			if (i >= this->children.size() && i >= 0)
+				throw std::runtime_error("Out of bounds!");
+
+			if (i < 0)
+				i = this->children.size() + i;
+
 			delete this->children[i];
 			this->children[i] = nullptr;
+
+			for (size_t j = 0; j < this->children.size(); j++)
+				if (this->children[j] != nullptr)
+					this->children[j]->i = j;
 		}
 
-		TokenTreeNode* removeAndDelete(const size_t i)
+		TokenTreeNode* removeAndDelete(const long long i)
 		{
-			deleteChild(i);
+			this->deleteChild(i);
 			this->removeChild(i);
 
 			return nullptr;
@@ -255,7 +271,7 @@ class TokenTreeNode : public Token
 		*/
 		[[nodiscard]] std::string ToString() const
 		{
-			return "[isArgument : " + std::to_string(this->isArgument) + "]" + std::to_string(this->generalType) + "(" + this->value + ")";
+			return std::to_string(this->generalType) + "(" + this->value + ")";
 		}
 
 		void printTree()

@@ -20,6 +20,5 @@ class Lexer
 		static void handleValues(std::deque<Token>& tokens, size_t i);
 		static void handleElseIf(std::deque<Token>& tokens, size_t i);
 		static void handleShort(std::deque<Token>& tokens, size_t i);
-
 };
 
