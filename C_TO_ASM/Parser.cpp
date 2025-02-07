@@ -235,10 +235,6 @@ bool Parser::handleDefinition(size_t& i)
 
 	if (temp.is(Variable_Definition))
 	{
-		if(tokens[i+1].value == "*")
-		{
-			temp.isPointer = true;
-		}
 		temp.value = currentFunction + "$" + temp.value;
 		currentFunctionSetVariableType(temp.value, temp.type);
 	}
