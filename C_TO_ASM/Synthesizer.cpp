@@ -331,36 +331,9 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 
 	else if (ttn->children[1]->is(Variable))
 	{
-		// this can be turned into 4 lines with turnery expressions
-		if (ttn->children[0]->isReference && ttn->children[1]->isReference) 
-		{
-			str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
-			str += "\tMOV EDX, DWORD PTR [EAX]\n";
-			str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
-			str += "\tMOV DWORD PTR [EAX], EDX\n\n";
-			addToCurrentBody(str);
-		}
-		else if(ttn->children[1]->isReference)
-		{
-			str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
-			str += "\tMOV EAX, DWORD PTR [EAX]\n";
-			str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
-			addToCurrentBody(str);
-		}
-		else if(ttn->children[0]->isReference)
-		{
-			str = "\tMOV EDX, " + getTokenAsm(ttn->children[1]) + "\n";
-			str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
-			str += "\tMOV DWORD PTR [EAX], EDX\n\n";
-			addToCurrentBody(str);
-
-		}
-		else
-		{
-			str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
-			str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
-			addToCurrentBody(str);
-		}
+		str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
+		str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
+		addToCurrentBody(str);
 	}
 
 	else if (ttn->children[1]->is(Value))

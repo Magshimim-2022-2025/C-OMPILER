@@ -7,24 +7,6 @@ std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 		if (tokens[i].is("\\n"))
 			continue;
 
-		if (tokens[i].value == "*" && tokens[i-1].generalType == Type)
-		{
-			tokens[i+1].isPointer = true;
-			tokens[i].value = tokens[i].value.substr(0, tokens[i].value.size() - 1);
-			std::cout << "marked " << tokens[i + 1].value << "as pointer " << std::endl;
-			tokens.erase(tokens.begin() + i);
-		}
-
-		else if(tokens[i].value == "*" && getTokenType(tokens[i+1].value) == Variable)
-		{	
-			//tokens[i] = Token(tokens[i + 1].value, tokens[i].line, Variable, tokens[i + 1].type);
-			//tokens.erase(tokens.begin() + i + 1);
-			//std::cout << "replaced with non pointer variable";
-			tokens[i + 1].isReference = true;
-			tokens.erase(tokens.begin() + i);
-		}
-
-		
 		tokens[i].generalType = getTokenType(tokens[i].value);
 
 		if (tokens[i].is(Value))
