@@ -365,8 +365,17 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 
 	else if (ttn->children[1]->is(Value))
 	{
-		str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", " + getTokenAsm(ttn->children[1]) + "\n\n";
-		addToCurrentBody(str);
+		if(!ttn->children[0]->isReference)
+		{
+			str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", " + getTokenAsm(ttn->children[1]) + "\n\n";
+			addToCurrentBody(str);
+		}
+		else
+		{
+			str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
+			str += "\tMOV DWORD PTR [EAX], " + getTokenAsm(ttn->children[1]) + "\n\n";
+			addToCurrentBody(str);
+		}
 	}
 
 	else if (ttn->children[1]->is(Function_Call))
