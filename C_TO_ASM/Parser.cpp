@@ -37,9 +37,6 @@ size_t Parser::generateAST(const size_t from, size_t to)
 
 	for (i = from; i < tokens.size() && i < to; i++)
 	{
-		std::system("cls");
-		root->printTree();
-
 		if (currentParent == nullptr)
 			break;
 
@@ -307,6 +304,8 @@ void Parser::handleAssignment(size_t& i)
 	if (!currentParent->children.back()->is(Variable, Variable_Definition))
 		throw std::runtime_error("Assignment must be to a Value, Variable or a Function Call return!");
 
+	TokenTreeNode* lastParent = currentParent;
+
 	TokenTreeNode* temp = currentParent->children.back();
 	currentParent->children.pop_back();
 
@@ -332,7 +331,10 @@ void Parser::handleAssignment(size_t& i)
 	for (size_t k = before; k < j + 1; k++)
 	{
 		if (tokens[k].is(Ternary_Condition))
+		{
+			currentParent = lastParent;
 			return;
+		}
 	}
 
 	currentParent = child;
@@ -352,7 +354,6 @@ void Parser::handleAssignment(size_t& i)
 
 	currentParent = child->parent;
 	i--;
-
 }
 
 void Parser::handleComparison(size_t& i)
@@ -402,13 +403,21 @@ void Parser::handleCondition(size_t& i)
 
 void Parser::handleCallTernary(size_t& i, size_t j, size_t lineEnd)
 {
-	TokenTreeNode* previous = currentParent->parent->parent;
-	TokenTreeNode* lastParent = currentParent->parent;
+ 	TokenTreeNode* lastParent = currentParent->parent;
+	while (lastParent->parent != nullptr && !lastParent->parent->is(Open_Body, Open_Parentheses, Innitializer, Term, TermAssignment, Action))
+		lastParent = lastParent->parent;
+
 	TokenTreeNode* comparison = new TokenTreeNode(currentParent->children.back());
 	std::string name = getCurrentFunction() + "$$temp" + std::to_string(tempVars++);
 
 	lastParent->parent->removeChild(lastParent->i);
-	lastParent->children.back()->removeAndDelete(-1);
+
+	TokenTreeNode* arguments = lastParent->children.back();
+
+	while (!arguments->is(Arguments))
+		arguments = arguments->children.back();
+
+	arguments->removeAndDelete(-1);
 
 	TokenTreeNode* temp = new TokenTreeNode(Token("root", 0));
 	currentParent = temp;
@@ -442,9 +451,9 @@ void Parser::handleCallTernary(size_t& i, size_t j, size_t lineEnd)
 		currentParent = currentParent->parent;
 
 	currentParent->addChild(lastParent);
-	
-	lastParent->children.back()->addChild(new TokenTreeNode(Token(name, tokens[i].line, Variable, type)));
-	currentParent = previous;
+
+	arguments->addChild(new TokenTreeNode(Token(name, tokens[i].line, Variable, type)));
+	currentParent = arguments;
 }
 
 void Parser::handleTernary(size_t& i)
@@ -480,7 +489,7 @@ void Parser::handleTernary(size_t& i)
 			break;
 	}
 
-	if (tokens[lineEnd].is(Ternary_Dividor) || parentheses == 1)
+	if (tokens[lineEnd].is(Ternary_Dividor) || tokens[lineEnd].is(",") || parentheses == 1)
 		lineEnd--;
 
 	lineEnd++;
