@@ -23,6 +23,21 @@ std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 			tokens[i + 1].isReference = true;
 			tokens.erase(tokens.begin() + i);
 		}
+		else if(tokens[i].value == "*" && tokens[i+1].value == "(" && getTokenType(tokens[i + 2].value) == Variable)
+		{
+			int offset = std::stoi(tokens[i + 4].value);
+
+			tokens[i + 2].isReference = true;
+			tokens[i + 2].offset = offset;
+
+			tokens.erase(tokens.begin() + i + 5);
+			tokens.erase(tokens.begin() + i + 4);
+			tokens.erase(tokens.begin() + i + 3);
+			tokens.erase(tokens.begin() + i + 1);
+			tokens.erase(tokens.begin() + i);
+
+		}
+
 
 		// int* a = {};
 		if (tokens[i].value == "{" && tokens[i - 2].is(Variable))

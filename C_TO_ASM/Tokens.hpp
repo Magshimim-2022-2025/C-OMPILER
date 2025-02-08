@@ -83,6 +83,7 @@ struct Token
 	bool isReference = false;
 	bool isPointer = false;
 	bool isDataSectionPointer = false;
+	size_t offset = 0;
 
 	Token (std::string value, const size_t line, const TokenType generalType = Unknown, const VariableType type = Void, bool isDataSP = false) : value(std::move(value)), line(line), generalType(generalType), type(type), isDataSectionPointer(isDataSP) {}
 	Token() = default;
@@ -127,6 +128,7 @@ class TokenTreeNode : public Token
 			this->isPointer = token.isPointer;
 			this->isReference = token.isReference;
 			this->isDataSectionPointer = token.isDataSectionPointer;
+			this->offset = token.offset;
 		}
 
 		explicit TokenTreeNode (const TokenTreeNode* ttn, const bool withChildren = true)
@@ -141,7 +143,7 @@ class TokenTreeNode : public Token
 			this->isPointer = ttn->isPointer;
 			this->isReference = ttn->isReference;
 			this->isDataSectionPointer = ttn->isDataSectionPointer;
-
+			this->offset = ttn->offset;
 			if (withChildren)
 				for (const TokenTreeNode* child : ttn->children)
 					this->addChild(new TokenTreeNode(child));

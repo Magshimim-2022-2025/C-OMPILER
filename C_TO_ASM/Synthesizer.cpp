@@ -343,7 +343,7 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 	std::string str;
 	if(ttn->children[0]->isDataSectionPointer)
 	{
-		str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", " + ttn->children[1]->value + "\n";
+		str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", OFFSET FLAT:" + ttn->children[1]->value + "\n";
 		addToCurrentBody(str);
 	}
 	else
@@ -400,8 +400,19 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 			}
 			else
 			{
-				str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
-				str += "\tMOV DWORD PTR [EAX], " + getTokenAsm(ttn->children[1]) + "\n\n";
+				if(ttn->children[0]->offset != 0)
+				{
+					str += "\tMOV ESI, " + getTokenAsm(ttn->children[0]) + "\n";
+					str += "\tADD ESI, " +  std::to_string(ttn->children[0]->offset * typeByteSize[ttn->children[0]->type == Void ? Int : ttn->children[0]->type]) + "\n";
+					str += "\tMOV DWORD PTR [ESI], " + getTokenAsm(ttn->children[1]) + "\n\n";
+
+				}
+				else
+				{
+					str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
+					str += "\tMOV DWORD PTR [EAX], " + getTokenAsm(ttn->children[1]) + "\n\n";
+				}
+				
 				addToCurrentBody(str);
 			}
 		}
