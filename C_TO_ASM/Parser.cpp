@@ -37,9 +37,6 @@ size_t Parser::generateAST(const size_t from, size_t to)
 
 	for (i = from; i < tokens.size() && i < to; i++)
 	{
-		std::system("cls");
-		root->printTree();
-
 		if (currentParent == nullptr)
 			break;
 

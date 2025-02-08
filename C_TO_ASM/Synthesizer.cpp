@@ -459,8 +459,11 @@ TokenTreeNode* Synthesizer::handleMath(TokenTreeNode* ttn)
 	else if (Helper::vectorFind({ "*", "/" }, ttn->children[1]->value))
 		handleMulDiv(ttn);
 
+	else if (ttn->children[1]->is("%"))
+		handleModulo(ttn);
+
 	else if (Helper::vectorFind(bitwiseOperators, ttn->children[1]->value))
-		handleBitwise(ttn);
+		handleBitwise(ttn->children[1]);
 
 	str = "\tMOV " + getTokenAsm(ttn->children[0]) += ", EAX\n\n";
 	ttn->parent->removeAndDelete(ttn->i);
