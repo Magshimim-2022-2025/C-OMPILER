@@ -562,10 +562,6 @@ void Parser::handleTernary(size_t& i)
 
 	currentParent = lastParent;
 	i = lineEnd - 1;
-
-
-	std::system("cls");
-	root->printTree();
 }
 
 bool Parser::handleParentheses(size_t& i, bool hasOpen)

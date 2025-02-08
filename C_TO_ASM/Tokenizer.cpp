@@ -6,13 +6,7 @@ std::deque<Token> Tokenizer::tokenize(const std::string& input)
 	size_t pos = 0;
 	size_t line = 0;
 
-	std::deque<std::string> words;
-	std::istringstream stream(input);
-	std::string word;
-
-	while (stream >> word)
-		words.push_back(word);
-
+	std::deque<std::string> words = Helper::wordsInString(input);
 	std::deque<Token> tokens;
 
 	while (hasNext(input, pos))
@@ -22,12 +16,9 @@ std::deque<Token> Tokenizer::tokenize(const std::string& input)
 		if (tkn == "\\n")
 			line++;
 
-		if (!tkn.empty() && tkn != "\\n")
+		else if (!tkn.empty())
 			tokens.emplace_back(tkn, line);
 	}
-
-	std::deque<std::string> conditions = { "!", "<", ">", "=" };
-	std::deque<Token> newTokens;
 
 	for (size_t i = 0; i < tokens.size(); ++i)
 	{
@@ -35,23 +26,21 @@ std::deque<Token> Tokenizer::tokenize(const std::string& input)
 
 		if (i < tokens.size() - 1 && tokens[i + 1].is("="))
 		{
-			if (Helper::vectorFind(conditions, tokens[i].value))
+			if (tokens[i].is("!", "<", ">", "="))
 			{
-				++i;
-				curr.value += "=";
+				tokens[i].value += "=";
+				tokens.erase(tokens.begin() + static_cast<long long>(i) + 1);
 			}
 		}
 
-		if (i + 1 < tokens.size() && tokens[i].is("else") && tokens[i + 1].is("if"))
+		else if (i + 1 < tokens.size() && tokens[i].is("else") && tokens[i + 1].is("if"))
 		{
 			tokens.erase(tokens.begin() + static_cast<long long>(i) + 1);
-			curr.value = "else if";
+			tokens[i].value = "else if";
 		}
-
-		newTokens.push_back(curr);
 	}
 
-	return newTokens;
+	return tokens;
 }
 
 std::string Tokenizer::getNextToken(const std::string &input, size_t& pos)
@@ -64,7 +53,8 @@ std::string Tokenizer::getNextToken(const std::string &input, size_t& pos)
 
 	const size_t start = pos;
 
-	if (input[pos] == '\n') {
+	if (input[pos] == '\n')
+	{
 		pos++;
 		return "\\n";
 	}

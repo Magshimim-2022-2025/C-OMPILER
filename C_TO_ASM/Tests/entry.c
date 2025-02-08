@@ -2,8 +2,16 @@
 
 int main()
 {
-    int a = 1;
-    a %= 2;
+    if (1 > 2 && 2 > 3)
+    {
+        return 2;
+    }
+
+    else if (2 > 3)
+    {
+        return 3;
+    }
+    
     return 0;
 }
 
