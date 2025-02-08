@@ -583,7 +583,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	for (auto* child : ttn->children[0]->children)
 		generateOutput(child);
 
-	std::string str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
+	std::string str = "\tMOV EAX, " + getTokenAsm(ttn->children[0]->children.back()->children[0]) + "\n";
 	str += "\tCMP EAX, 0\n";
 	str += "\tJNZ " + name + "\n";
 

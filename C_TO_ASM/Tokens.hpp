@@ -141,8 +141,11 @@ class TokenTreeNode : public Token
 
 		~TokenTreeNode()
 		{
-			for (const TokenTreeNode* child : this->children)
-				delete child;
+			for (size_t i = 0; i < this->children.size(); i++)
+			{
+				delete this->children[i];
+				this->children[i] = nullptr;
+			}
 
 			this->children.clear();
 		}

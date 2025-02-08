@@ -955,9 +955,16 @@ void Parser::correctOperands(TokenTreeNode* tempParent)
 		const size_t i = tempParent->i;
 
 		assignment->addChild(temp);
-		assignment->addChild(tempParent);
+		assignment->addChild(new TokenTreeNode(tempParent));
 
-		parent->setChild(assignment, i);
+		if (parent->is(Term))
+		{
+			parent->children[0]->addChild(assignment);
+			parent->removeAndDelete(tempParent->i);
+		}
+
+		else
+			parent->setChild(assignment, i);
 	}
 }
 
@@ -972,12 +979,15 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 	if (tempParent == nullptr || !tempParent->is(Assignment) || tempParent->parent == nullptr)
 		return;
 
+	if (tempParent->parent->is(TermAssignment) && tempParent->is(Assignment) && tempParent->i == tempParent->parent->children.size() - 1)
+		tempParent->parent->parent->addChild(new TokenTreeNode(Token(tempParent->children.front()->value, tempParent->line, Variable, tempParent->children.front()->type)));
+	
 	if (tempParent->parent->is(Assignment, LogOP, MathOP, BitOP))
 	{
 		auto* body = tempParent->parent->parent;
 		auto* before = tempParent->parent;
 
-		while (body != nullptr && !body->is(Open_Body, Innitializer, Term, Action))
+		while (body != nullptr && !body->is(Open_Body, Innitializer, Term, TermAssignment, Action))
 		{
 			before = body;
 			body = body->parent;
@@ -991,7 +1001,6 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 		auto* assignment = new TokenTreeNode(tempParent);
 		assignment->parent->addChild(new TokenTreeNode(tn));
 		tempParent->parent->removeAndDelete(tempParent->i);
-
 		body->addChild(assignment, before->i);
 	}
 
