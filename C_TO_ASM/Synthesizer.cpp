@@ -343,7 +343,7 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 	std::string str;
 	if(ttn->children[0]->isDataSectionPointer)
 	{
-		str += "\tMOV " + getTokenAsm(ttn) + ", " + ttn->children[1]->value + "\n";
+		str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", " + ttn->children[1]->value + "\n";
 	}
 	else
 	{
