@@ -9,11 +9,11 @@ void Lexer::lexicalAnalyze()
 		if (tokens[i].is(Value))
 			Lexer::handleValues(i);
 
-		if (tokens[i].is("++", "--") && tokens[i - 1].is(Variable))
+		else if (tokens[i].is("++", "--") && tokens[i - 1].is(Variable))
 			Lexer::handleIncDec(i);
 	}
 
-	Lexer::fixVariablesNames();
+	Lexer::fixVariables();
 }
 
 TokenType Lexer::getTokenType(const Token& token)
@@ -64,11 +64,27 @@ void Lexer::handleIncDec(size_t i)
 	tokens.insert(tokens.begin() + static_cast<long long>(i) + 1, Token("1", tokens[i].line, Value, tokens[i - 1].additionalType));
 }
 
-void Lexer::fixVariablesNames()
+void Lexer::fixVariables()
 {
+	for (size_t i = 0; i < tokens.size(); i++)
+	{
+		if (tokens[i].is(Type) && tokens[i + 1].is(Variable))
+		{
+			tokens[i + 1].type = Variable_Definition;
+			tokens[i + 1].additionalType = strTypes.at(tokens[i].value);
+			tokens.erase(tokens.begin() + static_cast<long long>(i));
+			i--;
+		}
+
+		else if (tokens[i].is(Variable_Definition) && tokens[i + 1].is(Open_Parentheses))
+			tokens[i].type = Function_Definition;
+
+		else if (tokens[i].is(Variable) && tokens[i + 1].is(Open_Parentheses))
+			tokens[i].type = Function_Call;
+	}
+
 	std::string currentFunction = "";
 	long long bodies = 0;
-
 	for (size_t i = 0; i < tokens.size(); i++)
 	{
 		if (tokens[i].is(Open_Body))
@@ -82,10 +98,10 @@ void Lexer::fixVariablesNames()
 				currentFunction = "";
 		}
 
-		if (tokens[i].is(Variable) && tokens[i + 1].is(Open_Parentheses))
+		if (tokens[i].is(Function_Definition))
 			currentFunction = tokens[i].value;
 
-		else if (tokens[i].is(Variable) && !tokens[i + 1].is(Open_Parentheses))
+		if (tokens[i].is(Variable, Variable_Definition))
 			tokens[i].value = currentFunction + "$" + tokens[i].value;
 	}
 }

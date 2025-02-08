@@ -32,29 +32,29 @@ class Parser1
 		static void currentFunctionRemoveVariable(const std::string& varName);
 
 		static void handleTwoChildCommands();
-		static bool handleDefinition(size_t& i);
-		static void handleArguments(size_t& i);
-		static void handleAssignment(size_t& i);
-		static void handleComparison(size_t& i);
-		static void handleCondition(size_t& i);
-		static void handleCallTernary(size_t& i, size_t j, size_t lineEnd);
-		static void handleTernary(size_t& i);
-		static bool handleParentheses(size_t& i, bool hasOpen = true);
-		static bool handleCall(size_t& i);
-		static void handleDecInc(size_t& i);
-		static bool handleOperator(size_t& i);
-		static bool handleOperand(const size_t& i);
-		static void handleFor(size_t& i);
-		static void handleWhile(size_t& i);
-		static void handleDoWhile(size_t& i);
-		static void handleReturn(size_t& i);
+		static bool handleDefinition(size_t& i);//
+		static void handleArguments(size_t& i);//
+		static void handleAssignment(size_t& i);//
+		static void handleComparison(size_t& i);//
+		static void handleCondition(size_t& i);//
+		static void handleCallTernary(size_t& i, size_t j, size_t lineEnd);//
+		static void handleTernary(size_t& i);//
+		static bool handleParentheses(size_t& i, bool hasOpen = true);//
+		static bool handleCall(size_t& i);//
+		static void handleDecInc(size_t& i);//
+		static bool handleOperator(size_t& i);//
+		static bool handleOperand(const size_t& i);//
+		static void handleFor(size_t& i);//
+		static void handleWhile(size_t& i);//
+		static void handleDoWhile(size_t& i);//
+		static void handleReturn(size_t& i);//
 
 		static void finalCorrections();
 
 		static void correctMathPriorities(TokenTreeNode* currentParent);
 		static void correctParentheses(TokenTreeNode* currentParent);
 		static void removeNoneVariablesArguments();
-		static void fixVariablesNames(TokenTreeNode* currentParent, const std::string& target, const std::string& replace);
+		static void fixVariables(TokenTreeNode* currentParent, const std::string& target, const std::string& replace);
 		static void correctOperands(TokenTreeNode* currentParent);
 		static void correctAssignment(TokenTreeNode* currentParent);
 		static void correctOneChildCondition(TokenTreeNode* currentParent);

@@ -8,10 +8,10 @@ VariableType ErrorFinderParser::findOperatorType(const TokenTreeNode* tempParent
 
 	if (tempParent->children[0]->is(Variable))
 	{
-		if (!Parser1::currentFunctionHasVariable(tempParent->children[0]->value))
+		if (!Parser::currentFunctionHasVariable(tempParent->children[0]->value))
 			return Void;
 
-		return Parser1::currentFunctionGetVariableType(tempParent->children[0]->value);
+		return Parser::currentFunctionGetVariableType(tempParent->children[0]->value);
 	}
 
 	if (!Helper::vectorFind({ Char, Int, Double, Float, Void, Struct, String }, tempParent->children[0]->additionalType))
@@ -101,7 +101,7 @@ void ErrorFinderParser::findOperatorErrors(const TokenTreeNode* tempParent)
 
 	else if (tempParent->children[0]->is(Variable))
 	{
-		if (!Parser1::currentFunctionHasVariable(tempParent->children[0]->value))
+		if (!Parser::currentFunctionHasVariable(tempParent->children[0]->value))
 			if (!Helper::vectorFind(errors, "Line " + std::to_string(tempParent->children[0]->line) + ": Couldn't find variable or function named: " + tempParent->children[0]->value))
 				errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Couldn't find variable or function named: " + tempParent->children[0]->value);
 	}

@@ -251,7 +251,7 @@ class TokenTreeNode : public Token
 
 		void removeChild(long long i)
 		{
-			if (i >= this->children.size() && i >= 0)
+			if (i >= static_cast<long long>(this->children.size()) && i >= 0)
 				throw std::runtime_error("Out of bounds!");
 
 			if (i < 0)
@@ -266,7 +266,7 @@ class TokenTreeNode : public Token
 
 		void deleteChild(long long i)
 		{
-			if (i >= this->children.size() && i >= 0)
+			if (i >= static_cast<long long>(this->children.size()) && i >= 0)
 				throw std::runtime_error("Out of bounds!");
 
 			if (i < 0)

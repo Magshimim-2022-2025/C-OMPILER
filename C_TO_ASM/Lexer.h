@@ -73,5 +73,5 @@ class Lexer
 		/// <param name="i">The token's index in the list</param>
 		static void handleIncDec(size_t i);
 
-		static void fixVariablesNames();
+		static void fixVariables();
 };

@@ -1,7 +1,7 @@
 #include "Preprocessor.h"
 #include "Tokenizer.h"
 #include "Lexer.h"
-#include "Parser1.h"
+#include "parser.h"
 #include "Synthesizer.h"
 
 #include <iostream>
@@ -109,7 +109,7 @@ void lexicalAnalyze()
 
 TokenTreeNode* parse()
 {
-	TokenTreeNode * root = Parser1::parse();
+	TokenTreeNode * root = Parser::parse();
 
 	if (Helper::vectorFind(options, Parser1))
 	{

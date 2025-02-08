@@ -1,5 +1,5 @@
 #include "Synthesizer.h"
-#include "Parser1.h"
+#include "parser.h"
 
 size_t Synthesizer::offset = 0;
 size_t Synthesizer::bodyCount = 0;

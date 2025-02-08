@@ -846,7 +846,7 @@ void Parser1::finalCorrections()
 			{
 				const size_t pos = varName.rfind('$');
 				std::string target = pos != std::string::npos ? varName.substr(pos + 1) : "";
-				fixVariablesNames(root, target, varName);
+				fixVariables(root, target, varName);
 			}
 		}
 	}
@@ -916,10 +916,10 @@ void Parser1::removeNoneVariablesArguments()
 	}
 }
 
-void Parser1::fixVariablesNames(TokenTreeNode* tempParent, const std::string& target, const std::string& replace)
+void Parser1::fixVariables(TokenTreeNode* tempParent, const std::string& target, const std::string& replace)
 {
 	for (TokenTreeNode* child : tempParent->children)
-		fixVariablesNames(child, target, replace);
+		fixVariables(child, target, replace);
 
 	if (tempParent->is(Variable) && tempParent->value == target)
 		tempParent->value = replace;
