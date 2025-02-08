@@ -1,198 +1,91 @@
 #include "Lexer.h"
 
-std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
+void Lexer::lexicalAnalyze()
 {
 	for (size_t i = 0; i < tokens.size(); i++)
 	{
-		if (tokens[i].is("\\n"))
-			continue;
-
-		tokens[i].generalType = getTokenType(tokens[i].value);
+		tokens[i].type = Lexer::getTokenType(tokens[i]);
 
 		if (tokens[i].is(Value))
-			handleValues(tokens, i);
+			Lexer::handleValues(i);
 
-		//if (tokens[i].is("for", "while", "if", "else", "else if"))
-			//handleShort(tokens, i);
-
-		if (i + 1 < tokens.size() && tokens[i].is("else") && tokens[i + 1].is("if"))
-			handleElseIf(tokens, i);
-
-		if (tokens[i].is("++", "--"))
-		{
-			if (tokens[i - 1].is(Variable))
-			{
-				if (tokens[i].is("++"))
-					tokens[i].value = "+=";
-
-				else if (tokens[i].is("--"))
-					tokens[i].value = "-=";
-
-				tokens[i].generalType = Assignment;
-
-				tokens.insert(tokens.begin() + static_cast<long long>(i) + 1, Token("1", tokens[i].line, Value, tokens[i - 1].type));
-			}
-		}
+		if (tokens[i].is("++", "--") && tokens[i - 1].is(Variable))
+			Lexer::handleIncDec(i);
 	}
 
-	return tokens;
+	Lexer::fixVariablesNames();
 }
 
-TokenType Lexer::getTokenType(const std::string& value)
+TokenType Lexer::getTokenType(const Token& token)
 {
-	if (value == ";")
-		return Line_End;
+	if (stringToType.contains(token.value))
+		return stringToType.at(token.value);
 
-	if (value == "(")
-		return Open_Parentheses;
-
-	if (value == ")")
-		return Close_Parentheses;
-
-	if (value == "{")
-		return Open_Body;
-
-	if (value == "}")
-		return Close_Body;
-
-	if (value == "?")
-		return Ternary_Condition;
-
-	if (value == ":")
-		return Ternary_Dividor;
-
-	if (Helper::vectorFind({ "while", "for" }, value))
-		return Loop;
-
-	if (Helper::vectorFind({ "if", "else if", "else" }, value))
-		return Condition;
-
-	if (Helper::vectorFind(assignmentOperators, value))
-		return Assignment;
-
-	if (Helper::vectorFind(types, value))
-		return Type;
-
-	if (Helper::vectorFind(keywords, value))
-		return Keyword;
-
-	if (Helper::vectorFind(arithmeticOperators, value))
-		return MathOP;
-
-	if (Helper::vectorFind(bitwiseOperators, value))
-		return BitOP;
-
-	if (Helper::vectorFind(logicalOperators, value))
-		return LogOP;
-
-	if (Helper::vectorFind(comparisonOperators, value))
-		return Comparison;
-
-	if (Helper::stringContains(value, '"') || isInt(value) || isFloat(value) || isBool(value))
+	if (Helper::stringContains(token.value, '"') || Lexer::isInt(token.value) || Lexer::isFloat(token.value))
 		return Value;
 
-	if (isIdentifier(value))
+	if (Lexer::isIdentifier(token))
 		return Variable;
 
 	return Unknown;
 }
 
-bool Lexer::isIdentifier(std::string value)
+bool Lexer::isIdentifier(const Token& token)
 {
-	value = Helper::stringTrim(value);
-
-	if (value.empty() || Helper::vectorFind(keywords, value) || (!std::isalpha(value[0]) && value[0] != '_'))
+	if (token.value.empty() || token.is(keywords) || (!std::isalpha(token.value[0]) && token.value[0] != '_'))
 		return false;
 
-	return std::all_of(value.begin() + 1, value.end(), [](char c) { return std::isalnum(c) || c == '_'; });
+	return std::all_of(token.value.begin() + 1, token.value.end(), [](char c) { return std::isalnum(c) || c == '_'; });
 }
 
-bool Lexer::isType(const std::string &value)
-{
-	return !value.empty() && Helper::vectorFind(types, value);
-}
 
-bool Lexer::isKeyword(const std::string &value)
-{
-	return !value.empty() && Helper::vectorFind(keywords, value);
-}
-
-bool Lexer::isInt(std::string value)
-{
-	return !value.empty() && std::ranges::all_of(value, isdigit);
-}
-
-bool Lexer::isFloat(const std::string &value)
-{
-	return !value.empty() && value.find('.') != std::string::npos && value.find_first_not_of("0123456789.-") == std::string::npos;
-}
-
-bool Lexer::isBool(const std::string &value)
-{
-	return Helper::vectorFind({ "true", "false" }, value);
-}
-
-bool Lexer::isCalculation(const std::string &value)
-{
-	return !value.empty() && (Helper::vectorFind(arithmeticOperators, value) || Helper::vectorFind(bitwiseOperators, value));
-}
-
-bool Lexer::isComparison(const std::string &value)
-{
-	return !value.empty() && Helper::vectorFind(comparisonOperators, value);
-}
-
-void Lexer::handleValues(std::deque<Token>& tokens, const size_t i)
+void Lexer::handleValues(const size_t i)
 {
 	if (Helper::stringContains(tokens[i].value, '"'))
-		tokens[i].type = String;
+		tokens[i].additionalType = String;
 
 	else if (isInt(tokens[i].value))
-		tokens[i].type = Int;
+		tokens[i].additionalType = Int;
 
 	else if (isFloat(tokens[i].value))
-		tokens[i].type = Float;
+		tokens[i].additionalType = Float;
 }
 
-void Lexer::handleElseIf(std::deque<Token>& tokens, size_t i)
+void Lexer::handleIncDec(size_t i)
 {
-	tokens[i].value = "else if";
-	tokens.erase(tokens.begin() + static_cast<long long>(i) + 1);
+	if (tokens[i].is("++"))
+		tokens[i].value = "+=";
+
+	else if (tokens[i].is("--"))
+		tokens[i].value = "-=";
+
+	tokens[i].type = Assignment;
+
+	tokens.insert(tokens.begin() + static_cast<long long>(i) + 1, Token("1", tokens[i].line, Value, tokens[i - 1].additionalType));
 }
 
-void Lexer::handleShort(std::deque<Token>& tokens, const size_t i)
+void Lexer::fixVariablesNames()
 {
-	size_t parentheses = 0;
+	std::string currentFunction = "";
+	long long bodies = 0;
 
-	size_t j = 0;
-	for (j = i + 1; j < tokens.size(); j++)
+	for (size_t i = 0; i < tokens.size(); i++)
 	{
-		if (tokens[j].is("("))
-			parentheses++;
+		if (tokens[i].is(Open_Body))
+			bodies++;
 
-		if (tokens[j].is(")"))
-			parentheses--;
-
-		if (parentheses == 0)
-			break;
-	}
-
-	if (j < tokens.size())
-	{
-		if (!tokens[j + 1].is("{"))
+		if (tokens[i].is(Close_Body))
 		{
-			if (!tokens[i].is("else"))
-				tokens.insert(tokens.begin() + static_cast<long long>(j) + 1, Token("{", tokens[j].line, Open_Body));
+			bodies--;
 
-			else
-				tokens.insert(tokens.begin() + static_cast<long long>(j), Token("{", tokens[j].line, Open_Body));
-
-			for (j += 1; j < tokens.size(); j++)
-				if (tokens[j].is(";"))
-					break;
-
-			if (j < tokens.size())
-				tokens.insert(tokens.begin() + static_cast<long long>(j) + 1, Token("}", tokens[j].line, Close_Body));
+			if (bodies == 0)
+				currentFunction = "";
 		}
+
+		if (tokens[i].is(Variable) && tokens[i + 1].is(Open_Parentheses))
+			currentFunction = tokens[i].value;
+
+		else if (tokens[i].is(Variable) && !tokens[i + 1].is(Open_Parentheses))
+			tokens[i].value = currentFunction + "$" + tokens[i].value;
 	}
 }

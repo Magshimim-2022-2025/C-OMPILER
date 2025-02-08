@@ -9,10 +9,10 @@
 struct VariableInfo
 {
 	size_t offset;
-	VariableType type;
+	VariableType additionalType;
 	bool isArg;
 
-	explicit VariableInfo(const size_t offset = 0, const VariableType type = UnknownType, const bool isArg = false) : offset(offset), type(type), isArg(isArg) {}
+	explicit VariableInfo(const size_t offset = 0, const VariableType additionalType = UnknownType, const bool isArg = false) : offset(offset), additionalType(additionalType), isArg(isArg) {}
 };
 
 struct FunctionInfo
@@ -40,10 +40,7 @@ struct FunctionInfo
 	}
 };
 
+inline std::deque<Token> tokens;
+inline std::deque<std::string> errors;
+inline std::map<std::string, FunctionInfo> functions;
 
-class Globals
-{
-	public:
-		static std::deque<std::string> errors;
-		static std::map<std::string, FunctionInfo> functions;
-};

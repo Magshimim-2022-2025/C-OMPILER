@@ -19,7 +19,8 @@ static const std::deque<std::string> assignmentOperators = { "=", "+=", "-=", "*
 #pragma endregion
 
 
-enum TokenType {
+enum TokenType
+{
 	MathOP, BitOP, LogOP, Assignment, Value,
 	Variable_Definition, Variable, Function_Definition, Function_Call,
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
@@ -30,28 +31,31 @@ enum TokenType {
 
 enum VariableType
 {
-	Bool, Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType, Do_While, Ternary
+	Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType, Do_While, Ternary
 };
 
-static const std::map<TokenType, std::string> stringTypes = {
+static const std::map<TokenType, std::string> stringTypes =
+{
 	{MathOP, "Math Operation"}, {BitOP, "Bitwise Operation"}, {LogOP, "Logical Operation"}, {Assignment, "Assignment"}, {Value, "Value"},
 	{Variable_Definition, "Variable Definition"}, {Variable, "Variable"}, {Function_Definition, "Function Definition"}, {Function_Call, "Function Call"},
 	{Open_Parentheses, "Open Parentheses"}, {Close_Parentheses, "Close Parentheses"}, {Open_Body, "Open Body"}, {Close_Body, "Close Body"}, {Arguments, "Arguments"}, {Open_Bracket, "Open Bracket"}, {Close_Bracket, "Close Bracket"},
 	{Unknown, "Unknown"}, {Type, "Type"}, {Line_End, "Line End"}, {Keyword, "Keyword"}, {Comparison, "Comparison"},
 	{Innitializer, "Innitializer"}, {Term, "Term"}, {Action, "Action"}, {Loop, "Loop"}, {Condition, "Condition"},
-	{TermAssignment, "Term Assignment"}, {Ternary_Condition, "Ternary Condition"}, {Ternary_Dividor, "Ternary Dividor"}
+	{TermAssignment, "Term Assignment"}, {Ternary_Condition, "Ternary Condition"}, {Ternary_Dividor, "Ternary Dividor"},
 };
 
-static const std::map<enum VariableType, std::string> variableStringTypes = {
-	{Bool, "Boolean"}, {Char, "Character"}, {Int, "Integer"},
+static const std::map<enum VariableType, std::string> variableStringTypes = 
+{
+	{Char, "Character"}, {Int, "Integer"},
 	{Double, "Double"}, {Float, "Float"}, {Void, "Void"},
 	{Struct, "Struct"}, {String, "String"}, {Short, "Short"},
 	{Long, "Long"}, {LongLong, "Long Long"}, {LongDouble, "Long Double"},
 	{UnknownType, "Unknown"}, {Do_While, "Do While"}, {Ternary, "Ternary"}
 };
 
-static std::map<VariableType, size_t> typeByteSize = {
-	{Bool, sizeof(bool)}, {Char, sizeof(char)}, {Int, sizeof(int)},
+static std::map<VariableType, size_t> typeByteSize =
+{
+	{Char, sizeof(char)}, {Int, sizeof(int)},
 	{Double, sizeof(double)}, {Float, sizeof(float)}, {Void, 0},
 	{Struct, 0}, {String, sizeof(std::string)}, {Short, sizeof(short)},
 	{Long, sizeof(long)}, {LongLong, sizeof(long long)},
@@ -60,30 +64,51 @@ static std::map<VariableType, size_t> typeByteSize = {
 
 static std::map<VariableType, std::string> asmPtr =
 {
-	{Bool, "BYTE PTR"}, {Char, "BYTE PTR"}, {Int, "DWORD PTR"},
+	{Char, "BYTE PTR"}, {Int, "DWORD PTR"},
 	{Double, "QWORD PTR"}, {Float, "DWORD PTR"}, {Void, "DWORD PTR"},
 	{Struct, "DWORD PTR"}, {String, "BYTE PTR"}, {Short, "WORD PTR"},
 	{Long, "DWORD PTR"}, {LongLong, "QWORD PTR"},
 	{LongDouble, "TBYTE PTR"}
 };
 
-const std::map<std::string, VariableType> strTypes = {
-	{ "bool", Bool }, { "char", Char },
-	{ "int", Int }, { "double", Double },
-	{ "float", Float }, { "void", Void},
-	{ "struct", Struct}
+const std::map<std::string, VariableType> strTypes =
+{
+	{ "char", Char }, { "int", Int }, { "double", Double },
+	{ "float", Float }, { "void", Void}, { "struct", Struct }
+};
+
+const std::map<std::string, TokenType> stringToType
+{
+	{";", Line_End}, {"(", Open_Parentheses}, {")", Close_Parentheses}, {"{", Open_Body}, {"}", Close_Body}, {"?", Ternary_Condition}, {":", Ternary_Dividor},
+	{"while", Loop}, {"for", Loop}, {"if", Condition}, {"else if", Condition}, {"else", Condition},
+	{"=", Assignment}, {"+=", Assignment}, {"-=", Assignment}, {"*=", Assignment}, {"/=", Assignment}, {"%=", Assignment},
+	{"&=", Assignment}, {"|=", Assignment}, {"^=", Assignment}, {"<<=", Assignment}, {">>=", Assignment},
+	{"char", Type}, {"int", Type}, {"long", Type}, {"short", Type}, {"double", Type},
+	{"float", Type}, {"struct", Type}, {" ", Type}, {"void", Type}, {"enum", Type},
+	{ "alignas", Keyword}, {"alignof", Keyword}, {"break", Keyword}, {"case", Keyword}, {"const", Keyword}, {"constexpr", Keyword},
+	{"continue", Keyword}, {"default", Keyword}, {"do", Keyword}, {"else", Keyword}, {"extern", Keyword}, {"for", Keyword},
+	{"goto", Keyword}, {"if", Keyword}, {"inline", Keyword}, {"nullptr", Keyword}, {"register", Keyword}, {"restrict", Keyword},
+	{"return", Keyword}, {"signed", Keyword}, {"sizeof", Keyword}, {"static", Keyword}, {"static_assert", Keyword}, {"struct", Keyword},
+	{"switch", Keyword}, {"thread_local", Keyword}, {"typedef", Keyword}, {"typeof", Keyword}, {"typeof_unqual", Keyword}, {"union", Keyword},
+	{"usigned", Keyword}, {"volatile", Keyword}, {"while", Keyword},
+	{"+", MathOP}, {"-", MathOP}, {"*", MathOP}, {"/", MathOP}, {"%", MathOP}, {"++", MathOP}, {"--", MathOP},
+	{"&", BitOP}, {"|", BitOP}, {"^", BitOP}, {"~", BitOP}, {"<<", BitOP}, {">>", BitOP},
+	{"&&", LogOP}, {"||", LogOP}, {"!", LogOP},
+	{"==", Comparison}, {"!=", Comparison}, {"<", Comparison}, {">", Comparison}, {"<=", Comparison}, {">=", Comparison}
+
 };
 
 struct Token
 {
-	std::string value;
+	std::string value = "";
 	size_t line = 0;
-	TokenType generalType = Unknown;
-	VariableType type = Void;
+	TokenType type = Unknown;
+	VariableType additionalType = Void;
 	bool isReference = false;
 	bool isPointer = false;
+	bool isUnsigned = false;
 
-	Token (std::string value, const size_t line, const TokenType generalType = Unknown, const VariableType type = Void) : value(std::move(value)), line(line), generalType(generalType), type(type) {}
+	Token (std::string value, const size_t line, const TokenType type = Unknown, const VariableType additionalType = Void) : value(std::move(value)), line(line), type(type), additionalType(additionalType) {}
 	Token() = default;
 
 	template <typename ... Args>
@@ -95,18 +120,23 @@ struct Token
 	template <typename ... Args>
 	[[nodiscard]] bool is(const TokenType first, const Args... args) const
 	{
-		return (this->generalType == first) || ((this->generalType == args) || ...);
+		return (this->type == first) || ((this->type == args) || ...);
 	}
 
 	template <typename ... Args>
-	bool is(const VariableType first, const Args... args) const
+	[[nodiscard]] bool is(const VariableType first, const Args... args) const
 	{
-		return (this->type == first) || ((this->type == args) || ...);
+		return (this->additionalType == first) || ((this->additionalType == args) || ...);
+	}
+
+	[[nodiscard]] bool is(const std::deque<std::string>& args) const
+	{
+		return Helper::vectorFind(args, this->value);
 	}
 
 	friend std::ostream& operator<<(std::ostream& os, const Token& t)
 	{
-		return os << "{" << stringTypes.at(t.generalType) << ", " << t.value << "}";
+		return os << "{" << stringTypes.at(t.type) << ", " << t.value << "}";
 	}
 };
 
@@ -121,16 +151,22 @@ class TokenTreeNode : public Token
 		{
 			this->value = token.value;
 			this->line = token.line;
-			this->generalType = token.generalType;
 			this->type = token.type;
+			this->additionalType = token.additionalType;
+			this->isReference = token.isReference;
+			this->isPointer = token.isPointer;
+			this->isUnsigned = token.isUnsigned;
 		}
 
 		explicit TokenTreeNode (const TokenTreeNode* ttn, const bool withChildren = true)
 		{
 			this->value = ttn->value;
 			this->line = ttn->line;
-			this->generalType = ttn->generalType;
 			this->type = ttn->type;
+			this->additionalType = ttn->additionalType;
+			this->isReference = ttn->isReference;
+			this->isPointer = ttn->isPointer;
+			this->isUnsigned = ttn->isUnsigned;
 			this->parent = ttn->parent;
 			this->i = ttn->i;
 
@@ -152,27 +188,27 @@ class TokenTreeNode : public Token
 
 		bool operator==(const TokenTreeNode* ttn) const
 		{
-			return this->i == ttn->i && this->line == ttn->line && this->type == ttn->type
-				&& this->generalType == ttn->generalType && this->value == ttn->value
+			return this->i == ttn->i && this->line == ttn->line && this->additionalType == ttn->additionalType
+				&& this->type == ttn->type && this->value == ttn->value
 				&& this->parent == ttn->parent && this->children == ttn->children;
 		}
 		
 		bool operator==(const Token& token) const
 		{
-			return this->value == token.value && this->generalType == token.generalType && this->type == token.type && this->line == token.line;
+			return this->value == token.value && this->type == token.type && this->additionalType == token.additionalType && this->line == token.line;
 		}
 
 		void setToken(const Token& token)
 		{
 			this->value = token.value;
 			this->line = token.line;
-			this->generalType = token.generalType;
 			this->type = token.type;
+			this->additionalType = token.additionalType;
 		}
 
 		void addChild(TokenTreeNode* child, const bool front = false)
 		{
-			if (child != nullptr && child->generalType != Line_End)
+			if (child != nullptr && child->type != Line_End)
 			{
 				child->parent = this;
 
@@ -189,7 +225,7 @@ class TokenTreeNode : public Token
 
 		void addChild(TokenTreeNode* child, const size_t i)
 		{
-			if (child != nullptr && child->generalType != Line_End)
+			if (child != nullptr && child->type != Line_End)
 			{
 				child->parent = this;
 
@@ -205,7 +241,7 @@ class TokenTreeNode : public Token
 			if (i >= this->children.size() && i >= 0)
 				throw std::runtime_error("Out of bounds!");
 
-			if (child != nullptr && child->generalType != Line_End && i < this->children.size())
+			if (child != nullptr && child->type != Line_End && i < this->children.size())
 			{
 				child->parent = this;
 
@@ -274,7 +310,7 @@ class TokenTreeNode : public Token
 		*/
 		[[nodiscard]] std::string ToString() const
 		{
-			return std::to_string(this->generalType) + "(" + this->value + ")";
+			return std::to_string(this->type) + "(" + this->value + ")";
 		}
 
 		void printTree()
@@ -287,10 +323,10 @@ class TokenTreeNode : public Token
 			if (node == nullptr)
 				return;
 
-			std::cout << std::string(level, '\t') << stringTypes.at(node->generalType) + ": " << node->value;
+			std::cout << std::string(level, '\t') << stringTypes.at(node->type) + ": " << node->value;
 
-			if (node->type != Void)
-				std::cout << "\t[ " + variableStringTypes.at(node->type) + " ]";
+			if (node->additionalType != Void)
+				std::cout << "\t[ " + variableStringTypes.at(node->additionalType) + " ]";
 
 			std::cout << std::endl;
 

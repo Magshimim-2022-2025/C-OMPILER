@@ -1,24 +1,77 @@
 #pragma once
 #include "Globals.hpp"
 
+/// <summary>
+/// A class which represent the lexical anlysis stage.
+/// </summary>
 class Lexer
 {
 	public:
-		static std::deque<Token> lexicalAnalyze(std::deque<Token> tokens);
-		static TokenType getTokenType(const std::string& value);
+		/// <summary>
+		/// A function which classifies all tokens.
+		/// </summary>
+		static void lexicalAnalyze();
+
+		/// <summary>
+		/// A function which returns the type of the given token.
+		/// </summary>
+		/// <param name="token"></param>
+		static TokenType getTokenType(const Token& token);
 
 	private:
-		static bool isIdentifier(std::string value);
-		static bool isType(const std::string& value);
-		static bool isKeyword(const std::string& value);
-		static bool isInt(std::string value);
-		static bool isFloat(const std::string& value);
-		static bool isBool(const std::string& value);
-		static bool isCalculation(const std::string& value);
-		static bool isComparison(const std::string& value);
+		/// <summary>
+		/// A function which returns whether the given value is a variable / function type.
+		/// </summary>
+		/// <param name="value"></param>
+		static bool isType(const std::string& value) { return !value.empty() && Helper::vectorFind(types, value); }
 
-		static void handleValues(std::deque<Token>& tokens, size_t i);
-		static void handleElseIf(std::deque<Token>& tokens, size_t i);
-		static void handleShort(std::deque<Token>& tokens, size_t i);
+		/// <summary>
+		/// A function which returns whether the given value is a keyword in c.
+		/// </summary>
+		/// <param name="value"></param>
+		static bool isKeyword(const std::string& value) { return !value.empty() && Helper::vectorFind(keywords, value); }
+
+		/// <summary>
+		/// A function which returns whether the given value is an integer.
+		/// </summary>
+		/// <param name="value"></param>
+		static bool isInt(std::string value) { return !value.empty() && std::ranges::all_of(value, isdigit); }
+
+		/// <summary>
+		/// A function which returns whether the given value is a decimal number.
+		/// </summary>
+		/// <param name="value"></param>
+		static bool isFloat(const std::string& value) { return !value.empty() && value.find('.') != std::string::npos && value.find_first_not_of("0123456789.-") == std::string::npos; }
+		
+		/// <summary>
+		/// A function which returns whether the given value is a mathematical operator.
+		/// </summary>
+		/// <param name="value"></param>
+		static bool isCalculation(const std::string& value) { return !value.empty() && (Helper::vectorFind(arithmeticOperators, value) || Helper::vectorFind(bitwiseOperators, value)); }
+		
+		/// <summary>
+		/// A function which returns whether the given value is a comparison operator.
+		/// </summary>
+		/// <param name="value"></param>
+		static bool isComparison(const std::string& value) { return !value.empty() && Helper::vectorFind(comparisonOperators, value); }
+
+		/// <summary>
+		/// A function which returns whether the given value can be used as an identifier.
+		/// </summary>
+		/// <param name="token"></param>
+		static bool isIdentifier(const Token& token);
+
+		/// <summary>
+		/// A function which decides the type of the value.
+		/// </summary>
+		/// <param name="i">The token's index in the list</param>
+		static void handleValues(size_t i);
+
+		/// <summary>
+		/// A function which fixes ++ and -- to +=1 and -=1.
+		/// </summary>
+		/// <param name="i">The token's index in the list</param>
+		static void handleIncDec(size_t i);
+
+		static void fixVariablesNames();
 };
-

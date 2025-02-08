@@ -1,7 +1,7 @@
 #include "Preprocessor.h"
 #include "Tokenizer.h"
 #include "Lexer.h"
-#include "Parser.h"
+#include "Parser1.h"
 #include "Synthesizer.h"
 
 #include <iostream>
@@ -11,25 +11,23 @@
 #include <iomanip>
 #include <cmath>
 
-std::deque<std::string> Globals::errors;
-std::map<std::string, FunctionInfo> Globals::functions = { {"", FunctionInfo()}};
-
-
 void printOriginalFile(const std::string &path);
 std::string preprocess(const std::string& path);
-std::deque<Token> tokenize(const std::string& res);
-void lexicalAnalyze(std::deque<Token>& tokens);
-TokenTreeNode* parse(std::deque<Token>& tokens);
+void tokenize(const std::string& res);
+void lexicalAnalyze();
+TokenTreeNode* parse();
 
 std::string generateCode(TokenTreeNode *root);
 
 
-enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
-std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Synthesizer };
+enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser1, Optimizer, Synthesizer, Assembler, Linker };
+std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser1, Synthesizer };
 
 
 int main()
 {
+	functions[""] = FunctionInfo();
+
 	std::string path = "./Tests/entry.c";
 
 	if (std::filesystem::current_path().string().ends_with("cmake-build-debug"))
@@ -41,15 +39,14 @@ int main()
 		printOriginalFile(path);
 
 	const std::string& res = preprocess(path);
-	std::deque<Token> tokens = tokenize(res);
+	tokenize(res);
+	lexicalAnalyze();
+	TokenTreeNode* root = parse();
 
-	lexicalAnalyze(tokens);
-	TokenTreeNode* root = parse(tokens);
-
-	if (!Globals::errors.empty())
+	if (!errors.empty())
 	{
 		std::cout << "\033[33mCannot generate assembly code, please fix those issues and try again\033[0m" << std::endl;
-		Helper::vectorPrint(Globals::errors, true, "\033[31m");
+		Helper::vectorPrint(errors, true, "\033[31m");
 		return 0;
 	}
 
@@ -86,9 +83,9 @@ std::string preprocess(const std::string& path)
 	return resStr;
 }
 
-std::deque<Token> tokenize(const std::string& res)
+void tokenize(const std::string& res)
 {
-	std::deque<Token> tokens = Tokenizer::tokenize(res);
+	Tokenizer::tokenize(res);
 
 	if (Helper::vectorFind(options, Tokenizer))
 	{
@@ -96,13 +93,11 @@ std::deque<Token> tokenize(const std::string& res)
 		Helper::vectorPrint(tokens);
 		std::cout << std::endl;
 	}
-
-	return tokens;
 }
 
-void lexicalAnalyze(std::deque<Token> &tokens)
+void lexicalAnalyze()
 {
-	tokens = Lexer::lexicalAnalyze(tokens);
+	Lexer::lexicalAnalyze();
 
 	if (Helper::vectorFind(options, Lexer))
 	{
@@ -112,11 +107,11 @@ void lexicalAnalyze(std::deque<Token> &tokens)
 	}
 }
 
-TokenTreeNode* parse(std::deque<Token>& tokens)
+TokenTreeNode* parse()
 {
-	TokenTreeNode * root = Parser::parse(tokens);
+	TokenTreeNode * root = Parser1::parse();
 
-	if (Helper::vectorFind(options, Parser))
+	if (Helper::vectorFind(options, Parser1))
 	{
 		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
 
@@ -137,9 +132,9 @@ std::string generateCode(TokenTreeNode *root)
 	{
 		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
 
-		for (auto& [funcName, funcInfo] : Globals::functions)
+		for (auto& [funcName, funcInfo] : functions)
 			for (auto& [varName, varInfo] : funcInfo.variables)
-				std::cout << varName << ": " << variableStringTypes.at(varInfo.type) << ", " << varInfo.offset << ", " << varInfo.isArg << ")" << std::endl;
+				std::cout << varName << ": " << variableStringTypes.at(varInfo.additionalType) << ", " << varInfo.offset << ", " << varInfo.isArg << ")" << std::endl;
 
 		std::cout << std::endl << output << std::endl;
 	}

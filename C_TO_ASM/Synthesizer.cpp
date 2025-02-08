@@ -1,5 +1,5 @@
 #include "Synthesizer.h"
-#include "Parser.h"
+#include "Parser1.h"
 
 size_t Synthesizer::offset = 0;
 size_t Synthesizer::bodyCount = 0;
@@ -25,7 +25,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 	if (ttn == nullptr)
 		return;
 
-	switch (ttn->generalType)
+	switch (ttn->type)
 	{
 		case Function_Definition:
 			handleFunctionDefinition(ttn);
@@ -41,7 +41,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 
 			else if (ttn->value == "while")
 			{
-				if (ttn->type == Do_While)
+				if (ttn->additionalType == Do_While)
 					ttn = handleLoopDoWhile(ttn);
 
 				else
@@ -139,7 +139,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 
 std::pair<size_t, bool> Synthesizer::getVariableOffset(const std::string& varName)
 {
-	for (auto& [funcName, funcInfo] : Globals::functions)
+	for (auto& [funcName, funcInfo] : functions)
 		if (funcInfo.variables.contains(varName))
 			return std::make_pair(funcInfo.variables.at(varName).offset, true);
 
@@ -162,11 +162,11 @@ void Synthesizer::addToCurrentBody(const std::string &str)
 
 std::string Synthesizer::getTokenAsm(TokenTreeNode* ttn)
 {
-	switch (ttn->generalType)
+	switch (ttn->type)
 	{
 		case Variable_Definition:
 		case Variable:
-			return asmPtr.at(ttn->type) + " [EBP - " + getVariableOffsetStr(ttn->value) + "]";
+			return asmPtr.at(ttn->additionalType) + " [EBP - " + getVariableOffsetStr(ttn->value) + "]";
 
 		case Function_Definition:
 			return "_" + ttn->value.substr(ttn->value.find(' ') + 1);
@@ -263,11 +263,11 @@ std::string Synthesizer::getOpposite(const TokenTreeNode* ttn)
 
 size_t Synthesizer::getCurrentFunctionOffset(const TokenTreeNode* ttn)
 {
-	while (ttn != nullptr && ttn->generalType != Function_Definition)
+	while (ttn != nullptr && ttn->type != Function_Definition)
 		ttn = ttn->parent;
 
 	if (ttn != nullptr)
-		return Globals::functions.at(ttn->value).currentOffset;
+		return functions.at(ttn->value).currentOffset;
 
 	throw std::runtime_error("The function does not exists!");
 }
@@ -277,12 +277,12 @@ void Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
 	const std::string name = "_" + ttn->value.substr(ttn->value.find(' ') + 1);
 	bodies.pushLastBack(name);
 
-	bodies[name] += "\tMOV EBP, ESP\n\tSUB ESP, " + std::to_string(Globals::functions.at(ttn->value).currentOffset) + "\n\n";
+	bodies[name] += "\tMOV EBP, ESP\n\tSUB ESP, " + std::to_string(functions.at(ttn->value).currentOffset) + "\n\n";
 }
 
 void Synthesizer::handleCall(TokenTreeNode* ttn)
 {
-	const std::deque<TokenTreeNode*> arguments = Globals::functions.at(ttn->value).start->children[0]->children;
+	const std::deque<TokenTreeNode*> arguments = functions.at(ttn->value).start->children[0]->children;
 	std::deque<std::string> varNames;
 
 	for (const TokenTreeNode* argument : arguments)
@@ -302,7 +302,7 @@ void Synthesizer::handleCall(TokenTreeNode* ttn)
 			str += child->value;
 
 		else if (child->is(Function_Call))
-			str += asmPtr.at(Globals::functions.at(child->value).rType) + " [EBP - " + getVariableOffsetStr(varNames[child->i]) + "]";
+			str += asmPtr.at(functions.at(child->value).rType) + " [EBP - " + getVariableOffsetStr(varNames[child->i]) + "]";
 
 		str += "\n";
 
@@ -323,7 +323,7 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 	if (ttn->children[1]->is(LogOP))
 		handleOrAnd(ttn, ttn->children[1]->is("&&"));
 
-	else if (Helper::vectorFind({MathOP, BitOP }, ttn->children[1]->generalType))
+	else if (Helper::vectorFind({MathOP, BitOP }, ttn->children[1]->type))
 		ttn = handleMath(ttn);
 
 	else if (ttn->children[1]->is(Comparison))
@@ -348,10 +348,10 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 		const size_t offset = getVariableOffset(ttn->children[1]->value + "$return").first - getCurrentFunctionOffset(ttn);
 
 		if (offset > 0)
-			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP - " + std::to_string(offset) + "]\n";
+			str = "\tMOV EAX, " + asmPtr.at(functions.at(ttn->children[1]->value).rType) + " [EBP - " + std::to_string(offset) + "]\n";
 
 		else
-			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP + " + std::to_string(0 - offset) + "]\n";
+			str = "\tMOV EAX, " + asmPtr.at(functions.at(ttn->children[1]->value).rType) + " [EBP + " + std::to_string(0 - offset) + "]\n";
 
 		str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
 		addToCurrentBody(str);
@@ -443,7 +443,7 @@ void Synthesizer::handleFloatOp(TokenTreeNode* ttn)
 
 TokenTreeNode* Synthesizer::handleMath(TokenTreeNode* ttn)
 {
-	if (ttn->children[1]->children[0]->type == Float)
+	if (ttn->children[1]->children[0]->additionalType == Float)
 	{
 		handleFloatOp(ttn);
 		return ttn;

@@ -4,15 +4,9 @@
 #include "BodiesHandler.h"
 
 static const std::map<VariableType, int> bytes = {
-	{ Int, 4 },
-	{ Float, 4 },
-	{ Double, 8 },
-	{ Char, 1 },
-	{ Bool, 1 },
-	{ Short, 2 },
-	{ Long, 4 },
-	{ LongLong, 8 },
-	{ LongDouble, 8 }
+	{ Int, 4 }, { Float, 4 }, { Double, 8 },
+	{ Char, 1 }, { Short, 2 }, { Long, 4 },
+	{ LongLong, 8 }, { LongDouble, 8 }
 };
 
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Parser.h"
+#include "Parser1.h"
 
 class ErrorFinderParser
 {
@@ -11,7 +11,7 @@ class ErrorFinderParser
 
 	private:
 		static VariableType findOperatorType(const TokenTreeNode* tempParent);
-		static void findAssignmentErrors(const TokenTreeNode* tempParent, VariableType type);
+		static void findAssignmentErrors(const TokenTreeNode* tempParent, VariableType additionalType);
 		static void findOperatorErrors(const TokenTreeNode* tempParent);
 };
 
