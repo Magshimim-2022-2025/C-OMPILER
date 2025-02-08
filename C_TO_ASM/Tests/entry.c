@@ -2,7 +2,8 @@
 
 int main()
 {
-    return 1 > 2;
+    int a = 1;
+    a %= 2;
     return 0;
 }
 

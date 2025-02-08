@@ -76,7 +76,7 @@ std::string Tokenizer::getNextToken(const std::string &input, size_t& pos)
 		return ret;
 	}
 
-	else if (Helper::vectorFind({ "&&", "||", "<<", ">>", "++", "--", "==", "!=", "<", ">", "<=", ">=", "<<", ">>", "+=", "-=", "*=", "/=", "%=", "&=",  }, input.substr(pos, 2)))
+	else if (Helper::vectorFind({ "&&", "||", "<<", ">>", "++", "--", "==", "!=", "<", ">", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=" }, input.substr(pos, 2)))
 	{
 		std::string ret = input.substr(pos, 2);
 		pos += 2;
