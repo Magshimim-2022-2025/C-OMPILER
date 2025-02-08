@@ -28,6 +28,7 @@ class Synthesizer
 		static std::string synthesize(TokenTreeNode* root);
 
 	private:
+		static std::string createDataSection();
 		static void generateOutput(TokenTreeNode* ttn);
 		static std::pair<size_t, bool> getVariableOffset(const std::string& varName);
 		static std::string getVariableOffsetStr(const std::string& varName);

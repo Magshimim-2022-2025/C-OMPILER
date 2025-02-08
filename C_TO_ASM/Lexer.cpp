@@ -7,16 +7,16 @@ std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 		if (tokens[i].is("\\n"))
 			continue;
 
-		if (tokens[i].value == "*" && tokens[i-1].generalType == Type)
+		if (tokens[i].value == "*" && tokens[i - 1].generalType == Type)
 		{
-			tokens[i+1].isPointer = true;
+			tokens[i + 1].isPointer = true;
 			tokens[i].value = tokens[i].value.substr(0, tokens[i].value.size() - 1);
 			std::cout << "marked " << tokens[i + 1].value << "as pointer " << std::endl;
 			tokens.erase(tokens.begin() + i);
 		}
 
-		else if(tokens[i].value == "*" && getTokenType(tokens[i+1].value) == Variable)
-		{	
+		else if (tokens[i].value == "*" && getTokenType(tokens[i + 1].value) == Variable)
+		{
 			//tokens[i] = Token(tokens[i + 1].value, tokens[i].line, Variable, tokens[i + 1].type);
 			//tokens.erase(tokens.begin() + i + 1);
 			//std::cout << "replaced with non pointer variable";
@@ -24,14 +24,40 @@ std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 			tokens.erase(tokens.begin() + i);
 		}
 
-		
+		// int* a = {};
+		if (tokens[i].value == "{" && tokens[i - 2].is(Variable))
+		{
+			tokens.erase(tokens.begin() + i);
+			
+			std::deque<Token> values;
+			while (tokens[i].value != "}")
+			{
+				tokens[i].generalType = getTokenType(tokens[i].value);
+				if (tokens[i].value != ",")
+				{
+					values.push_back(tokens[i]);
+				}
+				tokens.erase(tokens.begin() + i);
+			}
+
+			const std::string varname = tokens[i - 2].value + "DATA";
+			tokens[i] = Token(varname, tokens[i].line);
+			getTokenType(tokens[i].value);
+			tokens[i].generalType = Value;
+			tokens[i].type = String;
+
+			Globals::dataSection.insert(std::pair{ varname, values });
+			tokens[i - 2].isDataSectionPointer = true;
+		}
+
+
 		tokens[i].generalType = getTokenType(tokens[i].value);
 
 		if (tokens[i].is(Value))
 			handleValues(tokens, i);
 
 		//if (tokens[i].is("for", "while", "if", "else", "else if"))
-			//handleShort(tokens, i);
+		//handleShort(tokens, i);
 
 		if (i + 1 < tokens.size() && tokens[i].is("else") && tokens[i + 1].is("if"))
 			handleElseIf(tokens, i);

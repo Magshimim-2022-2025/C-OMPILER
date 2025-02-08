@@ -13,6 +13,8 @@
 
 std::deque<std::string> Globals::errors;
 std::map<std::string, FunctionInfo> Globals::functions = { {"", FunctionInfo()}};
+std::map<const std::string, std::deque<Token>> Globals::dataSection;
+
 
 
 void printOriginalFile(const std::string &path);
