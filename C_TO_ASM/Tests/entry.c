@@ -2,7 +2,7 @@
 
 int main()
 {
-    //int* arr2 = {12, 13, 14, 15};
+    int* arr2 = {12, 17, 45, 32};
 
     int* a = 0;
     int* c = 3;
@@ -21,6 +21,11 @@ int main()
     *a = *c;
 
     *a = 4;
+
+    for(int i = 0; i < 4; i++)
+    {
+        printf("%d", arr2[i]);
+    }
 
     
     return 0;

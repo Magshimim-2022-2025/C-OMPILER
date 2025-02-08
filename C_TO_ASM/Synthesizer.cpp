@@ -15,6 +15,27 @@ std::string Synthesizer::synthesize(TokenTreeNode* root)
 
 	output += bodies.str();
 
+	output += createDataSection();
+
+	return output;
+}
+
+std::string Synthesizer::createDataSection()
+{
+	std::string output = "";
+	if (Globals::dataSection.size() > 0)
+	{
+		output += "section .data\n";
+		for (auto entry : Globals::dataSection)
+		{
+			output += entry.first + ":\n\t";
+			for (auto data : entry.second)
+			{
+				output += "db " + data.value + "\n\t";
+			}
+			output += "\n\n";
+		}
+	}
 	return output;
 }
 
