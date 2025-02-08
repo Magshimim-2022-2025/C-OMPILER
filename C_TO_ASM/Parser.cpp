@@ -228,7 +228,7 @@ bool Parser::handleDefinition(size_t& i)
 	if (!(i + 1 < tokens.size() && tokens[i].is(Type) && tokens[i + 1].is(Variable)))
 		return false;
 
-	Token temp(tokens[i + 1].value, tokens[i].line, Variable_Definition, strTypes.at(tokens[i].value));
+	Token temp(tokens[i + 1].value, tokens[i].line, Variable_Definition, strTypes.at(tokens[i].value), tokens[i].isDataSectionPointer);
 
 	if (tokens[i + 2].is(Open_Parentheses))
 		temp.generalType = Function_Definition;

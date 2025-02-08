@@ -40,11 +40,14 @@ std::deque<Token> Lexer::lexicalAnalyze(std::deque<Token> tokens)
 				tokens.erase(tokens.begin() + i);
 			}
 
-			tokens[i] = Token("0", tokens[i].line);
+			const std::string varname = tokens[i - 2].value + "DATA";
+			tokens[i] = Token(varname, tokens[i].line);
 			getTokenType(tokens[i].value);
+			tokens[i].generalType = Value;
+			tokens[i].type = String;
 
-			const std::string varname = tokens[i - 2].value;
 			Globals::dataSection.insert(std::pair{ varname, values });
+			tokens[i - 2].isDataSectionPointer = true;
 		}
 
 
