@@ -15,6 +15,27 @@ std::string Synthesizer::synthesize(TokenTreeNode* root)
 
 	output += bodies.str();
 
+	output += createDataSection();
+
+	return output;
+}
+
+std::string Synthesizer::createDataSection()
+{
+	std::string output = "";
+	if (Globals::dataSection.size() > 0)
+	{
+		output += "section .data\n";
+		for (auto entry : Globals::dataSection)
+		{
+			output += entry.first + ":\n\t";
+			for (auto data : entry.second)
+			{
+				output += "db " + data.value + "\n\t";
+			}
+			output += "\n\n";
+		}
+	}
 	return output;
 }
 
@@ -318,93 +339,100 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 	if (ttn->children.size() != 2)
 		throw std::runtime_error("An Assignment Token must have 2 children!");
 
+
 	std::string str;
-
-	if (ttn->children[1]->is(LogOP))
-		handleOrAnd(ttn, ttn->children[1]->is("&&"));
-
-	else if (Helper::vectorFind({MathOP, BitOP }, ttn->children[1]->generalType))
-		ttn = handleMath(ttn);
-
-	else if (ttn->children[1]->is(Comparison))
-		handleComparison(ttn);
-
-	else if (ttn->children[1]->is(Variable))
+	if(ttn->children[0]->isDataSectionPointer)
 	{
-		// this can be turned into 4 lines with turnery expressions
-		if (ttn->children[0]->isReference && ttn->children[1]->isReference) 
-		{
-			str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
-			str += "\tMOV EDX, DWORD PTR [EAX]\n";
-			str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
-			str += "\tMOV DWORD PTR [EAX], EDX\n\n";
-			addToCurrentBody(str);
-		}
-		else if(ttn->children[1]->isReference)
-		{
-			str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
-			str += "\tMOV EAX, DWORD PTR [EAX]\n";
-			str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
-			addToCurrentBody(str);
-		}
-		else if(ttn->children[0]->isReference)
-		{
-			str = "\tMOV EDX, " + getTokenAsm(ttn->children[1]) + "\n";
-			str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
-			str += "\tMOV DWORD PTR [EAX], EDX\n\n";
-			addToCurrentBody(str);
-
-		}
-		else
-		{
-			str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
-			str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
-			addToCurrentBody(str);
-		}
-	}
-
-	else if (ttn->children[1]->is(Value))
-	{
-		if(!ttn->children[0]->isReference)
-		{
-			str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", " + getTokenAsm(ttn->children[1]) + "\n\n";
-			addToCurrentBody(str);
-		}
-		else
-		{
-			str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
-			str += "\tMOV DWORD PTR [EAX], " + getTokenAsm(ttn->children[1]) + "\n\n";
-			addToCurrentBody(str);
-		}
-	}
-
-	else if (ttn->children[1]->is(Function_Call))
-	{
-		handleCall(ttn->children[1]);
-		const size_t offset = getVariableOffset(ttn->children[1]->value + "$return").first - getCurrentFunctionOffset(ttn);
-
-		if (offset > 0)
-			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP - " + std::to_string(offset) + "]\n";
-
-		else
-			str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP + " + std::to_string(0 - offset) + "]\n";
-
-		if(ttn->children[0]->isReference)
-		{
-			str += "\tMOV EDX, " + getTokenAsm(ttn->children[0]) + "\n";
-			str += "\tMOV DWORD PTR[EDX], EAX\n";
-		}
-		else
-		{
-			str += "\tMOV " + getTokenAsm(ttn->children[0]) + "EAX\n\n";
-		}
-		
+		str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", " + ttn->children[1]->value + "\n";
 		addToCurrentBody(str);
-		ttn->removeAndDelete(1);
-
-		return nullptr;
 	}
+	else
+	{
+		if (ttn->children[1]->is(LogOP))
+			handleOrAnd(ttn, ttn->children[1]->is("&&"));
 
+		else if (Helper::vectorFind({ MathOP, BitOP }, ttn->children[1]->generalType))
+			ttn = handleMath(ttn);
+
+		else if (ttn->children[1]->is(Comparison))
+			handleComparison(ttn);
+
+		else if (ttn->children[1]->is(Variable))
+		{
+			// this can be turned into 4 lines with turnery expressions
+			if (ttn->children[0]->isReference && ttn->children[1]->isReference)
+			{
+				str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
+				str += "\tMOV EDX, DWORD PTR [EAX]\n";
+				str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
+				str += "\tMOV DWORD PTR [EAX], EDX\n\n";
+				addToCurrentBody(str);
+			}
+			else if (ttn->children[1]->isReference)
+			{
+				str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
+				str += "\tMOV EAX, DWORD PTR [EAX]\n";
+				str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
+				addToCurrentBody(str);
+			}
+			else if (ttn->children[0]->isReference)
+			{
+				str = "\tMOV EDX, " + getTokenAsm(ttn->children[1]) + "\n";
+				str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
+				str += "\tMOV DWORD PTR [EAX], EDX\n\n";
+				addToCurrentBody(str);
+
+			}
+			else
+			{
+				str = "\tMOV EAX, " + getTokenAsm(ttn->children[1]) + "\n";
+				str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", EAX\n\n";
+				addToCurrentBody(str);
+			}
+		}
+
+		else if (ttn->children[1]->is(Value))
+		{
+			if (!ttn->children[0]->isReference)
+			{
+				str += "\tMOV " + getTokenAsm(ttn->children[0]) + ", " + getTokenAsm(ttn->children[1]) + "\n\n";
+				addToCurrentBody(str);
+			}
+			else
+			{
+				str += "\tMOV EAX, " + getTokenAsm(ttn->children[0]) + "\n";
+				str += "\tMOV DWORD PTR [EAX], " + getTokenAsm(ttn->children[1]) + "\n\n";
+				addToCurrentBody(str);
+			}
+		}
+
+		else if (ttn->children[1]->is(Function_Call))
+		{
+			handleCall(ttn->children[1]);
+			const size_t offset = getVariableOffset(ttn->children[1]->value + "$return").first - getCurrentFunctionOffset(ttn);
+
+			if (offset > 0)
+				str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP - " + std::to_string(offset) + "]\n";
+
+			else
+				str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP + " + std::to_string(0 - offset) + "]\n";
+
+			if (ttn->children[0]->isReference)
+			{
+				str += "\tMOV EDX, " + getTokenAsm(ttn->children[0]) + "\n";
+				str += "\tMOV DWORD PTR[EDX], EAX\n";
+			}
+			else
+			{
+				str += "\tMOV " + getTokenAsm(ttn->children[0]) + "EAX\n\n";
+			}
+
+			addToCurrentBody(str);
+			ttn->removeAndDelete(1);
+
+			return nullptr;
+		}
+	}
 	return ttn;
 }
 
