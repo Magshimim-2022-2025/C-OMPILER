@@ -4,6 +4,7 @@ int main()
 {
     int* arr2 = {12, 17, 45, 32};
 
+    arr [2] = 14;
     // int* a = 0;
     // int* c = 3;
     // float* b = 0;
