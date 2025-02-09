@@ -405,7 +405,7 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 				{
 					str += "\tMOV ESI, " + getTokenAsm(ttn->children[0]) + "\n";
 					str += "\tADD ESI, " +  std::to_string(ttn->children[0]->offset) + "\n";
-					str += "\tMOV ESI, " + getTokenAsm(ttn->children[1]) + "\n\n";
+					str += "\tMOV [ESI], " + getTokenAsm(ttn->children[1]) + "\n\n";
 
 				}
 				else
