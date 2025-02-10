@@ -434,9 +434,9 @@ std::string Synthesizer::handleMathOpFloat(TokenTreeNode* ttn)
 
 void Synthesizer::handleFloatOp(TokenTreeNode* ttn)
 {
-	std::string str = "\tfld dword ptr " + getTokenAsm(ttn->children[1]->children[0]) + "\n";
-	str += "\t" + handleMathOpFloat(ttn->children[1]) + "dword ptr " + getTokenAsm(ttn->children[1]->children[1]) + "\n";
-	str += "\tfstp dword ptr " + getTokenAsm(ttn->children[0]) + "\n\n";
+	std::string str = "\tfld " + getTokenAsm(ttn->children[1]->children[0]) + "\n";
+	str += "\t" + handleMathOpFloat(ttn->children[1]) + "" + getTokenAsm(ttn->children[1]->children[1]) + "\n";
+	str += "\tfstp " + getTokenAsm(ttn->children[0]) + "\n\n";
 	addToCurrentBody(str);
 }
 

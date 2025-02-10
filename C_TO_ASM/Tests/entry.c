@@ -2,14 +2,12 @@
 
 int main()
 {
-    int a = 1;
-    a %= 2;
+    float a = 12;
+    float b = 13;
+
+    a = a + b;
+    b = b * a;
+
     return 0;
 }
-
-int temp(int a, int b)
-{
-    return a;
-}
-
 
