@@ -2,16 +2,13 @@
 
 int main()
 {
-    if (1 > 2 && 2 > 3)
-    {
-        return 2;
-    }
-
-    else if (2 > 3)
-    {
-        return 3;
-    }
+    int a = 4;
+    int b = 3;
+    int c = 2;
+    int d = 1;
     
+    int res = a > b ? a : b > c ? b : c > d ? c : d;
+
     return 0;
 }
 

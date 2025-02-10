@@ -215,7 +215,7 @@ void Parser::handleArguments(size_t& i)
 	if (!currentParent->is(Function_Definition, Function_Call))
 		throw std::runtime_error("Cannot handle arguments without function definition or call as parent!");
 
-	auto* arguments = new TokenTreeNode(Token("", tokens[i].line, Arguments));
+	TokenTreeNode* arguments = new TokenTreeNode(Token("", tokens[i].line, Arguments));
 	currentParent->addChild(arguments);
 	currentParent = arguments;
 
@@ -422,9 +422,13 @@ void Parser::handleReturn(size_t& i)
 
 	else
 	{
+		TokenTreeNode* lastParent = currentParent;
+
 		currentParent->addChild(new TokenTreeNode(Token("return", tokens[i].line, Keyword)));
 		currentParent = currentParent->children.back();
 		i = generateAST(i + 1, j) - 1;
+
+		currentParent = lastParent;
 	}
 }
 
@@ -470,17 +474,14 @@ void Parser::handleLogicalOperand(const size_t& i)
 	if (!tokens[i].is("||", "&&"))
 		throw std::runtime_error("Cannot handle logical operand without logical operand!");
 
-	while (!Helper::vectorFind({ Term, Open_Parentheses, Open_Body }, currentParent->type))
+	while (!currentParent->is(Term, Open_Body, Open_Parentheses, Assignment))
 		currentParent = currentParent->parent;
 
 	TokenTreeNode* temp = currentParent->children.back();
 	currentParent->children.pop_back();
-
-	auto* child = new TokenTreeNode(tokens[i]);
+	TokenTreeNode* child = new TokenTreeNode(tokens[i]);
 	currentParent->addChild(child);
-
 	child->addChild(temp);
-
 	currentParent = child;
 }
 
@@ -492,11 +493,11 @@ void Parser::handleCondition(size_t& i)
 	if (tokens[i].is("else"))
 		return;
 
-	auto* condition = new TokenTreeNode(tokens[i]);
+	TokenTreeNode* condition = new TokenTreeNode(tokens[i]);
 	currentParent->addChild(condition);
 	currentParent = condition;
 
-	auto* term = new TokenTreeNode(Token("", tokens[i].line, Term));
+	TokenTreeNode* term = new TokenTreeNode(Token("", tokens[i].line, Term));
 	condition->addChild(term);
 	currentParent = term;
 
@@ -722,13 +723,13 @@ void Parser::handleFor(size_t& i)
 
 	TokenTreeNode* loop = currentParent;
 
-	auto* innitializer = new TokenTreeNode(Token("", currentParent->line, Innitializer));
+	TokenTreeNode* innitializer = new TokenTreeNode(Token("", currentParent->line, Innitializer));
 	loop->addChild(innitializer);
 	currentParent = innitializer;
 
 	generateAST(i + 1, sem1 + 1);
 
-	auto* term = new TokenTreeNode(Token("", currentParent->line, Term));
+	TokenTreeNode* term = new TokenTreeNode(Token("", currentParent->line, Term));
 	loop->addChild(term);
 	currentParent = term;
 
@@ -737,7 +738,7 @@ void Parser::handleFor(size_t& i)
 
 	generateAST(sem1 + 1, sem2 + 1);
 
-	auto* action = new TokenTreeNode(Token("", currentParent->line, Action));
+	TokenTreeNode* action = new TokenTreeNode(Token("", currentParent->line, Action));
 	loop->addChild(action);
 	currentParent = action;
 
@@ -759,7 +760,7 @@ void Parser::handleWhile(size_t& i)
 
 	TokenTreeNode* loop = currentParent;
 
-	auto* term = new TokenTreeNode(Token("", currentParent->line, Term));
+	TokenTreeNode* term = new TokenTreeNode(Token("", currentParent->line, Term));
 	loop->addChild(term);
 	currentParent = term;
 
@@ -799,7 +800,7 @@ void Parser::handleDoWhile(size_t& i)
 		throw std::runtime_error("Error: No match line end was found");
 
 	tokens[endBody + 1].additionalType = Do_While;
-	auto* loop = new TokenTreeNode(Token("while", tokens[endBody + 1].line, Loop, Do_While));
+	TokenTreeNode* loop = new TokenTreeNode(Token("while", tokens[endBody + 1].line, Loop, Do_While));
 	currentParent->addChild(loop);
 	currentParent = loop;
 
@@ -889,7 +890,7 @@ void Parser::correctParentheses(TokenTreeNode* tempParent)
 		else if (open->children.size() == 2 || open->children.size() == 1 && !open->children.front()->is(Close_Parentheses))
 		{
 			TokenTreeNode* parent = open->parent;
-			auto* front = new TokenTreeNode(open->children.front());
+			TokenTreeNode* front = new TokenTreeNode(open->children.front());
 
 			const size_t i = open->i;
 
@@ -940,8 +941,8 @@ void Parser::correctOperands(TokenTreeNode* tempParent)
 	{
 		const std::string name = getCurrentFunction(tempParent) + "$$temp" + std::to_string(tempVars++);
 
-		auto* assignment = new TokenTreeNode(Token("=", tempParent->line, Assignment));
-		auto* temp = new TokenTreeNode(Token(name, tempParent->line, Variable_Definition, Int));
+		TokenTreeNode* assignment = new TokenTreeNode(Token("=", tempParent->line, Assignment));
+		TokenTreeNode* temp = new TokenTreeNode(Token(name, tempParent->line, Variable_Definition, Int));
 		currentFunctionSetVariableType(name, temp->additionalType);
 
 		TokenTreeNode* parent = tempParent->parent;
@@ -977,8 +978,8 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 
 	if (tempParent->parent->is(Assignment, LogOP, MathOP, BitOP))
 	{
-		auto* body = tempParent->parent->parent;
-		auto* before = tempParent->parent;
+		TokenTreeNode* body = tempParent->parent->parent;
+		TokenTreeNode* before = tempParent->parent;
 
 		while (body != nullptr && !body->is(Open_Body, Innitializer, Term, TermAssignment, Action))
 		{
@@ -991,7 +992,7 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 
 		Token tn = Token(tempParent->children[0]->value, tempParent->line, Variable, tempParent->additionalType);
 
-		auto* assignment = new TokenTreeNode(tempParent);
+		TokenTreeNode* assignment = new TokenTreeNode(tempParent);
 		assignment->parent->addChild(new TokenTreeNode(tn));
 		tempParent->parent->removeAndDelete(tempParent->i);
 		body->addChild(assignment, before->i);
@@ -999,7 +1000,7 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 
 	else if (tempParent->parent->is(Term))
 	{
-		auto* assignment = tempParent;
+		TokenTreeNode* assignment = tempParent;
 
 		Token tn = Token(assignment->children[0]->value, assignment->line, Variable, assignment->additionalType);
 
@@ -1010,7 +1011,7 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 
 	else if (tempParent->parent->is(Keyword))
 	{
-		auto* assignment = tempParent;
+		TokenTreeNode* assignment = tempParent;
 
 		Token tn = Token(assignment->children[0]->value, assignment->line, Variable, assignment->additionalType);
 
@@ -1033,7 +1034,7 @@ void Parser::correctOneChildCondition(TokenTreeNode* tempParent)
 		TokenTreeNode* temp = tempParent->children.back();
 		tempParent->children.pop_back();
 
-		auto* child = new TokenTreeNode(Token(">", tempParent->line, Comparison));
+		TokenTreeNode* child = new TokenTreeNode(Token(">", tempParent->line, Comparison));
 		child->addChild(temp);
 		child->addChild(new TokenTreeNode(Token("0", tempParent->line, Value, temp->additionalType)));
 		tempParent->addChild(child);
