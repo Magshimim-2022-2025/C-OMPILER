@@ -25,7 +25,6 @@ std::map<TokenType, std::function<void(size_t&)>> Parser::heatmap = {
 	{Comparison, [](size_t& i) {handleComparison(i); }},
 	{Assignment, [](size_t& i) {handleAssignment(i); }},
 	{Condition, [](size_t& i) {handleCondition(i); }},
-	{Ternary_Condition, [](size_t& i) {handleTernary(i); }},
 	{Loop, [](size_t& i) {handleLoop(i); }}
 
 };
@@ -339,6 +338,14 @@ void Parser::handleBitMathOperator(size_t& i)
 	child->addChild(temp);
 	currentParent->addChild(child);
 	currentParent = child;
+
+	size_t j = i + 1;
+	for (j = i + 1; j < tokens.size(); j++)
+		if (!tokens[j].is(Value, Variable, Variable_Definition, Function_Call))
+			break;
+
+	i = generateAST(i + 1, j) - 1;
+	currentParent = child->parent;
 }
 
 void Parser::handleCall(size_t& i)
@@ -390,23 +397,14 @@ void Parser::handleReturn(size_t& i)
 	if (notRegular)
 	{
 		TokenTreeNode* lastParent = currentParent;
+		VariableType additionalType = UnknownType;
 
-		TokenTreeNode* temp = new TokenTreeNode(Token("{", 0, Open_Body));
-		currentParent = temp;
-
-		generateAST(i + 1, j);
-
-		TokenTreeNode* value = new TokenTreeNode(currentParent->children.back());
-
-		while (!value->children.empty())
-			value = value->children.back();
+		for (size_t k = i + 1; k < j; k++)
+			if (tokens[k].is(Value, Variable, Variable_Definition, Function_Call))
+				additionalType = tokens[k].additionalType;
 
 		const std::string name = getCurrentFunction() + "$$temp" + std::to_string(tempVars++);
-		VariableType additionalType = value->additionalType;
-		delete value;
 		currentFunctionSetVariableType(name, additionalType);
-
-		currentParent = lastParent;
 
 		TokenTreeNode* assignment = new TokenTreeNode(Token("=", tokens[i].line, Assignment));
 		assignment->addChild(new TokenTreeNode(Token(name, tokens[i].line, Variable_Definition)));
@@ -469,7 +467,7 @@ void Parser::handleComparison(size_t& i)
 	currentParent = parent;
 }
 
-void Parser::handleLogicalOperand(const size_t& i)
+void Parser::handleLogicalOperand(size_t& i)
 {
 	if (!tokens[i].is("||", "&&"))
 		throw std::runtime_error("Cannot handle logical operand without logical operand!");
@@ -976,7 +974,7 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 	if (tempParent->parent->is(TermAssignment) && tempParent->is(Assignment) && tempParent->i == tempParent->parent->children.size() - 1)
 		tempParent->parent->parent->addChild(new TokenTreeNode(Token(tempParent->children.front()->value, tempParent->line, Variable, tempParent->children.front()->additionalType)));
 
-	if (tempParent->parent->is(Assignment, LogOP, MathOP, BitOP))
+	if (tempParent->parent->is(Assignment, LogOP, MathOP, BitOP, Comparison))
 	{
 		TokenTreeNode* body = tempParent->parent->parent;
 		TokenTreeNode* before = tempParent->parent;

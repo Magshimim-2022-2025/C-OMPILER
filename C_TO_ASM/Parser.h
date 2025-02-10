@@ -46,7 +46,7 @@ class Parser
 		static void handleKeyword(size_t& i);
 
 		static void handleComparison(size_t& i);
-		static void handleLogicalOperand(const size_t& i);
+		static void handleLogicalOperand(size_t& i);
 		static void handleCondition(size_t& i);
 		static size_t getTernaryDividor(size_t& i);
 		static size_t getTernaryEnd(size_t dividor);

@@ -7,7 +7,10 @@ int main()
     int c = 2;
     int d = 1;
     
-    int res = a > b ? a : b > c ? b : c > d ? c : d;
+    if (a > b == 1 && c > d == 2)
+    {
+        return 1;
+    }
 
     return 0;
 }
