@@ -30,7 +30,7 @@ LC0:
 	.def	_main;	.scl	2;	.type	32;	.endef
 _main:
 	push	ebp
-	mov	ebp, esp
+	MOV	EBP, ESP
 	push	edi
 	push	esi
 	push	ebx

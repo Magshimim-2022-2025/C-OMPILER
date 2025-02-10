@@ -9,7 +9,7 @@ BodiesHandler Synthesizer::bodies;
 std::string Synthesizer::synthesize(TokenTreeNode* root)
 {
 	generateOutput(root);
-	std::string output = ".global _main\n";
+	std::string output = ".intel_syntax \n\n.global _main\n";
 
 	output += "\n";
 
@@ -405,7 +405,7 @@ TokenTreeNode* Synthesizer::handleAssignment(TokenTreeNode* ttn)
 				{
 					str += "\tMOV ESI, " + getTokenAsm(ttn->children[0]) + "\n";
 					str += "\tADD ESI, " +  std::to_string(ttn->children[0]->offset) + "\n";
-					str += "\tMOV [ESI], " + getTokenAsm(ttn->children[1]) + "\n\n";
+					str += "\tMOV DWORD PTR [ESI], " + getTokenAsm(ttn->children[1]) + "\n\n";
 
 				}
 				else
