@@ -2,7 +2,7 @@
 #include "Tokens.hpp"
 
 /// <summary>
-/// A class which represents the tokanization stage
+/// A class which represents the tokenization stage
 /// </summary>
 class Tokenizer
 {

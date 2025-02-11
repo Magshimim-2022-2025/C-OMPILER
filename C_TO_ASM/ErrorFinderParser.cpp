@@ -49,7 +49,7 @@ void ErrorFinderParser::findAssignmentErrors(const TokenTreeNode* tempParent, co
 
 void ErrorFinderParser::checkParenthesis()
 {
-	size_t parentheses = 0, curledParentheses = 0, brakets = 0;
+	long long parentheses = 0, curledParentheses = 0, brackets = 0;
 
 	for (const Token& token : tokens)
 	{
@@ -72,11 +72,11 @@ void ErrorFinderParser::checkParenthesis()
 			break;
 
 		case Open_Bracket:
-			brakets++;
+			brackets++;
 			break;
 
 		case Close_Bracket:
-			brakets--;
+			brackets--;
 			break;
 
 		default:
@@ -85,13 +85,13 @@ void ErrorFinderParser::checkParenthesis()
 	}
 
 	if (parentheses != 0)
-		throw std::runtime_error("There is not enough " + std::string((parentheses > 0) ? ")" : "(") + " in your code!");
+		throw std::runtime_error("There is not enough " + std::string(parentheses > 0 ? ")" : "(") + " in your code!");
 
 	if (curledParentheses != 0)
 		throw std::runtime_error("There is not enough " + std::string((curledParentheses > 0) ? "}" : "{") + " in your code!");
 
-	if (brakets != 0)
-		throw std::runtime_error("There is not enough " + std::string((brakets > 0) ? "]" : "[") + " in your code!");
+	if (brackets != 0)
+		throw std::runtime_error("There is not enough " + std::string((brackets > 0) ? "]" : "[") + " in your code!");
 }
 
 void ErrorFinderParser::findOperatorErrors(const TokenTreeNode* tempParent)

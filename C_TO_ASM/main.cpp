@@ -10,6 +10,7 @@
 #include <string>
 #include <iomanip>
 #include <cmath>
+#include <ranges>
 
 void printOriginalFile(const std::string &path);
 std::string preprocess(const std::string& path);
@@ -132,8 +133,8 @@ std::string generateCode(TokenTreeNode *root)
 	{
 		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
 
-		for (auto& [funcName, funcInfo] : functions)
-			for (auto& [varName, varInfo] : funcInfo.variables)
+		for (const auto& funcInfo : functions | std::views::values)
+			for (const auto& [varName, varInfo] : funcInfo.variables)
 				std::cout << varName << ": " << variableStringTypes.at(varInfo.additionalType) << ", " << varInfo.offset << ", " << varInfo.isArg << ")" << std::endl;
 
 		std::cout << std::endl << output << std::endl;

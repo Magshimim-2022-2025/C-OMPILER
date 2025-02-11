@@ -2,7 +2,7 @@
 #include "Globals.hpp"
 
 /// <summary>
-/// A class which represent the lexical anlysis stage.
+/// A class which represent the lexical analysis stage.
 /// </summary>
 class Lexer
 {

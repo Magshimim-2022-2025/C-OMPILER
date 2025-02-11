@@ -1,6 +1,6 @@
 #include "Synthesizer.h"
 #include "parser.h"
-
+#include <ranges>
 size_t Synthesizer::offset = 0;
 size_t Synthesizer::bodyCount = 0;
 
@@ -49,7 +49,7 @@ void Synthesizer::generateOutput(TokenTreeNode* ttn)
 
 std::pair<size_t, bool> Synthesizer::getVariableOffset(const std::string& varName)
 {
-	for (auto& [funcName, funcInfo] : functions)
+	for (const auto& funcInfo : functions | std::views::values)
 		if (funcInfo.variables.contains(varName))
 			return std::make_pair(funcInfo.variables.at(varName).offset, true);
 
@@ -124,7 +124,7 @@ TokenTreeNode* Synthesizer::handleCall(TokenTreeNode* ttn)
 		if (argument->is(Variable_Definition))
 			varNames.push_back(argument->value);
 
-	std::string str = "";
+	std::string str;
 
 	for (const TokenTreeNode* child : ttn->children[0]->children)
 	{
@@ -191,13 +191,13 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 	return ttn;
 }
 
-void Synthesizer::handleAddSub(TokenTreeNode* ttn)
+void Synthesizer::handleAddSub(const TokenTreeNode* ttn)
 {
 	const std::string command = ttn->children[1]->value == "+" ? "ADD" : "SUB";
 	addToCurrentBody("\t" + command + " EAX, EBX\n");
 }
 
-void Synthesizer::handleMulDiv(TokenTreeNode* ttn)
+void Synthesizer::handleMulDiv(const TokenTreeNode* ttn)
 {
 	const std::string command = ttn->children[1]->value == "*" ? "IMUL" : "IDIV";
 
@@ -214,57 +214,28 @@ void Synthesizer::handleModulo(TokenTreeNode* ttn)
 	addToCurrentBody(str);
 }
 
-void Synthesizer::handleBitwise(TokenTreeNode* ttn)
+void Synthesizer::handleBitwise(const TokenTreeNode* ttn)
 {
-	std::string command;
-
-	if (ttn->value == "&")
-		command = "AND";
-
-	else if (ttn->value == "|")
-		command = "OR";
-
-	else if (ttn->value == "^")
-		command = "XOR";
-
-	else if (ttn->value == "~")
-		command = "NOT";
-
-	else if (ttn->value == "<<")
-		command = "SHL";
-
-	else if (ttn->value == ">>")
-		command = "SHR";
+	if (math.contains(ttn->value))
+		addToCurrentBody("\t" + math.at(ttn->value) + " EAX, EBX\n");
 
 	else
 		throw std::runtime_error("\"" + ttn->value + "\" is not a bitwise operator!");
-
-	addToCurrentBody("\t" + command + " EAX, EBX\n");
 }
 
-std::string Synthesizer::handleMathOpFloat(TokenTreeNode* ttn)
+std::string Synthesizer::handleMathOpFloat(const TokenTreeNode* ttn)
 {
-	if (ttn->is("*"))
-		return "fmul ";
-
-	if(ttn->is("-"))
-
-		return "fsub ";
-
-	if(ttn->is("/"))
-		return "fdiv ";
-
-	if(ttn->is("+"))
-		return "fadd ";
+	if (fmath.contains(ttn->value))
+		return fmath.at(ttn->value);
 
 	throw std::runtime_error("The current Token is not a floated math operator!");
 }
 
-void Synthesizer::handleFloatOp(TokenTreeNode* ttn)
+void Synthesizer::handleFloatOp(const TokenTreeNode* ttn)
 {
-	std::string str = "\tfld dword ptr " + getTokenAsm(ttn->children[1]->children[0]) + "\n";
-	str += "\t" + handleMathOpFloat(ttn->children[1]) + "dword ptr " + getTokenAsm(ttn->children[1]->children[1]) + "\n";
-	str += "\tfstp dword ptr " + getTokenAsm(ttn->children[0]) + "\n\n";
+	std::string str = "\tFLD DWORD PTR " + getTokenAsm(ttn->children[1]->children[0]) + "\n";
+	str += "\t" + handleMathOpFloat(ttn->children[1]) + "DWORD PTR " + getTokenAsm(ttn->children[1]->children[1]) + "\n";
+	str += "\tFSTP DWORD PTR " + getTokenAsm(ttn->children[0]) + "\n\n";
 	addToCurrentBody(str);
 }
 
@@ -298,7 +269,7 @@ TokenTreeNode* Synthesizer::handleMath(TokenTreeNode* ttn)
 	return nullptr;
 }
 
-void Synthesizer::handleOrAnd(TokenTreeNode* ttn, const bool isAnd)
+void Synthesizer::handleOrAnd(const TokenTreeNode* ttn, const bool isAnd)
 {
 	std::string str;
 	str += "\tMOV eax, " + getTokenAsm(ttn->children[1]->children[0]) + "\n";
@@ -319,7 +290,7 @@ void Synthesizer::handleOrAnd(TokenTreeNode* ttn, const bool isAnd)
 	addToCurrentBody(str);
 }
 
-void Synthesizer::handleComparison(TokenTreeNode* ttn)
+void Synthesizer::handleComparison(const TokenTreeNode* ttn)
 {
 	std::string str;
 	str += "\tMOV EAX, " + getTokenAsm(ttn->children[1]->children[0]) + "\n";
@@ -353,10 +324,9 @@ TokenTreeNode* Synthesizer::handleKeyword(TokenTreeNode* ttn)
 	return ttn;
 }
 
-TokenTreeNode* Synthesizer::handleLoopFor(TokenTreeNode* ttn)
+TokenTreeNode* Synthesizer::handleLoopFor(const TokenTreeNode* ttn)
 {
 	const std::string name = getBodyName();
-
 
 	for (TokenTreeNode* child : ttn->children[0]->children)
 		generateOutput(child);
@@ -401,7 +371,7 @@ TokenTreeNode* Synthesizer::handleLoopWhile(TokenTreeNode* ttn)
 	return nullptr;
 }
 
-TokenTreeNode* Synthesizer::handleLoopDoWhile(TokenTreeNode* ttn)
+TokenTreeNode* Synthesizer::handleLoopDoWhile(const TokenTreeNode* ttn)
 {
 	const std::string name = getBodyName();
 
@@ -439,7 +409,7 @@ TokenTreeNode* Synthesizer::handleLoop(TokenTreeNode* ttn)
 TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 {
 	if (!ttn->is(Term))
-		throw std::runtime_error("To hadle a Term a Term Token must be passed!");
+		throw std::runtime_error("To handle a Term a Term Token must be passed!");
 
 	if (ttn->children.size() < 2)
 		throw std::runtime_error("Term Token must have 2 children!");
@@ -453,7 +423,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	str += "\tCMP EAX, 0\n";
 	str += "\tJNZ " + name + "\n";
 
-	size_t i = ttn->parent->i;
+	long long i = ttn->parent->i;
 	if (i < ttn->parent->parent->children.size() && Helper::vectorFind({ "else if", "else" }, ttn->parent->parent->children[i + 1]->value))
 		str += "\tJMP " + name + "_ELSE\n\n";
 
@@ -469,7 +439,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	for (TokenTreeNode* child : ttn->parent->children[1]->children)
 		generateOutput(child);
 
-	for (size_t j = 0; j < ttn->parent->children[1]->children.size(); j++)
+	for (long long j = 0; j < ttn->parent->children[1]->children.size(); j++)
 		ttn->parent->children[1]->removeAndDelete(j);
 
 
@@ -498,10 +468,10 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	return nullptr;
 }
 
-void Synthesizer::handleTermLoop(TokenTreeNode* ttn, const std::string& targetName)
+void Synthesizer::handleTermLoop(const TokenTreeNode* ttn, const std::string& targetName)
 {
 	if (!ttn->is(Term))
-		throw std::runtime_error("To hadle a Term a Term Token must be passed!");
+		throw std::runtime_error("To handle a Term a Term Token must be passed!");
 
 	if (ttn->children.size() < 2)
 		throw std::runtime_error("Term Token must have 2 children!");

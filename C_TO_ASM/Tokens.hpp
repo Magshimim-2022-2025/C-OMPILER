@@ -100,7 +100,7 @@ const std::map<std::string, TokenType> stringToType
 
 struct Token
 {
-	std::string value = "";
+	std::string value;
 	size_t line = 0;
 	TokenType type = Unknown;
 	VariableType additionalType = Void;
@@ -145,9 +145,9 @@ class TokenTreeNode : public Token
 	public:
 		TokenTreeNode* parent;
 		std::deque<TokenTreeNode*> children;
-		size_t i;
+		long long i;
 
-		TokenTreeNode(const Token &token) : parent(nullptr), i(0)
+		explicit TokenTreeNode(const Token &token) : parent(nullptr), i(0)
 		{
 			this->value = token.value;
 			this->line = token.line;
@@ -177,11 +177,8 @@ class TokenTreeNode : public Token
 
 		~TokenTreeNode()
 		{
-			for (size_t i = 0; i < this->children.size(); i++)
-			{
-				delete this->children[i];
-				this->children[i] = nullptr;
-			}
+			for (const auto* child : this->children)
+				delete child;
 
 			this->children.clear();
 		}
@@ -218,7 +215,7 @@ class TokenTreeNode : public Token
 				else
 					this->children.push_back(child);
 
-				for (size_t j = 0; j < this->children.size(); j++)
+				for (long long j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;
 			}
 		}
@@ -231,12 +228,12 @@ class TokenTreeNode : public Token
 
 				this->children.insert(this->children.begin() + static_cast<long long>(i), child);
 
-				for (size_t j = 0; j < this->children.size(); j++)
+				for (long long j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;
 			}
 		}
 
-		void setChild(TokenTreeNode* child, const size_t i)
+		void setChild(TokenTreeNode* child, const long long i)
 		{
 			if (i >= this->children.size() && i >= 0)
 				throw std::runtime_error("Out of bounds!");
@@ -255,11 +252,11 @@ class TokenTreeNode : public Token
 				throw std::runtime_error("Out of bounds!");
 
 			if (i < 0)
-				i = this->children.size() + i;
+				i = static_cast<long long>(this->children.size() + i);
 
 			this->children.erase(this->children.begin() + i);
 
-			for (size_t j = 0; j < this->children.size(); j++)
+			for (long long j = 0; j < this->children.size(); j++)
 				if (this->children[j] != nullptr)
 					this->children[j]->i = j;
 		}
@@ -270,12 +267,12 @@ class TokenTreeNode : public Token
 				throw std::runtime_error("Out of bounds!");
 
 			if (i < 0)
-				i = this->children.size() + i;
+				i = static_cast<long long>(this->children.size() + i);
 
 			delete this->children[i];
 			this->children[i] = nullptr;
 
-			for (size_t j = 0; j < this->children.size(); j++)
+			for (long long j = 0; j < this->children.size(); j++)
 				if (this->children[j] != nullptr)
 					this->children[j]->i = j;
 		}

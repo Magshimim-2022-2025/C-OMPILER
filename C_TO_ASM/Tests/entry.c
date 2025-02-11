@@ -7,10 +7,7 @@ int main()
     int c = 2;
     int d = 1;
     
-    if (a > b == 1 && c > d == 2)
-    {
-        return 1;
-    }
+    return ((6 + ((a + b) * c)) + 1);
 
     return 0;
 }

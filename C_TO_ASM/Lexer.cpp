@@ -83,14 +83,14 @@ void Lexer::fixVariables()
 			tokens[i].type = Function_Call;
 	}
 
-	std::string currentFunction = "";
+	std::string currentFunction;
 	long long bodies = 0;
-	for (size_t i = 0; i < tokens.size(); i++)
+	for (auto& token : tokens)
 	{
-		if (tokens[i].is(Open_Body))
+		if (token.is(Open_Body))
 			bodies++;
 
-		if (tokens[i].is(Close_Body))
+		if (token.is(Close_Body))
 		{
 			bodies--;
 
@@ -98,10 +98,10 @@ void Lexer::fixVariables()
 				currentFunction = "";
 		}
 
-		if (tokens[i].is(Function_Definition))
-			currentFunction = tokens[i].value;
+		if (token.is(Function_Definition))
+			currentFunction = token.value;
 
-		if (tokens[i].is(Variable, Variable_Definition))
-			tokens[i].value = currentFunction + "$" + tokens[i].value;
+		if (token.is(Variable, Variable_Definition))
+			token.value = currentFunction + "$" + token.value;
 	}
 }

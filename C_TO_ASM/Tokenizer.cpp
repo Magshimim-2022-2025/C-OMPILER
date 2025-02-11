@@ -81,6 +81,6 @@ void Tokenizer::getTokens(const std::string& input)
 			line++;
 
 		else if (!value.empty())
-			tokens.push_back(Token(value, line));
+			tokens.emplace_back(value, line);
 	}
 }
