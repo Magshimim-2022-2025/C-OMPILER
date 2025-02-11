@@ -358,7 +358,7 @@ TokenTreeNode* Synthesizer::handleLoopWhile(TokenTreeNode* ttn)
 
 
 	auto* term = new TokenTreeNode(ttn->children[0]);
-	ttn->addChild(term, static_cast<size_t>(1));
+	ttn->addChild(term, static_cast<long long>(1));
 	handleTermLoop(term, name + "_LOOP");
 
 	for (TokenTreeNode* child : ttn->children[1]->children)

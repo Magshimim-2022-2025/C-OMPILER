@@ -220,13 +220,13 @@ class TokenTreeNode : public Token
 			}
 		}
 
-		void addChild(TokenTreeNode* child, const size_t i)
+		void addChild(TokenTreeNode* child, const long long i)
 		{
 			if (child != nullptr && child->type != Line_End)
 			{
 				child->parent = this;
 
-				this->children.insert(this->children.begin() + static_cast<long long>(i), child);
+				this->children.insert(this->children.begin() + i, child);
 
 				for (long long j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;

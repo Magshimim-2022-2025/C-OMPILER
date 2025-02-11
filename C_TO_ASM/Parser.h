@@ -34,11 +34,11 @@ class Parser
 		static void currentFunctionRemoveVariable(const std::string& varName);
 
 		static void handleParentheses(size_t& i, bool hasOpen = true);
-		static void handlePBC(size_t& i);
+		static void handlePBC(const size_t& i);
 		static void handleArguments(size_t& i);
-		static void handleVariableDefinition(size_t& i);
+		static void handleVariableDefinition(const size_t& i);
 		static void handleFunctionDefinition(size_t& i);
-		static void handleAssignmentWithOperator(size_t& i, TokenTreeNode* temp);
+		static void handleAssignmentWithOperator(const size_t& i, TokenTreeNode* temp);
 		static void handleAssignment(size_t& i);
 		static void handleBitMathOperator(size_t& i);
 		static void handleCall(size_t& i);
@@ -46,9 +46,9 @@ class Parser
 		static void handleKeyword(size_t& i);
 
 		static void handleComparison(size_t& i);
-		static void handleLogicalOperand(size_t& i);
+		static void handleLogicalOperand(const size_t& i);
 		static void handleCondition(size_t& i);
-		static size_t getTernaryDividor(size_t& i);
+		static size_t getTernaryDividor(const size_t& i);
 		static size_t getTernaryEnd(size_t dividor);
 		static void handleCallTernary(size_t& i, size_t dividor, size_t end);
 		static void handleTernary(size_t& i);
