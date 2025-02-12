@@ -1,107 +1,107 @@
 #include "Lexer.h"
 
-void Lexer::lexicalAnalyze()
+void Lexer::lexicalAnalyze ()
 {
-	for (size_t i = 0; i < tokens.size(); i++)
+	for ( size_t i = 0; i < tokens.size (); i++ )
 	{
-		tokens[i].type = Lexer::getTokenType(tokens[i]);
+		tokens[i].type = getTokenType ( tokens[i] );
 
-		if (tokens[i].is(Value))
-			Lexer::handleValues(i);
+		if ( tokens[i].is ( Value ) )
+			handleValues ( i );
 
-		else if (tokens[i].is("++", "--") && tokens[i - 1].is(Variable))
-			Lexer::handleIncDec(i);
+		else if ( tokens[i].is ( "++", "--" ) && tokens[i - 1].is ( Variable ) )
+			handleIncDec ( i );
 	}
 
-	Lexer::fixVariables();
+	fixVariables ();
 }
 
-TokenType Lexer::getTokenType(const Token& token)
+TokenType Lexer::getTokenType ( const Token& token )
 {
-	if (stringToType.contains(token.value))
-		return stringToType.at(token.value);
+	if ( stringToType.contains ( token.value ) )
+		return stringToType.at ( token.value );
 
-	if (Helper::stringContains(token.value, '"') || Lexer::isInt(token.value) || Lexer::isFloat(token.value))
+	if ( Helper::stringContains ( token.value, '"' ) || isInt ( token.value ) || isFloat ( token.value ) )
 		return Value;
 
-	if (Lexer::isIdentifier(token))
+	if ( isIdentifier ( token ) )
 		return Variable;
 
 	return Unknown;
 }
 
-bool Lexer::isIdentifier(const Token& token)
+bool Lexer::isIdentifier ( const Token& token )
 {
-	if (token.value.empty() || token.is(keywords) || (!std::isalpha(token.value[0]) && token.value[0] != '_'))
+	if ( token.value.empty () || token.is ( keywords ) || ( !std::isalpha ( token.value[0] ) && token.value[0] != '_' ) )
 		return false;
 
-	return std::all_of(token.value.begin() + 1, token.value.end(), [](char c) { return std::isalnum(c) || c == '_'; });
+	return std::all_of ( token.value.begin () + 1, token.value.end (), []( char c ) { return std::isalnum ( c ) || c == '_'; } );
 }
 
-
-void Lexer::handleValues(const size_t i)
+void Lexer::handleValues ( const size_t i )
 {
-	if (Helper::stringContains(tokens[i].value, '"'))
+	if ( Helper::stringContains ( tokens[i].value, '"' ) )
 		tokens[i].additionalType = String;
 
-	else if (isInt(tokens[i].value))
+	else if ( isInt ( tokens[i].value ) )
 		tokens[i].additionalType = Int;
 
-	else if (isFloat(tokens[i].value))
+	else if ( isFloat ( tokens[i].value ) )
 		tokens[i].additionalType = Float;
 }
 
-void Lexer::handleIncDec(size_t i)
+void Lexer::handleIncDec ( size_t i )
 {
-	if (tokens[i].is("++"))
+	if ( tokens[i].is ( "++" ) )
 		tokens[i].value = "+=";
 
-	else if (tokens[i].is("--"))
+	else if ( tokens[i].is ( "--" ) )
 		tokens[i].value = "-=";
 
 	tokens[i].type = Assignment;
 
-	tokens.insert(tokens.begin() + static_cast<long long>(i) + 1, Token("1", tokens[i].line, Value, tokens[i - 1].additionalType));
+	tokens.insert ( tokens.begin () + static_cast<long long> (i) + 1, Token ( "1", tokens[i].line, Value, tokens[i - 1].additionalType ) );
 }
 
-void Lexer::fixVariables()
+void Lexer::fixVariables ()
 {
-	for (size_t i = 0; i < tokens.size(); i++)
+	for ( size_t i = 0; i < tokens.size (); i++ )
 	{
-		if (tokens[i].is(Type) && tokens[i + 1].is(Variable))
+		if ( tokens[i].is ( Type ) && tokens[i + 1].is ( Variable ) )
 		{
 			tokens[i + 1].type = Variable_Definition;
-			tokens[i + 1].additionalType = strTypes.at(tokens[i].value);
-			tokens.erase(tokens.begin() + static_cast<long long>(i));
+			tokens[i + 1].additionalType = strTypes.at ( tokens[i].value );
+			tokens.erase ( tokens.begin () + static_cast<long long> (i) );
 			i--;
 		}
 
-		else if (tokens[i].is(Variable_Definition) && tokens[i + 1].is(Open_Parentheses))
+		else if ( tokens[i].is ( Variable_Definition ) && tokens[i + 1].is ( Open_Parentheses ) )
 			tokens[i].type = Function_Definition;
 
-		else if (tokens[i].is(Variable) && tokens[i + 1].is(Open_Parentheses))
+		else if ( tokens[i].is ( Variable ) && tokens[i + 1].is ( Open_Parentheses ) )
 			tokens[i].type = Function_Call;
 	}
 
 	std::string currentFunction;
 	long long bodies = 0;
-	for (auto& token : tokens)
+
+	for ( auto& token : tokens )
 	{
-		if (token.is(Open_Body))
+		if ( token.is ( Open_Body ) )
 			bodies++;
 
-		if (token.is(Close_Body))
+		if ( token.is ( Close_Body ) )
 		{
 			bodies--;
 
-			if (bodies == 0)
+			if ( bodies == 0 )
 				currentFunction = "";
 		}
 
-		if (token.is(Function_Definition))
+		if ( token.is ( Function_Definition ) )
 			currentFunction = token.value;
 
-		if (token.is(Variable, Variable_Definition))
+		if ( token.is ( Variable, Variable_Definition ) )
 			token.value = currentFunction + "$" + token.value;
 	}
 }

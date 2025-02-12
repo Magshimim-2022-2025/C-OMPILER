@@ -11,7 +11,7 @@ class Tokenizer
 		/// A function which creates a list of tokens which represents the input file.
 		/// </summary>
 		/// <param name="input">The data if the input file</param>
-		static void tokenize(const std::string& input);
+		static void tokenize ( const std::string& input );
 
 	private:
 		/// <summary>
@@ -20,7 +20,7 @@ class Tokenizer
 		/// <param name="input">The data if the input file</param>
 		/// <param name="pos">The current position</param>
 		/// <returns>Whether there is a token after the given position</returns>
-		static bool hasNext(const std::string &input, size_t pos) { return pos < input.length(); }
+		static bool hasNext ( const std::string& input, size_t pos ) { return pos < input.length (); }
 
 		/// <summary>
 		/// A function which returns the next token.
@@ -28,11 +28,11 @@ class Tokenizer
 		/// <param name="input">The data of the input file</param>
 		/// <param name="pos">The current position</param>
 		/// <returns>The next token</returns>
-		static std::string getNextToken(const std::string &input, size_t& pos);
+		static std::string getNextToken ( const std::string& input, size_t& pos );
 
 		/// <summary>
 		/// A function which creates a token list which represents the simplest way of the input file.
 		/// </summary>
 		/// <param name="input">The data of the input file</param>
-		static void getTokens(const std::string& input);
+		static void getTokens ( const std::string& input );
 };
