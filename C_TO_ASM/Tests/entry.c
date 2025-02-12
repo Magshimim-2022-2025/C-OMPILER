@@ -6,8 +6,7 @@ int main()
     //int b = 3;
     //int c = 2;
     //int d = 1;
-    int a = A;
-    return (((1 - ((7 * 17) / 5)) + ((2 / 4) % 3)) - 3);
+    return 1 - 7 * 17 / 5 + 2 / 4 % 3 - 9 * 8;
 
     return 0;
 }

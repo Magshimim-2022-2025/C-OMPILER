@@ -138,7 +138,7 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 	std::string str;
 
 	if(ttn->children[1]->is(LogOP))
-		handleOrAnd(ttn, ttn->children[1]->is("&&"));
+		handleOrAnd(ttn);
 
 	else if(Helper::vectorFind({ MathOP, BitOP }, ttn->children[1]->type))
 		ttn = handleMath(ttn);

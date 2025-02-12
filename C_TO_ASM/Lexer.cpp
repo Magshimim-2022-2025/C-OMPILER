@@ -14,6 +14,7 @@ void Lexer::lexicalAnalyze()
 	}
 
 	fixVariables();
+	addMathPriorities();
 }
 
 TokenType Lexer::getTokenType(const Token& token)
@@ -108,6 +109,57 @@ void Lexer::fixVariables()
 
 void Lexer::addMathPriorities()
 {
-	for(size_t i = 0; i < tokens.size(); i++)
-		if(tokens[i].is(MathOP))
+	for(long long i = 0; i < tokens.size(); i++)
+	{
+		if (tokens[i].is(MathOP))
+		{
+			long long from = 0;
+			long long to = 0;
+			bool inPar = false;
+
+			for (from = i - 1; from >= 0; from--)
+			{
+				if (tokens[from].is(Open_Parentheses))
+					inPar = false;
+
+				else if (tokens[from].is(Close_Parentheses))
+					inPar = true;
+
+				if (!inPar && !tokens[from].is(Value, Variable, Variable_Definition, Open_Parentheses, Close_Parentheses, Function_Call))
+					break;
+			}
+
+			for (to = i + 1; to < tokens.size(); to++)
+			{
+				if (tokens[from].is(Open_Parentheses))
+					inPar = true;
+
+				else if (tokens[from].is(Close_Parentheses))
+					inPar = false;
+
+				if (!inPar && !tokens[to].is(Value, Variable, Variable_Definition, Function_Call))
+				{
+					if (tokens[to].is(MathOP) && (tokens[i].is("*", "/", "%") && tokens[to].is("+", "-") || tokens[i].is("+", "-") && tokens[to].is("*", "/", "%")))
+						continue;
+
+					break;
+				}
+			}
+
+			if (to >= tokens.size())
+				throw std::runtime_error("Couldn't find end of math operation!");
+
+			if (to - from > 2)
+			{
+				tokens.insert(tokens.begin() + to, Token(")", tokens[to].line, Close_Parentheses));
+				tokens.insert(tokens.begin() + from + 1, Token("(", tokens[from].line, Open_Parentheses));
+			}
+
+			if (tokens[to + 1].is("*", "/", "%"))
+				i = from;
+
+			else
+				i++;
+		}
+	}	
 }
