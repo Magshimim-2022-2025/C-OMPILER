@@ -51,9 +51,6 @@ size_t Parser::generateAST(size_t from, size_t to)
 		if (tokens[i].is(Variable) && currentFunctionHasVariable(tokens[i].value))
 			tokens[i].additionalType = currentFunctionGetVariableType(tokens[i].value);
 
-		std::system("cls");
-		root->printTree();
-
 		if (heatmap.contains(tokens[i].type))
 			heatmap[tokens[i].type](i);
 
@@ -845,7 +842,6 @@ void Parser::finalCorrections()
 	removeNoneVariablesArguments();
 	correctOneChildCondition(root);
 	correctOperands(root);
-
 	for (const auto& funcInfo : functions | std::views::values)
 	{
 		for (const auto& varName : funcInfo.variables | std::views::keys)
@@ -975,6 +971,9 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 	if (!tempParent->is(Assignment) || tempParent->parent == nullptr)
 		return;
 
+	std::system("cls");
+	root->printTree();
+	
 	if (tempParent->parent->is(TermAssignment) && tempParent->is(Assignment) && tempParent->i == tempParent->parent->children.size() - 1)
 		tempParent->parent->parent->addChild(new TokenTreeNode(Token(tempParent->children.front()->value, tempParent->line, Variable, tempParent->children.front()->additionalType)));
 
@@ -995,11 +994,12 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 		Token tn = Token(tempParent->children[0]->value, tempParent->line, Variable, tempParent->additionalType);
 
 		auto* assignment = new TokenTreeNode(tempParent);
-		assignment->parent->addChild(new TokenTreeNode(tn));
-		tempParent->parent->removeAndDelete(tempParent->i);
+		assignment->parent->addChild(new TokenTreeNode(tn), tempParent->i);
 		body->addChild(assignment, before->i);
-	}
+		tempParent->parent->removeAndDelete(tempParent->i);
 
+	}
+	
 	else if (tempParent->parent->is(Term))
 	{
 		TokenTreeNode* assignment = tempParent;
