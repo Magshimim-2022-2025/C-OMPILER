@@ -20,7 +20,7 @@ class Tokenizer
 		/// <param name="input">The data if the input file</param>
 		/// <param name="pos">The current position</param>
 		/// <returns>Whether there is a token after the given position</returns>
-		static bool hasNext ( const std::string& input, size_t pos ) { return pos < input.length (); }
+		static bool hasNext ( const std::string& input, const size_t pos ) { return pos < input.length (); }
 
 		/// <summary>
 		/// A function which returns the next token.

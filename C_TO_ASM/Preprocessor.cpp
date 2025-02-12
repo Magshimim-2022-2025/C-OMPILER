@@ -61,18 +61,13 @@ std::deque<std::string> Preprocessor::preparse ( std::deque<std::string> lines )
 	return lines;
 }
 
-bool Preprocessor::canBeMacro ( const std::string& str, size_t pos ) { return ( pos == 0 || pos - 1 < 0 && !std::isalnum ( str[pos - 1] ) && str[pos - 1] != '_' ) && ( pos == str.size () - 1 || pos + 1 < str.size () && !std::isalnum ( str[pos + 1] ) && str[pos + 1] != '_' ); }
+bool Preprocessor::canBeMacro(const std::string& str, size_t pos)
+{
+	std::regex macroPattern("^[A-Za-z_][A-Za-z0-9_]*$");
+	return std::regex_match(str, macroPattern);
+}
 
 std::string Preprocessor::replaceMacro ( std::string str, const std::string& name, const std::string& value )
 {
-	size_t pos = 0;
-	while ( ( pos = str.find ( name, pos ) ) != std::string::npos )
-	{
-		if ( canBeMacro ( str, pos ) )
-			str.replace ( pos, name.length (), value );
-
-		pos += name.length ();
-	}
-
-	return str;
+	return std::regex_replace(str, std::regex("\\b" + name + "\\b"), value);
 }

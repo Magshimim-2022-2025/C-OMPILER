@@ -17,7 +17,6 @@ std::string preprocess ( const std::string& path );
 void tokenize ( const std::string& res );
 void lexicalAnalyze ();
 TokenTreeNode* parse ();
-
 std::string generateCode ( TokenTreeNode* root );
 
 enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser1, Optimizer, Synthesizer, Assembler, Linker };

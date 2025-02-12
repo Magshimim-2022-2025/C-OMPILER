@@ -73,5 +73,8 @@ class Lexer
 		/// <param name="i">The token's index in the list</param>
 		static void handleIncDec ( size_t i );
 
+		/// <summary>
+		/// A function that changes all variables names to start with their parent function name.
+		/// </summary>
 		static void fixVariables ();
 };

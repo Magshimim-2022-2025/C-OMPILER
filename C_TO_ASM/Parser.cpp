@@ -7,7 +7,7 @@ size_t Parser::tempVars = 0;
 TokenTreeNode* Parser::root = new TokenTreeNode ( Token ( "root", 0 ) );
 TokenTreeNode* Parser::currentParent = root;
 TokenTreeNode* Parser::currentAction;
-std::map<TokenType, std::function<void ( size_t& )>> Parser::heatmap = { { Keyword, []( size_t& i ) { handleKeyword ( i ); } }, { Open_Body, []( const size_t& i ) { handlePBC ( i ); } }, { Close_Body, []( const size_t& i ) { handlePBC ( i ); } }, { Open_Bracket, []( const size_t& i ) { handlePBC ( i ); } }, { Close_Bracket, []( const size_t& i ) { handlePBC ( i ); } }, { Open_Parentheses, []( const size_t& i ) { handlePBC ( i ); } }, { Close_Parentheses, []( const size_t& i ) { handlePBC ( i ); } }, { Ternary_Condition, []( size_t& i ) { handleTernary ( i ); } }, { Variable_Definition, []( const size_t& i ) { handleVariableDefinition ( i ); } }, { Function_Definition, []( size_t& i ) { handleFunctionDefinition ( i ); } }, { Function_Call, []( size_t& i ) { handleCall ( i ); } }, { LogOP, []( const size_t& i ) { handleLogicalOperand ( i ); } }, { BitOP, []( size_t& i ) { handleBitMathOperator ( i ); } }, { MathOP, []( size_t& i ) { handleBitMathOperator ( i ); } }, { Comparison, []( size_t& i ) { handleComparison ( i ); } }, { Assignment, []( size_t& i ) { handleAssignment ( i ); } }, { Condition, []( size_t& i ) { handleCondition ( i ); } }, { Loop, []( size_t& i ) { handleLoop ( i ); } } };
+std::map<TokenType, std::function<void  ( size_t& )>> Parser::heatmap = { { Keyword, []( size_t& i ) { handleKeyword ( i ); } }, { Open_Body, []( const size_t& i ) { handlePBC ( i ); } }, { Close_Body, []( const size_t& i ) { handlePBC ( i ); } }, { Open_Bracket, []( const size_t& i ) { handlePBC ( i ); } }, { Close_Bracket, []( const size_t& i ) { handlePBC ( i ); } }, { Open_Parentheses, []( const size_t& i ) { handlePBC ( i ); } }, { Close_Parentheses, []( const size_t& i ) { handlePBC ( i ); } }, { Ternary_Condition, []( size_t& i ) { handleTernary ( i ); } }, { Variable_Definition, []( const size_t& i ) { handleVariableDefinition ( i ); } }, { Function_Definition, []( size_t& i ) { handleFunctionDefinition ( i ); } }, { Function_Call, []( size_t& i ) { handleCall ( i ); } }, { LogOP, []( const size_t& i ) { handleLogicalOperand ( i ); } }, { BitOP, []( size_t& i ) { handleBitMathOperator ( i ); } }, { MathOP, []( size_t& i ) { handleBitMathOperator ( i ); } }, { Comparison, []( size_t& i ) { handleComparison ( i ); } }, { Assignment, []( size_t& i ) { handleAssignment ( i ); } }, { Condition, []( size_t& i ) { handleCondition ( i ); } }, { Loop, []( size_t& i ) { handleLoop ( i ); } } };
 
 TokenTreeNode* Parser::parse ()
 {
@@ -226,7 +226,7 @@ void Parser::handleFunctionDefinition ( size_t& i )
 	i--;
 }
 
-void Parser::handleAssignmentWithOperator ( const size_t& i, TokenTreeNode* temp )
+void Parser::handleAssignmentWithOperator ( const size_t& i )
 {
 	if ( !tokens[i].is ( Assignment ) )
 		throw std::runtime_error ( "Cannot handle assignment without assignment!" );
@@ -236,7 +236,7 @@ void Parser::handleAssignmentWithOperator ( const size_t& i, TokenTreeNode* temp
 	tn.type = Lexer::getTokenType ( tn );
 	currentParent->setToken ( Token ( "=", currentParent->line, Assignment ) );
 
-	temp = new TokenTreeNode ( tn );
+	TokenTreeNode* temp = new TokenTreeNode ( tn );
 	temp->addChild ( new TokenTreeNode ( currentParent->children.front () ) );
 	temp->addChild ( currentParent->children.back () );
 	currentParent->setChild ( temp, 1 );
@@ -289,7 +289,7 @@ void Parser::handleAssignment ( size_t& i )
 	currentParent = child;
 
 	if ( Helper::vectorFind ( assignmentOperators, currentParent->value, 1 ) )
-		handleAssignmentWithOperator ( i, temp );
+		handleAssignmentWithOperator ( i );
 
 	currentParent = child->parent;
 	i--;
@@ -812,23 +812,8 @@ void Parser::finalCorrections ()
 	removeNoneVariablesArguments ();
 	correctOneChildCondition ( root );
 	correctOperands ( root );
-	for ( const auto& funcInfo : functions | std::views::values )
-	{
-		for ( const auto& varName : funcInfo.variables | std::views::keys )
-		{
-			if ( !varName.ends_with ( "$return" ) )
-			{
-				const size_t pos = varName.rfind ( '$' );
-				std::string target = pos != std::string::npos ? varName.substr ( pos + 1 ) : "";
-				fixVariables ( root, target, varName );
-			}
-		}
-	}
-
 	correctAssignment ( root );
 }
-
-void Parser::correctMathPriorities ( TokenTreeNode* tempParent ) {}
 
 void Parser::correctParentheses ( TokenTreeNode* tempParent )
 {
@@ -886,15 +871,6 @@ void Parser::removeNoneVariablesArguments ()
 				child->removeAndDelete ( 0 );
 		}
 	}
-}
-
-void Parser::fixVariables ( TokenTreeNode* tempParent, const std::string& target, const std::string& replace )
-{
-	for ( TokenTreeNode* child : tempParent->children )
-		fixVariables ( child, target, replace );
-
-	if ( tempParent->is ( Variable ) && tempParent->value == target )
-		tempParent->value = replace;
 }
 
 void Parser::correctOperands ( TokenTreeNode* tempParent )
@@ -1004,14 +980,4 @@ void Parser::correctOneChildCondition ( TokenTreeNode* tempParent )
 		child->addChild ( new TokenTreeNode ( Token ( "0", tempParent->line, Value, temp->additionalType ) ) );
 		tempParent->addChild ( child );
 	}
-}
-
-void Parser::changeValuesToBool ( TokenTreeNode* tempParent )
-{
-	for ( TokenTreeNode* child : tempParent->children )
-		changeValuesToBool ( child );
-
-	if ( tempParent->is ( Value ) && tempParent->parent != nullptr && Helper::vectorFind ( { LogOP, BitOP, MathOP }, tempParent->parent->type ) )
-		if ( Helper::vectorFind ( { Int, Double, Float, Short, Long, LongLong, LongDouble }, tempParent->additionalType ) )
-			std::stoi ( tempParent->value ) > 0 ? tempParent->value = "1" : tempParent->value = "0";
 }

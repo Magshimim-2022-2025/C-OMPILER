@@ -37,16 +37,16 @@ void Synthesizer::generateOutput ( TokenTreeNode* ttn )
 			generateOutput ( child );
 }
 
-std::pair<size_t, bool> Synthesizer::getVariableOffset ( const std::string& varName )
+size_t Synthesizer::getVariableOffset ( const std::string& varName )
 {
 	for ( const auto& funcInfo : functions | std::views::values )
 		if ( funcInfo.variables.contains ( varName ) )
-			return std::make_pair ( funcInfo.variables.at ( varName ).offset, true );
+			return funcInfo.variables.at ( varName ).offset;
 
 	throw std::runtime_error ( "Couldn't find variable offset for " + varName );
 }
 
-std::string Synthesizer::getVariableOffsetStr ( const std::string& varName ) { return std::to_string ( getVariableOffset ( varName ).first ); }
+std::string Synthesizer::getVariableOffsetStr ( const std::string& varName ) { return std::to_string ( getVariableOffset ( varName ) ); }
 
 void Synthesizer::addToCurrentBody ( const std::string& str )
 {
@@ -173,50 +173,10 @@ TokenTreeNode* Synthesizer::handleVariableAssignment ( TokenTreeNode* ttn )
 	return ttn;
 }
 
-void Synthesizer::handleAddSub ( const TokenTreeNode* ttn )
-{
-	const std::string command = ttn->children[1]->value == "+" ? "ADD" : "SUB";
-	addToCurrentBody ( "\t" + command + " EAX, EBX\n" );
-}
-
-void Synthesizer::handleMulDiv ( const TokenTreeNode* ttn )
-{
-	const std::string command = ttn->children[1]->value == "*" ? "IMUL" : "IDIV";
-
-	std::string str = "\tCDQ\n";
-	str += "\t" + command + " EAX, EBX\n";
-	addToCurrentBody ( str );
-}
-
-void Synthesizer::handleModulo ( TokenTreeNode* ttn )
-{
-	std::string str = "\tCDQ\n";
-	str += "\tIDIV EBX\n";
-	str += "\tMOV EAX, EDX\n";
-	addToCurrentBody ( str );
-}
-
-void Synthesizer::handleBitwise ( const TokenTreeNode* ttn )
-{
-	if ( math.contains ( ttn->value ) )
-		addToCurrentBody ( "\t" + math.at ( ttn->value ) + " EAX, EBX\n" );
-
-	else
-		throw std::runtime_error ( "\"" + ttn->value + "\" is not a bitwise operator!" );
-}
-
-std::string Synthesizer::handleMathOpFloat ( const TokenTreeNode* ttn )
-{
-	if ( fmath.contains ( ttn->value ) )
-		return fmath.at ( ttn->value );
-
-	throw std::runtime_error ( "The current Token is not a floated math operator!" );
-}
-
 void Synthesizer::handleFloatOp ( const TokenTreeNode* ttn )
 {
 	std::string str = "\tFLD DWORD PTR " + getTokenAsm ( ttn->children[1]->children[0] ) + "\n";
-	str += "\t" + handleMathOpFloat ( ttn->children[1] ) + "DWORD PTR " + getTokenAsm ( ttn->children[1]->children[1] ) + "\n";
+	str += "\t" + math.at ( ttn->children[1]->value ) + "DWORD PTR " + getTokenAsm ( ttn->children[1]->children[1] ) + "\n";
 	str += "\tFSTP DWORD PTR " + getTokenAsm ( ttn->children[0] ) + "\n\n";
 	addToCurrentBody ( str );
 }
@@ -236,10 +196,9 @@ TokenTreeNode* Synthesizer::handleMath ( TokenTreeNode* ttn )
 	if ( ttn->children[1]->is ( "*", "/", "%" ) )
 		addToCurrentBody ( "\tCDQ\n" );
 
-	if ( !ttn->children[1]->is ( "%" ) )
-		addToCurrentBody ( "\t" + math.at ( ttn->children[1]->value ) + " EAX, EBX\n" );
+	addToCurrentBody ( "\t" + math.at ( ttn->children[1]->value ) + " EAX, EBX\n\t" );
 
-	else
+	if ( ttn->children[1]->is ( ( "%" ) ) )
 		addToCurrentBody ( "\tMOV EAX, EDX\n" );
 
 	str = "\tMOV " + getTokenAsm ( ttn->children[0] ) += ", EAX\n\n";
@@ -249,7 +208,7 @@ TokenTreeNode* Synthesizer::handleMath ( TokenTreeNode* ttn )
 	return nullptr;
 }
 
-void Synthesizer::handleOrAnd ( const TokenTreeNode* ttn, const bool isAnd )
+void Synthesizer::handleOrAnd ( const TokenTreeNode* ttn )
 {
 	std::string str;
 	str += "\tMOV eax, " + getTokenAsm ( ttn->children[1]->children[0] ) + "\n";
@@ -258,13 +217,7 @@ void Synthesizer::handleOrAnd ( const TokenTreeNode* ttn, const bool isAnd )
 	str += "\tMOV eax, " + getTokenAsm ( ttn->children[1]->children[1] ) + "\n";
 	str += "\tCMP EBX, 0\n";
 	str += "\tSETNZ BL\n\n";
-
-	if ( isAnd )
-		str += "\tAND AL, BL\n";
-
-	else
-		str += "\tOR AL, BL\n";
-
+	str += "\t" + math.at(ttn->children[1]->value) + " AL, BL\n";
 	str += "\tMOVZX EAX, AL\n\n";
 	str += "\tMOV " + getTokenAsm ( ttn->children[0] ) + ", EAX\n\n";
 	addToCurrentBody ( str );
