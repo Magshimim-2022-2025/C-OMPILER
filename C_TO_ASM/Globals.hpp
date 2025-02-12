@@ -12,7 +12,7 @@ struct VariableInfo
 	VariableType additionalType;
 	bool isArg;
 
-	explicit VariableInfo ( const size_t offset = 0, const VariableType additionalType = UnknownType, const bool isArg = false ) : offset ( offset ), additionalType ( additionalType ), isArg ( isArg ) {}
+	explicit VariableInfo(const size_t offset = 0, const VariableType additionalType = UnknownType, const bool isArg = false) : offset(offset), additionalType(additionalType), isArg(isArg) {}
 };
 
 struct FunctionInfo
@@ -26,13 +26,13 @@ struct FunctionInfo
 	VariableType rType = Void;
 	TokenTreeNode* start;
 
-	explicit FunctionInfo ( const bool stage = true, const size_t line = 0, VariableType rType = UnknownType, TokenTreeNode* start = nullptr ) : stage ( stage ), line ( line ), start ( start ) {}
+	explicit FunctionInfo(const bool stage = true, const size_t line = 0, VariableType rType = UnknownType, TokenTreeNode* start = nullptr) : stage(stage), line(line), start(start) {}
 
-	[[nodiscard]] bool hasVariable ( const std::string& name ) const { return this->variables.contains ( name ); }
+	[[nodiscard]] bool hasVariable(const std::string& name) const { return this->variables.contains(name); }
 
-	friend std::ostream& operator<< ( std::ostream& os, const FunctionInfo& info )
+	friend std::ostream& operator<<(std::ostream& os, const FunctionInfo& info)
 	{
-		os << "{ stage: " + std::to_string ( info.stage ) + "line: " + std::to_string ( info.line ) + ", rType: " + variableStringTypes.at ( info.rType ) + " }";
+		os << "{ stage: " + std::to_string(info.stage) + "line: " + std::to_string(info.line) + ", rType: " + variableStringTypes.at(info.rType) + " }";
 		return os;
 	}
 };

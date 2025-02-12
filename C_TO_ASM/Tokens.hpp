@@ -37,7 +37,7 @@ static const std::map<TokenType, std::string> stringTypes = { { MathOP, "Math Op
 
 static const std::map<enum VariableType, std::string> variableStringTypes = { { Char, "Character" }, { Int, "Integer" }, { Double, "Double" }, { Float, "Float" }, { Void, "Void" }, { Struct, "Struct" }, { String, "String" }, { Short, "Short" }, { Long, "Long" }, { LongLong, "Long Long" }, { LongDouble, "Long Double" }, { UnknownType, "Unknown" }, { Do_While, "Do While" }, { Ternary, "Ternary" } };
 
-static std::map<VariableType, size_t> typeByteSize = { { Char, sizeof ( char ) }, { Int, sizeof ( int ) }, { Double, sizeof ( double ) }, { Float, sizeof ( float ) }, { Void, 0 }, { Struct, 0 }, { String, sizeof ( std::string ) }, { Short, sizeof ( short ) }, { Long, sizeof ( long ) }, { LongLong, sizeof ( long long ) }, { LongDouble, sizeof ( long double ) } };
+static std::map<VariableType, size_t> typeByteSize = { { Char, sizeof(char) }, { Int, sizeof(int) }, { Double, sizeof(double) }, { Float, sizeof(float) }, { Void, 0 }, { Struct, 0 }, { String, sizeof(std::string) }, { Short, sizeof(short) }, { Long, sizeof(long) }, { LongLong, sizeof(long long) }, { LongDouble, sizeof(long double) } };
 
 static std::map<VariableType, std::string> asmPtr = { { Char, "BYTE PTR" }, { Int, "DWORD PTR" }, { Double, "QWORD PTR" }, { Float, "DWORD PTR" }, { Void, "DWORD PTR" }, { Struct, "DWORD PTR" }, { String, "BYTE PTR" }, { Short, "WORD PTR" }, { Long, "DWORD PTR" }, { LongLong, "QWORD PTR" }, { LongDouble, "TBYTE PTR" } };
 
@@ -55,8 +55,8 @@ struct Token
 	bool isPointer = false;
 	bool isUnsigned = false;
 
-	Token ( std::string value, const size_t line, const TokenType type = Unknown, const VariableType additionalType = Void ) : value ( std::move ( value ) ), line ( line ), type ( type ), additionalType ( additionalType ) {}
-	Token () = default;
+	Token(std::string value, const size_t line, const TokenType type = Unknown, const VariableType additionalType = Void) : value(std::move(value)), line(line), type(type), additionalType(additionalType) {}
+	Token() = default;
 
 	/// <summary>
 	/// A function which returns whether one of a given strings are the value of the current Token.
@@ -65,7 +65,7 @@ struct Token
 	/// <param name="args">More possible strings</param>
 	/// <returns>Whether one of the given strings are the value of the current Token.</returns>
 	template <typename... Args>
-	[[nodiscard]] bool is ( const std::string& first, const Args... args ) const { return ( this->value == first ) || (( this->value == args ) || ...); }
+	[[nodiscard]] bool is(const std::string& first, const Args... args) const { return (this->value == first) || ((this->value == args) || ...); }
 
 	/// <summary>
 	/// A function which returns whether one of a given TokenTypes are the type of the current Token.
@@ -74,7 +74,7 @@ struct Token
 	/// <param name="args">More possible TokenTypes</param>
 	/// <returns>Whether one of the given TokenTypes are the value of the current Token.</returns>
 	template <typename... Args>
-	[[nodiscard]] bool is ( const TokenType first, const Args... args ) const { return ( this->type == first ) || (( this->type == args ) || ...); }
+	[[nodiscard]] bool is(const TokenType first, const Args... args) const { return (this->type == first) || ((this->type == args) || ...); }
 
 	/// <summary>
 	/// A function which returns whether one of a given VariableTypes are the additionalType of the current Token.
@@ -83,20 +83,20 @@ struct Token
 	/// <param name="args">More possible VariableTypes</param>
 	/// <returns>Whether one of a given VariableTypes are the value of the current Token.</returns>
 	template <typename... Args>
-	[[nodiscard]] bool is ( const VariableType first, const Args... args ) const { return ( this->additionalType == first ) || (( this->additionalType == args ) || ...); }
+	[[nodiscard]] bool is(const VariableType first, const Args... args) const { return (this->additionalType == first) || ((this->additionalType == args) || ...); }
 
 	/// <summary>
 	/// A function which returns whether one of the strings in a given vector can be the value of the current Token.
 	/// </summary>
 	/// <param name="args">The possible strings</param>
 	/// <returns>Whether one of the strings in the given vector can be the value of the current Token</returns>
-	[[nodiscard]] bool is ( const std::deque<std::string>& args ) const { return Helper::vectorFind ( args, this->value ); }
+	[[nodiscard]] bool is(const std::deque<std::string>& args) const { return Helper::vectorFind(args, this->value); }
 
 	/// <summary>
 	/// A function which the sets the current Token's data to the other's
 	/// </summary>
 	/// <param name="token">Other Token</param>
-	void setToken ( const Token& token )
+	void setToken(const Token& token)
 	{
 		this->value = token.value;
 		this->line = token.line;
@@ -109,7 +109,7 @@ struct Token
 	/// </summary>
 	/// <param name="token">Other Token</param>
 	/// <returns>Whether the other Token has the same data as the current one</returns>
-	bool operator== ( const Token& token ) const { return this->value == token.value && this->type == token.type && this->additionalType == token.additionalType && this->line == token.line; }
+	bool operator==(const Token& token) const { return this->value == token.value && this->type == token.type && this->additionalType == token.additionalType && this->line == token.line; }
 
 	/// <summary>
 	/// This function adds the current Token's data to a given ostream.
@@ -117,7 +117,7 @@ struct Token
 	/// <param name="os">The ostream</param>
 	/// <param name="t">The token</param>
 	/// <returns>The given ostream with the current Token's data</returns>
-	friend std::ostream& operator<< ( std::ostream& os, const Token& t ) { return os << "{" << stringTypes.at ( t.type ) << ", " << t.value << "}"; }
+	friend std::ostream& operator<<(std::ostream& os, const Token& t) { return os << "{" << stringTypes.at(t.type) << ", " << t.value << "}"; }
 };
 
 class TokenTreeNode : public Token
@@ -127,8 +127,8 @@ class TokenTreeNode : public Token
 		std::deque<TokenTreeNode*> children;
 		long long i;
 
-		explicit TokenTreeNode ( const Token& token )
-			: parent ( nullptr ), i ( 0 )
+		explicit TokenTreeNode(const Token& token)
+			: parent(nullptr), i(0)
 		{
 			this->value = token.value;
 			this->line = token.line;
@@ -139,7 +139,7 @@ class TokenTreeNode : public Token
 			this->isUnsigned = token.isUnsigned;
 		}
 
-		explicit TokenTreeNode ( const TokenTreeNode* ttn, const bool withChildren = true )
+		explicit TokenTreeNode(const TokenTreeNode* ttn, const bool withChildren = true)
 		{
 			this->value = ttn->value;
 			this->line = ttn->line;
@@ -151,17 +151,17 @@ class TokenTreeNode : public Token
 			this->parent = ttn->parent;
 			this->i = ttn->i;
 
-			if ( withChildren )
-				for ( const TokenTreeNode* child : ttn->children )
-					this->addChild ( new TokenTreeNode ( child ) );
+			if(withChildren)
+				for(const TokenTreeNode* child : ttn->children)
+					this->addChild(new TokenTreeNode(child));
 		}
 
-		~TokenTreeNode ()
+		~TokenTreeNode()
 		{
-			for ( const auto* child : this->children )
+			for(const auto* child : this->children)
 				delete child;
 
-			this->children.clear ();
+			this->children.clear();
 		}
 
 		/// <summary>
@@ -169,26 +169,26 @@ class TokenTreeNode : public Token
 		/// </summary>
 		/// <param name="ttn">Other Token</param>
 		/// <returns>Whether the other Token has the same data as the current one</returns>
-		bool operator== ( const TokenTreeNode* ttn ) const { return this->i == ttn->i && this->line == ttn->line && this->additionalType == ttn->additionalType && this->type == ttn->type && this->value == ttn->value && this->parent == ttn->parent && this->children == ttn->children; }
+		bool operator==(const TokenTreeNode* ttn) const { return this->i == ttn->i && this->line == ttn->line && this->additionalType == ttn->additionalType && this->type == ttn->type && this->value == ttn->value && this->parent == ttn->parent && this->children == ttn->children; }
 
 		/// <summary>
 		/// A function which adds a new child to the current Token.
 		/// </summary>
 		/// <param name="child">The new child</param>
 		/// <param name="front">Whether to push the new child to the front</param>
-		void addChild ( TokenTreeNode* child, const bool front = false )
+		void addChild(TokenTreeNode* child, const bool front = false)
 		{
-			if ( child != nullptr && child->type != Line_End )
+			if(child != nullptr && child->type != Line_End)
 			{
 				child->parent = this;
 
-				if ( front )
-					this->children.push_front ( child );
+				if(front)
+					this->children.push_front(child);
 
 				else
-					this->children.push_back ( child );
+					this->children.push_back(child);
 
-				for ( long long j = 0; j < this->children.size (); j++ )
+				for(long long j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;
 			}
 		}
@@ -198,15 +198,15 @@ class TokenTreeNode : public Token
 		/// </summary>
 		/// <param name="child">The new child</param>
 		/// <param name="i">The index</param>
-		void addChild ( TokenTreeNode* child, const long long i )
+		void addChild(TokenTreeNode* child, const long long i)
 		{
-			if ( child != nullptr && child->type != Line_End )
+			if(child != nullptr && child->type != Line_End)
 			{
 				child->parent = this;
 
-				this->children.insert ( this->children.begin () + i, child );
+				this->children.insert(this->children.begin() + i, child);
 
-				for ( long long j = 0; j < this->children.size (); j++ )
+				for(long long j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;
 			}
 		}
@@ -216,12 +216,12 @@ class TokenTreeNode : public Token
 		/// </summary>
 		/// <param name="child">The new child</param>
 		/// <param name="i">The index</param>
-		void setChild ( TokenTreeNode* child, const long long i )
+		void setChild(TokenTreeNode* child, const long long i)
 		{
-			if ( i >= this->children.size () && i >= 0 )
-				throw std::runtime_error ( "Out of bounds!" );
+			if(i >= this->children.size() && i >= 0)
+				throw std::runtime_error("Out of bounds!");
 
-			if ( child != nullptr && child->type != Line_End && i < this->children.size () )
+			if(child != nullptr && child->type != Line_End && i < this->children.size())
 			{
 				child->parent = this;
 
@@ -233,18 +233,18 @@ class TokenTreeNode : public Token
 		/// A function which removes the child in the i index.
 		/// </summary>
 		/// <param name="i">The index</param>
-		void removeChild ( long long i )
+		void removeChild(long long i)
 		{
-			if ( i >= static_cast<long long> (this->children.size ()) && i >= 0 )
-				throw std::runtime_error ( "Out of bounds!" );
+			if(i >= static_cast<long long>(this->children.size()) && i >= 0)
+				throw std::runtime_error("Out of bounds!");
 
-			if ( i < 0 )
-				i = static_cast<long long> (this->children.size () + i);
+			if(i < 0)
+				i = static_cast<long long>(this->children.size() + i);
 
-			this->children.erase ( this->children.begin () + i );
+			this->children.erase(this->children.begin() + i);
 
-			for ( long long j = 0; j < this->children.size (); j++ )
-				if ( this->children[j] != nullptr )
+			for(long long j = 0; j < this->children.size(); j++)
+				if(this->children[j] != nullptr)
 					this->children[j]->i = j;
 		}
 
@@ -252,19 +252,19 @@ class TokenTreeNode : public Token
 		/// A function which deletes the child in the i index.
 		/// </summary>
 		/// <param name="i">The index</param>
-		void deleteChild ( long long i )
+		void deleteChild(long long i)
 		{
-			if ( i >= static_cast<long long> (this->children.size ()) && i >= 0 )
-				throw std::runtime_error ( "Out of bounds!" );
+			if(i >= static_cast<long long>(this->children.size()) && i >= 0)
+				throw std::runtime_error("Out of bounds!");
 
-			if ( i < 0 )
-				i = static_cast<long long> (this->children.size () + i);
+			if(i < 0)
+				i = static_cast<long long>(this->children.size() + i);
 
 			delete this->children[i];
 			this->children[i] = nullptr;
 
-			for ( long long j = 0; j < this->children.size (); j++ )
-				if ( this->children[j] != nullptr )
+			for(long long j = 0; j < this->children.size(); j++)
+				if(this->children[j] != nullptr)
 					this->children[j]->i = j;
 		}
 
@@ -272,67 +272,67 @@ class TokenTreeNode : public Token
 		/// A function which removes and deletes the child in the i index.
 		/// </summary>
 		/// <param name="i">The index</param>
-		void removeAndDelete ( const long long i )
+		void removeAndDelete(const long long i)
 		{
-			this->deleteChild ( i );
-			this->removeChild ( i );
+			this->deleteChild(i);
+			this->removeChild(i);
 		}
 
 		/// <summary>
 		/// A function which returns whether the current Token is in a Body.
 		/// </summary>
 		/// <returns>Whether the current Token is in a Body</returns>
-		[[nodiscard]] bool inBody () const { return inBody ( this ); }
+		[[nodiscard]] bool inBody() const { return inBody(this); }
 
 		/// <summary>
 		/// A function which returns whether a given Token is in a Body.
 		/// </summary>
 		/// <param name="ttn">The Token</param>
 		/// <returns>Whether the given token is in a Body</returns>
-		static bool inBody ( const TokenTreeNode* ttn )
+		static bool inBody(const TokenTreeNode* ttn)
 		{
-			if ( ttn == nullptr || ttn->parent == nullptr )
+			if(ttn == nullptr || ttn->parent == nullptr)
 				return false;
 
-			if ( ttn->parent->is ( Loop, Condition ) )
+			if(ttn->parent->is(Loop, Condition))
 				return true;
 
-			return inBody ( ttn->parent );
+			return inBody(ttn->parent);
 		}
 
 		/// <summary>
 		/// A function which returns the current Token's data as string.
 		/// </summary>
 		/// <returns>The current Token as string</returns>
-		[[nodiscard]] std::string ToString () const { return std::to_string ( this->type ) + "(" + this->value + ")"; }
+		[[nodiscard]] std::string ToString() const { return std::to_string(this->type) + "(" + this->value + ")"; }
 
 		/// <summary>
 		/// A function which prints the tree as of the current Token.
 		/// </summary>
-		void printTree () { this->printTree ( this ); }
+		void printTree() { this->printTree(this); }
 
 		/// <summary>
 		/// A function which prints the tree as of a given Token.
 		/// </summary>
 		/// <param name="node">The given Token</param>
 		/// <param name="level">The level in the AST</param>
-		void printTree ( const TokenTreeNode* node, const size_t level = 0 )
+		void printTree(const TokenTreeNode* node, const size_t level = 0)
 		{
-			if ( node == nullptr )
+			if(node == nullptr)
 				return;
 
-			std::cout << std::string ( level, '\t' ) << stringTypes.at ( node->type ) + ": " << node->value;
+			std::cout << std::string(level, '\t') << stringTypes.at(node->type) + ": " << node->value;
 
-			if ( node->additionalType != Void )
-				std::cout << "\t[ " + variableStringTypes.at ( node->additionalType ) + " ]";
+			if(node->additionalType != Void)
+				std::cout << "\t[ " + variableStringTypes.at(node->additionalType) + " ]";
 
 			std::cout << std::endl;
 
-			for ( size_t i = 0; i < node->children.size (); i++ )
+			for(size_t i = 0; i < node->children.size(); i++)
 			{
-				this->printTree ( node->children[i], level + 1 );
+				this->printTree(node->children[i], level + 1);
 
-				if ( i == node->children.size () - 1 )
+				if(i == node->children.size() - 1)
 					std::cout << std::endl;
 			}
 		}

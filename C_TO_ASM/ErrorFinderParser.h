@@ -5,12 +5,12 @@
 class ErrorFinderParser
 {
 	public:
-		static void findErrors ( const TokenTreeNode* tempParent );
+		static void findErrors(const TokenTreeNode* tempParent);
 
-		static void checkParenthesis ();
+		static void checkParenthesis();
 
 	private:
-		static VariableType findOperatorType ( const TokenTreeNode* tempParent );
-		static void findAssignmentErrors ( const TokenTreeNode* tempParent, VariableType additionalType );
-		static void findOperatorErrors ( const TokenTreeNode* tempParent );
+		static VariableType findOperatorType(const TokenTreeNode* tempParent);
+		static void findAssignmentErrors(const TokenTreeNode* tempParent, VariableType additionalType);
+		static void findOperatorErrors(const TokenTreeNode* tempParent);
 };

@@ -12,110 +12,110 @@
 #include <cmath>
 #include <ranges>
 
-void printOriginalFile ( const std::string& path );
-std::string preprocess ( const std::string& path );
-void tokenize ( const std::string& res );
-void lexicalAnalyze ();
-TokenTreeNode* parse ();
-std::string generateCode ( TokenTreeNode* root );
+void printOriginalFile(const std::string& path);
+std::string preprocess(const std::string& path);
+void tokenize(const std::string& res);
+void lexicalAnalyze();
+TokenTreeNode* parse();
+std::string generateCode(TokenTreeNode* root);
 
 enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser1, Optimizer, Synthesizer, Assembler, Linker };
 
 std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser1, Synthesizer };
 
-int main ()
+int main()
 {
-	functions[""] = FunctionInfo ();
+	functions[""] = FunctionInfo();
 
 	std::string path = "./Tests/entry.c";
 
-	if ( std::filesystem::current_path ().string ().ends_with ( "cmake-build-debug" ) )
-		path = std::filesystem::current_path ().parent_path ().string () + R"(\Tests\entry.c)";
+	if(std::filesystem::current_path().string().ends_with("cmake-build-debug"))
+		path = std::filesystem::current_path().parent_path().string() + R"(\Tests\entry.c)";
 
-	std::system ( "cls" );
-	std::cout << std::filesystem::current_path ().parent_path ().string () << std::endl;
-	if ( Helper::vectorFind ( options, Input ) )
-		printOriginalFile ( path );
+	std::system("cls");
+	std::cout << std::filesystem::current_path().parent_path().string() << std::endl;
+	if(Helper::vectorFind(options, Input))
+		printOriginalFile(path);
 
-	const std::string& res = preprocess ( path );
-	tokenize ( res );
-	lexicalAnalyze ();
-	TokenTreeNode* root = parse ();
+	const std::string& res = preprocess(path);
+	tokenize(res);
+	lexicalAnalyze();
+	TokenTreeNode* root = parse();
 
-	if ( !errors.empty () )
+	if(!errors.empty())
 	{
 		std::cout << "\033[33mCannot generate assembly code, please fix those issues and try again\033[0m" << std::endl;
-		Helper::vectorPrint ( errors, true, "\033[31m" );
+		Helper::vectorPrint(errors, true, "\033[31m");
 		return 0;
 	}
 
-	std::ofstream file ( std::filesystem::path ( path ).parent_path ().string () + "\\output.S" );
-	file << generateCode ( root );
-	file.close ();
+	std::ofstream file(std::filesystem::path(path).parent_path().string() + "\\output.S");
+	file << generateCode(root);
+	file.close();
 }
 
-void printOriginalFile ( const std::string& path )
+void printOriginalFile(const std::string& path)
 {
 	std::cout << "\033[36mThe source file:\033[0m" << std::endl;
-	std::cout << Helper::fileReader ( path ) << std::endl << std::endl;
+	std::cout << Helper::fileReader(path) << std::endl << std::endl;
 }
 
-std::string preprocess ( const std::string& path )
+std::string preprocess(const std::string& path)
 {
-	const std::deque<std::string> res = Preprocessor::preparse ( Helper::fileReaderLines ( path ) );
+	const std::deque<std::string> res = Preprocessor::preparse(Helper::fileReaderLines(path));
 
-	if ( Helper::vectorFind ( options, PreProcessor ) )
+	if(Helper::vectorFind(options, PreProcessor))
 	{
 		std::cout << "\033[36mThe Preprocessor has generated: \033[0m" << std::endl;
 
-		const size_t width = std::string ( std::to_string ( res.size () ) ).length ();
-		for ( size_t i = 0; i < res.size (); i++ )
-			std::cout << std::setfill ( '0' ) << std::setw ( static_cast<int> (width) ) << ( i + 1 ) << '\t' << res[i] << '\n';
+		const size_t width = std::string(std::to_string(res.size())).length();
+		for(size_t i = 0; i < res.size(); i++)
+			std::cout << std::setfill('0') << std::setw(static_cast<int>(width)) << (i + 1) << '\t' << res[i] << '\n';
 
 		std::cout << std::endl;
 	}
 
 	std::string resStr;
-	for ( const std::string& line : res )
+	for(const std::string& line : res)
 		resStr += line + "\n";
 
 	return resStr;
 }
 
-void tokenize ( const std::string& res )
+void tokenize(const std::string& res)
 {
-	Tokenizer::tokenize ( res );
+	Tokenizer::tokenize(res);
 
-	if ( Helper::vectorFind ( options, Tokenizer ) )
+	if(Helper::vectorFind(options, Tokenizer))
 	{
 		std::cout << "\033[36mThe Tokenizer has generated: \033[0m" << std::endl << std::endl;
-		Helper::vectorPrint ( tokens );
+		Helper::vectorPrint(tokens);
 		std::cout << std::endl;
 	}
 }
 
-void lexicalAnalyze ()
+void lexicalAnalyze()
 {
-	Lexer::lexicalAnalyze ();
+	Lexer::lexicalAnalyze();
 
-	if ( Helper::vectorFind ( options, Lexer ) )
+	if(Helper::vectorFind(options, Lexer))
 	{
 		std::cout << "\033[36mThe Lexer has generated: \033[0m" << std::endl << std::endl;
-		Helper::vectorPrint ( tokens );
+		Helper::vectorPrint(tokens);
 		std::cout << std::endl;
 	}
 }
 
-TokenTreeNode* parse ()
+TokenTreeNode* parse()
 {
-	TokenTreeNode* root = Parser::parse ();
+	TokenTreeNode* root = Parser::parse();
 
-	if ( Helper::vectorFind ( options, Parser1 ) )
+	if(Helper::vectorFind(options, Parser1))
 	{
 		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
 
-		if ( root != nullptr )
-			root->printTree ();
+		if(root != nullptr)
+			root->printTree();
 
 		std::cout << std::endl;
 	}
@@ -123,17 +123,17 @@ TokenTreeNode* parse ()
 	return root;
 }
 
-std::string generateCode ( TokenTreeNode* root )
+std::string generateCode(TokenTreeNode* root)
 {
-	std::string output = Synthesizer::synthesize ( root );
+	std::string output = Synthesizer::synthesize(root);
 
-	if ( Helper::vectorFind ( options, Synthesizer ) )
+	if(Helper::vectorFind(options, Synthesizer))
 	{
 		std::cout << "\033[36mThe Synthesizer has generated: \033[0m" << std::endl;
 
-		for ( const auto& funcInfo : functions | std::views::values )
-			for ( const auto& [varName, varInfo] : funcInfo.variables )
-				std::cout << varName << ": " << variableStringTypes.at ( varInfo.additionalType ) << ", " << varInfo.offset << ", " << varInfo.isArg << ")" << std::endl;
+		for(const auto& funcInfo : functions | std::views::values)
+			for(const auto& [varName, varInfo] : funcInfo.variables)
+				std::cout << varName << ": " << variableStringTypes.at(varInfo.additionalType) << ", " << varInfo.offset << ", " << varInfo.isArg << ")" << std::endl;
 
 		std::cout << std::endl << output << std::endl;
 	}
