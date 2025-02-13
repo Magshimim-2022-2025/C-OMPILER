@@ -24,7 +24,7 @@ void generateCode(TokenTreeNode* root, const std::string& path);
 enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
 
 //std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer };
-std::deque<Stages> options = { Optimizer };
+std::deque<Stages> options = { Parser, Optimizer };
 
 int main()
 {

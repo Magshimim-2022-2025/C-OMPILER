@@ -73,5 +73,6 @@ void Optimizer::removeDuplicateReturns(TokenTreeNode* tempParent)
 	for(const auto* child : tempParent->children)
 		if(child != nullptr && child->is("return"))
 			for(long long i = child->i + 1; i < tempParent->children.size(); i++)
-				tempParent->removeAndDelete(i);
+				if (!tempParent->children[i]->is(Close_Body))
+					tempParent->removeAndDelete(i);
 }
