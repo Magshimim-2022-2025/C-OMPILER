@@ -7,8 +7,7 @@ int main()
     int c = 2;
     int d = 1;
 
-    return a + b / c + 3;
-    return 0;
+    return temp(1, 2);
 }
 
 int temp(int a, int b)

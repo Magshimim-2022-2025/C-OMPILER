@@ -178,7 +178,7 @@ class TokenTreeNode : public Token
 		/// <param name="front">Whether to push the new child to the front</param>
 		void addChild(TokenTreeNode* child, const bool front = false)
 		{
-			if(child != nullptr && child->type != Line_End)
+			if(child != nullptr && !child->is(";", ","))
 			{
 				child->parent = this;
 
@@ -200,7 +200,7 @@ class TokenTreeNode : public Token
 		/// <param name="i">The index</param>
 		void addChild(TokenTreeNode* child, const long long i)
 		{
-			if(child != nullptr && child->type != Line_End)
+			if(child != nullptr && !child->is(";", ","))
 			{
 				child->parent = this;
 

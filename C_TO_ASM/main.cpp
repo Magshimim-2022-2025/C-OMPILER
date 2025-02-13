@@ -19,7 +19,7 @@ void tokenize(const std::string& res);
 void lexicalAnalyze();
 TokenTreeNode* parse();
 void optimize(TokenTreeNode* root);
-std::string generateCode(TokenTreeNode* root, const std::string& path);
+void generateCode(TokenTreeNode* root, const std::string& path);
 
 enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
 
@@ -52,7 +52,7 @@ int main()
 		Helper::vectorPrint(errors, true, "\033[31m");
 		return 0;
 	}
-	std::cout << generateCode(root, path) << std::endl;
+	generateCode(root, path);
 	getchar();
 }
 
@@ -129,7 +129,7 @@ void optimize(TokenTreeNode* root)
 {
 	Optimizer::optimize(root);
 
-	if (Helper::vectorFind(options, Optimizer))
+	if(Helper::vectorFind(options, Optimizer))
 	{
 		std::cout << "\033[36mThe Optimizer has generated: \033[0m" << std::endl;
 
@@ -140,7 +140,7 @@ void optimize(TokenTreeNode* root)
 	}
 }
 
-std::string generateCode(TokenTreeNode* root, const std::string& path)
+void generateCode(TokenTreeNode* root, const std::string& path)
 {
 	std::string output = Synthesizer::synthesize(root, std::filesystem::path(path).parent_path().string() + "\\output.S");
 
@@ -154,6 +154,4 @@ std::string generateCode(TokenTreeNode* root, const std::string& path)
 
 		std::cout << std::endl << output << std::endl;
 	}
-
-	return output;
 }
