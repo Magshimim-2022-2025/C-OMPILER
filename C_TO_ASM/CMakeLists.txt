@@ -22,4 +22,6 @@ add_executable(C_TO_ASM
         Tokenizer.cpp
         Tokenizer.h
         Tokens.hpp
+        Optimizer.cpp
+        Optimizer.h
 )

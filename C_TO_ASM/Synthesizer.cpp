@@ -1,13 +1,16 @@
 #include "Synthesizer.h"
 #include "parser.h"
+
+#include <fstream>
 #include <ranges>
+
 size_t Synthesizer::offset = 0;
 size_t Synthesizer::bodyCount = 0;
 
 BodiesHandler Synthesizer::bodies;
 std::map<TokenType, std::function<TokenTreeNode*(TokenTreeNode*)>> Synthesizer::heatmap { { Assignment, [](TokenTreeNode* ttn) { return handleVariableAssignment(ttn); } }, { Function_Definition, [](TokenTreeNode* ttn) { return handleFunctionDefinition(ttn); } }, { Function_Call, [](TokenTreeNode* ttn) { return handleCall(ttn); } }, { Loop, [](TokenTreeNode* ttn) { return handleLoop(ttn); } }, { Term, [](TokenTreeNode* ttn) { return handleTermCondition(ttn); } }, { Close_Body, [](TokenTreeNode* ttn) { return handleCloseBody(ttn); } }, { Keyword, [](TokenTreeNode* ttn) { return handleKeyword(ttn); } } };
 
-std::string Synthesizer::synthesize(TokenTreeNode* root)
+std::string Synthesizer::synthesize(TokenTreeNode* root, const std::string& path)
 {
 	generateOutput(root);
 	std::string output = ".global _main\n";
@@ -16,6 +19,9 @@ std::string Synthesizer::synthesize(TokenTreeNode* root)
 
 	output += bodies.str();
 
+	std::ofstream file(path);
+	file << output;
+	file.close();
 	return output;
 }
 

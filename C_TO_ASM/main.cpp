@@ -2,6 +2,7 @@
 #include "Tokenizer.h"
 #include "Lexer.h"
 #include "parser.h"
+#include "Optimizer.h"
 #include "Synthesizer.h"
 
 #include <iostream>
@@ -17,11 +18,13 @@ std::string preprocess(const std::string& path);
 void tokenize(const std::string& res);
 void lexicalAnalyze();
 TokenTreeNode* parse();
-std::string generateCode(TokenTreeNode* root);
+void optimize(TokenTreeNode* root);
+std::string generateCode(TokenTreeNode* root, const std::string& path);
 
-enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser1, Optimizer, Synthesizer, Assembler, Linker };
+enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
 
-std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser1, Synthesizer };
+//std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer };
+std::deque<Stages> options = { Optimizer };
 
 int main()
 {
@@ -41,6 +44,7 @@ int main()
 	tokenize(res);
 	lexicalAnalyze();
 	TokenTreeNode* root = parse();
+	optimize(root);
 
 	if(!errors.empty())
 	{
@@ -48,10 +52,8 @@ int main()
 		Helper::vectorPrint(errors, true, "\033[31m");
 		return 0;
 	}
-
-	std::ofstream file(std::filesystem::path(path).parent_path().string() + "\\output.S");
-	file << generateCode(root);
-	file.close();
+	std::cout << generateCode(root, path) << std::endl;
+	getchar();
 }
 
 void printOriginalFile(const std::string& path)
@@ -110,7 +112,7 @@ TokenTreeNode* parse()
 {
 	TokenTreeNode* root = Parser::parse();
 
-	if(Helper::vectorFind(options, Parser1))
+	if(Helper::vectorFind(options, Parser))
 	{
 		std::cout << "\033[36mThe Parser has generated: \033[0m" << std::endl;
 
@@ -123,9 +125,24 @@ TokenTreeNode* parse()
 	return root;
 }
 
-std::string generateCode(TokenTreeNode* root)
+void optimize(TokenTreeNode* root)
 {
-	std::string output = Synthesizer::synthesize(root);
+	Optimizer::optimize(root);
+
+	if (Helper::vectorFind(options, Optimizer))
+	{
+		std::cout << "\033[36mThe Optimizer has generated: \033[0m" << std::endl;
+
+		if(root != nullptr)
+			root->printTree();
+
+		std::cout << std::endl;
+	}
+}
+
+std::string generateCode(TokenTreeNode* root, const std::string& path)
+{
+	std::string output = Synthesizer::synthesize(root, std::filesystem::path(path).parent_path().string() + "\\output.S");
 
 	if(Helper::vectorFind(options, Synthesizer))
 	{

@@ -23,8 +23,9 @@ class Synthesizer
 		/// A function which creates .S file from the AST Token tree.
 		/// </summary>
 		/// <param name="root">The first Token in the AST Token tree</param>
+		/// <param name="path">The path of the output file.</param>
 		/// <returns>The content of the .S file</returns>
-		static std::string synthesize(TokenTreeNode* root);
+		static std::string synthesize(TokenTreeNode* root, const std::string& path);
 
 	private:
 		/// <summary>
