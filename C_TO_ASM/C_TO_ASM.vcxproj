@@ -134,6 +134,7 @@
     <ClInclude Include="Globals.hpp" />
     <ClInclude Include="Helper.hpp" />
     <ClInclude Include="Lexer.h" />
+    <ClInclude Include="Optimizer.h" />
     <ClInclude Include="Parser.h" />
     <ClInclude Include="Preprocessor.h" />
     <ClInclude Include="Synthesizer.h" />
@@ -145,6 +146,7 @@
     <ClCompile Include="ErrorFinderParser.cpp" />
     <ClCompile Include="Lexer.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Optimizer.cpp" />
     <ClCompile Include="Parser.cpp" />
     <ClCompile Include="Preprocessor.cpp" />
     <ClCompile Include="Synthesizer.cpp" />

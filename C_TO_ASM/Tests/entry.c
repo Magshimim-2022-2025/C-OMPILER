@@ -2,12 +2,11 @@
 
 int main()
 {
-    float a = 12;
-    float b = 13;
+    int a = 4;
+    int b = 3;
+    int c = 2;
+    int d = 1;
 
-    a = a + b;
-    b = b * a;
-
-    return 0;
+    return temp(1, 2);
 }
 
