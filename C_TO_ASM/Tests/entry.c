@@ -10,9 +10,3 @@ int main()
     return temp(1, 2);
 }
 
-int temp(int a, int b)
-{
-    return a;
-}
-
-
