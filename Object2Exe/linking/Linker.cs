@@ -185,6 +185,26 @@ namespace lInker
 
 			#endregion
 
+
+
+			#region extract iData info
+
+			foreach(COFFObjectFile file in input) 
+			{
+				foreach(COFF_SECTION sect in file.sections) 
+				{
+					string name = new String(sect.hdr.s_name);
+					if (name.Contains("idata")) 
+					{
+						Console.WriteLine("idata exists in the coff file, I really need to understand the import structure");
+						break;
+					}
+				}
+			}
+
+			#endregion
+
+
 			int dataStart = 0;
 
 			// write the msdos stub
