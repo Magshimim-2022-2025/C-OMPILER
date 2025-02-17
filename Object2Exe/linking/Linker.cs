@@ -13,7 +13,7 @@ namespace lInker
 			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
 			Dictionary<string, int> offsets = new();
 			Dictionary<string, List<int>> reloc = new();
-
+			List<IMAGE_IMPORT_DESCRIPTOR> descriptors = new();
 			// TODO: 
 			// merge mergable sections - done
 			// throw errors for undefined stuff - done
@@ -191,14 +191,32 @@ namespace lInker
 
 			foreach(COFFObjectFile file in input) 
 			{
-				foreach(COFF_SECTION sect in file.sections) 
+				Dictionary<string, byte[]> data = new();
+				foreach (COFF_SECTION sect in file.sections) 
 				{
 					string name = new String(sect.hdr.s_name);
-					if (name.Contains("idata")) 
+					IMAGE_IMPORT_DESCRIPTOR? id = null;
+					if (name.Contains("idata") && id==null) 
 					{
-						Console.WriteLine("idata exists in the coff file, I really need to understand the import structure");
-						break;
+						Console.WriteLine(name);
+						int fragmentId = int.Parse(name.Replace(".idata$", ""));
+						fragmentId -= 4;
+
+						Console.WriteLine("len(" + name + "):\t"+sect.content.Length);
+
+						data.Add("" + fragmentId, sect.content);
 					}
+
+					if(data.Count == 4) 
+					{
+						//this is under no circumctence the best way to do this.
+						int a = 0, b = 0, c = 0, d = 0;
+						id = new IMAGE_IMPORT_DESCRIPTOR(Helper.ExtractInt(data["0"], ref a), Helper.ExtractInt(data["1"], ref b), Helper.ExtractInt(data["2"], ref c), Helper.ExtractInt(data["2"], ref c), (ulong)Helper.ExtractInt(data["3"], ref d));
+						descriptors.Add(id.Value);
+						Console.WriteLine("Added a image import descriptor");
+						Console.WriteLine(id.Value.ToString());
+					}
+					
 				}
 			}
 

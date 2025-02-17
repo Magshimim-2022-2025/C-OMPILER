@@ -178,6 +178,11 @@ namespace lInker
 		public readonly ulong ForwarderChain = fwChain;
 		public readonly ulong Name = name;
 		public readonly ulong FirstThunk = firstThunk;
+
+		public override string ToString()
+		{
+			return "IMAGE_IMPORT_DESCRIPTOR("+OriginalFirstThunk + ", " + TimeDateStamp + ", " + ForwarderChain + ", " + Name + ", " + FirstThunk + ");";
+		}
 	};
 
 
