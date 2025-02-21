@@ -13,7 +13,7 @@ namespace lInker
 			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
 			Dictionary<string, int> offsets = new();
 			Dictionary<string, List<int>> reloc = new();
-			List<IMAGE_IMPORT_DESCRIPTOR> descriptors = new();
+			List<LINKER_DATA_IMAGE_IMPORT_DATA> descriptors = new();
 			// TODO: 
 			// merge mergable sections - done
 			// throw errors for undefined stuff - done
@@ -192,10 +192,11 @@ namespace lInker
 			foreach(COFFObjectFile file in input) 
 			{
 				Dictionary<string, byte[]> data = new();
+				LINKER_DATA_IMAGE_IMPORT_DATA? id = null;
+
 				foreach (COFF_SECTION sect in file.sections) 
 				{
 					string name = new String(sect.hdr.s_name);
-					IMAGE_IMPORT_DESCRIPTOR? id = null;
 					if (name.Contains("idata") && id==null) 
 					{
 						Console.WriteLine(name);
@@ -206,17 +207,20 @@ namespace lInker
 
 						data.Add("" + fragmentId, sect.content);
 					}
+				}
+				if (data.Count == 4)
+				{
+					//this is under no circumctence the best way to do this.
+					int a = 0, b = 0, c = 0, d = 0;
 
-					if(data.Count == 4) 
-					{
-						//this is under no circumctence the best way to do this.
-						int a = 0, b = 0, c = 0, d = 0;
-						id = new IMAGE_IMPORT_DESCRIPTOR(Helper.ExtractInt(data["0"], ref a), Helper.ExtractInt(data["1"], ref b), Helper.ExtractInt(data["2"], ref c), Helper.ExtractInt(data["2"], ref c), (ulong)Helper.ExtractInt(data["3"], ref d));
-						descriptors.Add(id.Value);
-						Console.WriteLine("Added a image import descriptor");
-						Console.WriteLine(id.Value.ToString());
-					}
-					
+					string name = System.Text.Encoding.Default.GetString(data["2"].Skip(2).Take(data["2"].Length - 4).ToArray());
+					uint hint = Helper.ExtractInt(data["2"], ref c);
+					uint dllHead = Helper.ExtractInt(data["3"], ref d);
+
+					id = new LINKER_DATA_IMAGE_IMPORT_DATA(Helper.ExtractInt(data["0"], ref a), Helper.ExtractInt(data["1"], ref b), hint, name, dllHead);
+					descriptors.Add(id.Value);
+					Console.WriteLine("Added a image import descriptor");
+					Console.WriteLine(id.Value.ToString());
 				}
 			}
 

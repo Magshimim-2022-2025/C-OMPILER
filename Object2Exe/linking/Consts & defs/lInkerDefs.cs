@@ -186,6 +186,15 @@ namespace lInker
 	};
 
 
+	struct LINKER_DATA_IMAGE_IMPORT_DATA(uint iat, uint imp, uint hint, string name, uint dllHead)
+	{
+		uint IAT = iat;
+		uint impAT = imp;
+		uint hint = hint;
+		uint dllHead = dllHead;
+		string name = name;
+	}
+
 	interface IObjectFile
     {
 		// variables
