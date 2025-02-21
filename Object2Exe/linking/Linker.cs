@@ -216,8 +216,10 @@ namespace lInker
 					string name = System.Text.Encoding.Default.GetString(data["2"].Skip(2).Take(data["2"].Length - 4).ToArray());
 					uint hint = Helper.ExtractInt(data["2"], ref c);
 					uint dllHead = Helper.ExtractInt(data["3"], ref d);
+					uint importAddressTablePtr = Helper.ExtractInt(data["0"], ref a);
+					uint importAddressTableFunctionPtr = Helper.ExtractInt(data["1"], ref b);
 
-					id = new LINKER_DATA_IMAGE_IMPORT_DATA(Helper.ExtractInt(data["0"], ref a), Helper.ExtractInt(data["1"], ref b), hint, name, dllHead);
+					id = new LINKER_DATA_IMAGE_IMPORT_DATA(importAddressTablePtr, importAddressTableFunctionPtr, hint, name, dllHead);
 					descriptors.Add(id.Value);
 					Console.WriteLine("Added a image import descriptor");
 					Console.WriteLine(id.Value.ToString());
