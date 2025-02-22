@@ -5,6 +5,7 @@
 #include <deque>
 #include <map>
 #include <string>
+#include <utility>
 
 struct VariableInfo
 {
@@ -18,15 +19,15 @@ struct VariableInfo
 struct FunctionInfo
 {
 	bool stage = false;
-	size_t line = 0;
+	size_t line = 1;
 	size_t currentOffset = 0;
 	std::deque<std::string> arguments;
 	std::map<std::string, VariableInfo> variables;
 
 	VariableType rType = Void;
-	TokenTreeNode* start;
+	TokenTreeNode* start = nullptr;
 
-	explicit FunctionInfo(const bool stage = true, const size_t line = 0, VariableType rType = UnknownType, TokenTreeNode* start = nullptr) : stage(stage), line(line), start(start) {}
+	explicit FunctionInfo(const bool stage = true, const size_t line = 1, VariableType rType = UnknownType, TokenTreeNode* start = nullptr) : stage(stage), line(line), start(start) {}
 
 	[[nodiscard]] bool hasVariable(const std::string& name) const { return this->variables.contains(name); }
 
@@ -37,6 +38,15 @@ struct FunctionInfo
 	}
 };
 
+struct ErrorInfo
+{
+	size_t line = 1;
+	const std::string type;
+	const std::string message;
+
+	explicit  ErrorInfo(const size_t line, std::string  type, std::string  message) : line(line), type(std::move(type)), message(std::move(message)) {}
+};
+
 inline std::deque<Token> tokens;
-inline std::deque<std::string> errors;
+inline std::deque<ErrorInfo> errors;
 inline std::map<std::string, FunctionInfo> functions;

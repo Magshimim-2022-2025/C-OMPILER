@@ -15,6 +15,7 @@ void Lexer::lexicalAnalyze()
 
 	fixVariables();
 	addMathPriorities();
+	addFunctionCallType();
 }
 
 TokenType Lexer::getTokenType(const Token& token)
@@ -76,8 +77,11 @@ void Lexer::fixVariables()
 			i--;
 		}
 
-		else if(tokens[i].is(Variable_Definition) && tokens[i + 1].is(Open_Parentheses))
+		else if (tokens[i].is(Variable_Definition) && tokens[i + 1].is(Open_Parentheses))
+		{
 			tokens[i].type = Function_Definition;
+			functions[tokens[i].value] = FunctionInfo(true, tokens[i].line, tokens[i].additionalType);
+		}
 
 		else if(tokens[i].is(Variable) && tokens[i + 1].is(Open_Parentheses))
 			tokens[i].type = Function_Call;
@@ -162,4 +166,11 @@ void Lexer::addMathPriorities()
 				i++;
 		}
 	}
+}
+
+void Lexer::addFunctionCallType()
+{
+	for (size_t i = 0; i < tokens.size(); i++)
+		if (tokens[i].is(Function_Call))
+			tokens[i].additionalType = functions.at(tokens[i].value).rType;
 }

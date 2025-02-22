@@ -184,7 +184,7 @@ class Parser
 		static void handleCondition(size_t& i);
 
 		/// <summary>
-		/// A function which returns the index of the next ternrary dividor :.
+		/// A function which returns the index of the next ternary dividor :.
 		/// </summary>
 		/// <param name="i">The start index</param>
 		/// <returns>The index of the next ternary dividor</returns>

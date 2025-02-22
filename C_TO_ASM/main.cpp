@@ -13,18 +13,20 @@
 #include <cmath>
 #include <ranges>
 
+#include "SemanticAnalyzer.h"
+
 void printOriginalFile(const std::string& path);
 std::string preprocess(const std::string& path);
 void tokenize(const std::string& res);
 void lexicalAnalyze();
+bool semanticAnalyze();
 TokenTreeNode* parse();
 void optimize(TokenTreeNode* root);
 void generateCode(TokenTreeNode* root, const std::string& path);
 
 enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
 
-//std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer };
-std::deque<Stages> options = { Parser, Optimizer };
+std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer };
 
 int main()
 {
@@ -43,16 +45,14 @@ int main()
 	const std::string& res = preprocess(path);
 	tokenize(res);
 	lexicalAnalyze();
-	TokenTreeNode* root = parse();
-	optimize(root);
 
-	if(!errors.empty())
+	if (semanticAnalyze())
 	{
-		std::cout << "\033[33mCannot generate assembly code, please fix those issues and try again\033[0m" << std::endl;
-		Helper::vectorPrint(errors, true, "\033[31m");
-		return 0;
+		TokenTreeNode* root = parse();
+		optimize(root);
+		generateCode(root, path);
 	}
-	generateCode(root, path);
+
 	getchar();
 }
 
@@ -91,7 +91,10 @@ void tokenize(const std::string& res)
 	if(Helper::vectorFind(options, Tokenizer))
 	{
 		std::cout << "\033[36mThe Tokenizer has generated: \033[0m" << std::endl << std::endl;
-		Helper::vectorPrint(tokens);
+		
+		for (const Token& token : tokens)
+			std::cout << "[ " << token.value << " ] ";
+
 		std::cout << std::endl;
 	}
 }
@@ -106,6 +109,18 @@ void lexicalAnalyze()
 		Helper::vectorPrint(tokens);
 		std::cout << std::endl;
 	}
+}
+
+bool semanticAnalyze()
+{
+	SemanticAnalyzer::analyze();
+
+	std::cout << "\033[33mThe following warnings must be corrected in order to compile the code correctly!\033[0m" << std::endl;
+
+	for (const ErrorInfo& errorInfo : errors)
+		std::cout << "\033[31m" << errorInfo.line << ":\t" << errorInfo.message << "\033[0m" << std::endl;
+
+	return errors.empty();
 }
 
 TokenTreeNode* parse()

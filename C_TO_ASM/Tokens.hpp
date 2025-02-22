@@ -25,7 +25,7 @@ enum TokenType
 	Open_Parentheses, Close_Parentheses, Open_Body, Close_Body, Arguments, Open_Bracket, Close_Bracket,
 	Unknown, Type, Line_End, Keyword, Comparison,
 	Innitializer, Term, Action, Loop, Condition, TermAssignment,
-	Ternary_Condition, Ternary_Dividor
+	Ternary_Condition, Ternary_Dividor, Comma
 };
 
 enum VariableType
@@ -33,7 +33,7 @@ enum VariableType
 	Char, Int, Double, Float, Void, Struct, String, Short, Long, LongLong, LongDouble, UnknownType, Do_While, Ternary
 };
 
-static const std::map<TokenType, std::string> stringTypes = { { MathOP, "Math Operation" }, { BitOP, "Bitwise Operation" }, { LogOP, "Logical Operation" }, { Assignment, "Assignment" }, { Value, "Value" }, { Variable_Definition, "Variable Definition" }, { Variable, "Variable" }, { Function_Definition, "Function Definition" }, { Function_Call, "Function Call" }, { Open_Parentheses, "Open Parentheses" }, { Close_Parentheses, "Close Parentheses" }, { Open_Body, "Open Body" }, { Close_Body, "Close Body" }, { Arguments, "Arguments" }, { Open_Bracket, "Open Bracket" }, { Close_Bracket, "Close Bracket" }, { Unknown, "Unknown" }, { Type, "Type" }, { Line_End, "Line End" }, { Keyword, "Keyword" }, { Comparison, "Comparison" }, { Innitializer, "Innitializer" }, { Term, "Term" }, { Action, "Action" }, { Loop, "Loop" }, { Condition, "Condition" }, { TermAssignment, "Term Assignment" }, { Ternary_Condition, "Ternary Condition" }, { Ternary_Dividor, "Ternary Dividor" }, };
+static const std::map<TokenType, std::string> stringTypes = { { MathOP, "Math Operation" }, { BitOP, "Bitwise Operation" }, { LogOP, "Logical Operation" }, { Assignment, "Assignment" }, { Value, "Value" }, { Variable_Definition, "Variable Definition" }, { Variable, "Variable" }, { Function_Definition, "Function Definition" }, { Function_Call, "Function Call" }, { Open_Parentheses, "Open Parentheses" }, { Close_Parentheses, "Close Parentheses" }, { Open_Body, "Open Body" }, { Close_Body, "Close Body" }, { Arguments, "Arguments" }, { Open_Bracket, "Open Bracket" }, { Close_Bracket, "Close Bracket" }, { Unknown, "Unknown" }, { Type, "Type" }, { Line_End, "Line End" }, { Keyword, "Keyword" }, { Comparison, "Comparison" }, { Innitializer, "Innitializer" }, { Term, "Term" }, { Action, "Action" }, { Loop, "Loop" }, { Condition, "Condition" }, { TermAssignment, "Term Assignment" }, { Ternary_Condition, "Ternary Condition" }, { Ternary_Dividor, "Ternary Dividor" }, {Comma, "Comma"}};
 
 static const std::map<enum VariableType, std::string> variableStringTypes = { { Char, "Character" }, { Int, "Integer" }, { Double, "Double" }, { Float, "Float" }, { Void, "Void" }, { Struct, "Struct" }, { String, "String" }, { Short, "Short" }, { Long, "Long" }, { LongLong, "Long Long" }, { LongDouble, "Long Double" }, { UnknownType, "Unknown" }, { Do_While, "Do While" }, { Ternary, "Ternary" } };
 
@@ -43,12 +43,12 @@ static std::map<VariableType, std::string> asmPtr = { { Char, "BYTE PTR" }, { In
 
 const std::map<std::string, VariableType> strTypes = { { "char", Char }, { "int", Int }, { "double", Double }, { "float", Float }, { "void", Void }, { "struct", Struct } };
 
-const std::map<std::string, TokenType> stringToType { { ";", Line_End }, { "(", Open_Parentheses }, { ")", Close_Parentheses }, { "{", Open_Body }, { "}", Close_Body }, { "?", Ternary_Condition }, { ":", Ternary_Dividor }, { "while", Loop }, { "for", Loop }, { "if", Condition }, { "else if", Condition }, { "else", Condition }, { "=", Assignment }, { "+=", Assignment }, { "-=", Assignment }, { "*=", Assignment }, { "/=", Assignment }, { "%=", Assignment }, { "&=", Assignment }, { "|=", Assignment }, { "^=", Assignment }, { "<<=", Assignment }, { ">>=", Assignment }, { "char", Type }, { "int", Type }, { "long", Type }, { "short", Type }, { "double", Type }, { "float", Type }, { "struct", Type }, { " ", Type }, { "void", Type }, { "enum", Type }, { "alignas", Keyword }, { "alignof", Keyword }, { "break", Keyword }, { "case", Keyword }, { "const", Keyword }, { "constexpr", Keyword }, { "continue", Keyword }, { "default", Keyword }, { "do", Keyword }, { "else", Keyword }, { "extern", Keyword }, { "for", Keyword }, { "goto", Keyword }, { "if", Keyword }, { "inline", Keyword }, { "nullptr", Keyword }, { "register", Keyword }, { "restrict", Keyword }, { "return", Keyword }, { "signed", Keyword }, { "sizeof", Keyword }, { "static", Keyword }, { "static_assert", Keyword }, { "struct", Keyword }, { "switch", Keyword }, { "thread_local", Keyword }, { "typedef", Keyword }, { "typeof", Keyword }, { "typeof_unqual", Keyword }, { "union", Keyword }, { "usigned", Keyword }, { "volatile", Keyword }, { "while", Keyword }, { "+", MathOP }, { "-", MathOP }, { "*", MathOP }, { "/", MathOP }, { "%", MathOP }, { "++", MathOP }, { "--", MathOP }, { "&", BitOP }, { "|", BitOP }, { "^", BitOP }, { "~", BitOP }, { "<<", BitOP }, { ">>", BitOP }, { "&&", LogOP }, { "||", LogOP }, { "!", LogOP }, { "==", Comparison }, { "!=", Comparison }, { "<", Comparison }, { ">", Comparison }, { "<=", Comparison }, { ">=", Comparison } };
+const std::map<std::string, TokenType> stringToType{ { ";", Line_End }, { "(", Open_Parentheses }, { ")", Close_Parentheses }, { "{", Open_Body }, { "}", Close_Body }, { "?", Ternary_Condition }, { ":", Ternary_Dividor }, { "while", Loop }, { "for", Loop }, { "if", Condition }, { "else if", Condition }, { "else", Condition }, { "=", Assignment }, { "+=", Assignment }, { "-=", Assignment }, { "*=", Assignment }, { "/=", Assignment }, { "%=", Assignment }, { "&=", Assignment }, { "|=", Assignment }, { "^=", Assignment }, { "<<=", Assignment }, { ">>=", Assignment }, { "char", Type }, { "int", Type }, { "long", Type }, { "short", Type }, { "double", Type }, { "float", Type }, { "struct", Type }, { " ", Type }, { "void", Type }, { "enum", Type }, { "alignas", Keyword }, { "alignof", Keyword }, { "break", Keyword }, { "case", Keyword }, { "const", Keyword }, { "constexpr", Keyword }, { "continue", Keyword }, { "default", Keyword }, { "do", Keyword }, { "else", Keyword }, { "extern", Keyword }, { "for", Keyword }, { "goto", Keyword }, { "if", Keyword }, { "inline", Keyword }, { "nullptr", Keyword }, { "register", Keyword }, { "restrict", Keyword }, { "return", Keyword }, { "signed", Keyword }, { "sizeof", Keyword }, { "static", Keyword }, { "static_assert", Keyword }, { "struct", Keyword }, { "switch", Keyword }, { "thread_local", Keyword }, { "typedef", Keyword }, { "typeof", Keyword }, { "typeof_unqual", Keyword }, { "union", Keyword }, { "usigned", Keyword }, { "volatile", Keyword }, { "while", Keyword }, { "+", MathOP }, { "-", MathOP }, { "*", MathOP }, { "/", MathOP }, { "%", MathOP }, { "++", MathOP }, { "--", MathOP }, { "&", BitOP }, { "|", BitOP }, { "^", BitOP }, { "~", BitOP }, { "<<", BitOP }, { ">>", BitOP }, { "&&", LogOP }, { "||", LogOP }, { "!", LogOP }, { "==", Comparison }, { "!=", Comparison }, { "<", Comparison }, { ">", Comparison }, { "<=", Comparison }, { ">=", Comparison }, {",", Comma} };
 
 struct Token
 {
 	std::string value;
-	size_t line = 0;
+	size_t line = 1;
 	TokenType type = Unknown;
 	VariableType additionalType = Void;
 	bool isReference = false;
@@ -117,7 +117,15 @@ struct Token
 	/// <param name="os">The ostream</param>
 	/// <param name="t">The token</param>
 	/// <returns>The given ostream with the current Token's data</returns>
-	friend std::ostream& operator<<(std::ostream& os, const Token& t) { return os << "{" << stringTypes.at(t.type) << ", " << t.value << "}"; }
+	friend std::ostream& operator<<(std::ostream& os, const Token& t)
+	{
+		os << "{ " << t.value << ", " << stringTypes.at(t.type);
+
+		if (t.is(Value, Variable, Variable_Definition, Function_Definition, Function_Call))
+			os << ", " << variableStringTypes.at(t.additionalType);
+
+		return os << " }";
+	}
 };
 
 class TokenTreeNode : public Token
@@ -301,6 +309,36 @@ class TokenTreeNode : public Token
 		}
 
 		/// <summary>
+		/// A function which returns whether a given Token has another given Token in it.
+		/// </summary>
+		/// <param name="tempParent">The current parent</param>
+		/// <param name="target">The searched Token</param>
+		/// <returns>Whether the current Token has the searched Token</returns>
+		static bool hasToken(const TokenTreeNode* tempParent, const Token& target)
+		{
+			if(tempParent == nullptr)
+				return false;
+
+			if(tempParent->value == target.value && tempParent->type == target.type)
+				return true;
+
+			for(const TokenTreeNode* child : tempParent->children)
+				if(hasToken(child, target))
+					return true;
+
+			return false;
+		}
+
+		/// <summary>
+		/// A function which returns whether a given Token has another given Token in it.
+		/// </summary>
+		/// <param name="target">The searched Token</param>
+		/// <returns>Whether the current Token has the searched Token</returns>
+		[[nodiscard]] bool hasToken(const Token& target) const
+		{
+			return hasToken(this, target);
+		}
+		/// <summary>
 		/// A function which returns the current Token's data as string.
 		/// </summary>
 		/// <returns>The current Token as string</returns>
@@ -309,14 +347,14 @@ class TokenTreeNode : public Token
 		/// <summary>
 		/// A function which prints the tree as of the current Token.
 		/// </summary>
-		void printTree() { this->printTree(this); }
+		void printTree() const { printTree(this); }
 
 		/// <summary>
 		/// A function which prints the tree as of a given Token.
 		/// </summary>
 		/// <param name="node">The given Token</param>
 		/// <param name="level">The level in the AST</param>
-		void printTree(const TokenTreeNode* node, const size_t level = 0)
+		static void printTree(const TokenTreeNode* node, const size_t level = 0)
 		{
 			if(node == nullptr)
 				return;
@@ -330,7 +368,7 @@ class TokenTreeNode : public Token
 
 			for(size_t i = 0; i < node->children.size(); i++)
 			{
-				this->printTree(node->children[i], level + 1);
+				printTree(node->children[i], level + 1);
 
 				if(i == node->children.size() - 1)
 					std::cout << std::endl;

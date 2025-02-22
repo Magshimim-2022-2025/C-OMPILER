@@ -1,7 +1,6 @@
 #include "Parser.h"
 #include "Lexer.h"
 
-#include <ranges>
 size_t Parser::tempVars = 0;
 
 TokenTreeNode* Parser::root = new TokenTreeNode(Token("root", 0));
@@ -213,8 +212,7 @@ void Parser::handleFunctionDefinition(size_t& i)
 	auto* child = new TokenTreeNode(tokens[i]);
 	currentParent->addChild(child);
 
-	const FunctionInfo info(true, tokens[i].line, tokens[i].additionalType, child);
-	functions[tokens[i].value] = info;
+	functions[tokens[i].value].start = child;
 	currentParent = child;
 
 	for(; i < tokens.size(); i++)

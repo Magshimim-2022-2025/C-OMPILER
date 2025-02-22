@@ -74,12 +74,17 @@ class Lexer
 		static void handleIncDec(size_t i);
 
 		/// <summary>
-		/// A function that changes all variables names to start with their parent function name.
+		/// A function which changes all variables names to start with their parent function name.
 		/// </summary>
 		static void fixVariables();
 
 		/// <summary>
-		/// A function that adds parentheses to correct math priorities.
+		/// A funcition which adds parentheses to correct math priorities.
 		/// </summary>
 		static void addMathPriorities();
+
+		/// <summary>
+		/// A function which adds the return type of a function call to all Function Calls Tokens.
+		/// </summary>
+		static void addFunctionCallType();
 };
