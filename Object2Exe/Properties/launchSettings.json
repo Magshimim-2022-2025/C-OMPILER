@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "Object2Exe": {
+      "commandName": "Project",
+      "commandLineArgs": "testing/test4/test.o testing/test4/printf.o",
+      "workingDirectory": "C:\\Users\\medin\\Documents\\projects\\C-OMPILR\\Object2Exe"
+    }
+  }
+}
