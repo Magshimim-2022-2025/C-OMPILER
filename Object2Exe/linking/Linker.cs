@@ -213,6 +213,9 @@ namespace lInker
 					//this is under no circumctence the best way to do this.
 					int a = 0, b = 0, c = 0, d = 0;
 
+
+					// assuming format #3, when object files use other formats the code will not work
+					// we might have to implement logic for format #1 as well if we wish to add the header
 					string name = System.Text.Encoding.Default.GetString(data["2"].Skip(2).Take(data["2"].Length - 4).ToArray());
 					uint hint = Helper.ExtractInt(data["2"], ref c);
 					uint dllHead = Helper.ExtractInt(data["3"], ref d);
