@@ -178,8 +178,22 @@ namespace lInker
 		public readonly ulong ForwarderChain = fwChain;
 		public readonly ulong Name = name;
 		public readonly ulong FirstThunk = firstThunk;
+
+		public override string ToString()
+		{
+			return "IMAGE_IMPORT_DESCRIPTOR("+OriginalFirstThunk + ", " + TimeDateStamp + ", " + ForwarderChain + ", " + Name + ", " + FirstThunk + ");";
+		}
 	};
 
+
+	struct LINKER_DATA_IMAGE_IMPORT_DATA(uint iat, uint imp, uint hint, string name, uint dllHead)
+	{
+		uint IAT = iat;
+		uint impAT = imp;
+		uint hint = hint;
+		uint dllHead = dllHead;
+		string name = name;
+	}
 
 	interface IObjectFile
     {
