@@ -123,8 +123,11 @@ void Parser::handleParentheses(size_t& i, bool hasOpen)
 
 	size_t counter = 1;
 
-	size_t j = 0;
-	for(j = i + 1; j < tokens.size() && counter != 0; j++)
+	size_t j = i + 1;
+	if (!hasOpen)
+		j--;
+
+	for(; j < tokens.size() && counter != 0; j++)
 	{
 		if(tokens[j].is(Open_Parentheses))
 			counter++;
@@ -213,6 +216,8 @@ void Parser::handleFunctionDefinition(size_t& i)
 	currentParent->addChild(child);
 
 	functions[tokens[i].value].start = child;
+	functions[""].variables[tokens[i].value + "$return"] = VariableInfo(typeByteSize.at(tokens[i].additionalType), tokens[i].additionalType);
+
 	currentParent = child;
 
 	for(; i < tokens.size(); i++)
@@ -226,8 +231,8 @@ void Parser::handleFunctionDefinition(size_t& i)
 
 void Parser::handleAssignmentWithOperator(const size_t& i)
 {
-	if(!tokens[i].is(Assignment))
-		throw std::runtime_error("Cannot handle assignment without assignment!");
+	//if(!tokens[i].is(Assignment))
+		//throw std::runtime_error("Cannot handle assignment without assignment!");
 
 	Token tn(currentParent->value, currentParent->line, currentParent->type, currentParent->additionalType);
 	tn.value.pop_back();
@@ -336,9 +341,6 @@ void Parser::handleCall(size_t& i)
 	handleParentheses(i, false);
 
 	currentParent = child->parent->parent;
-
-	if(child->children.empty())
-		child->parent->removeAndDelete(child->i);
 }
 
 void Parser::handleReturn(size_t& i)
@@ -879,7 +881,7 @@ void Parser::correctOperands(TokenTreeNode* tempParent)
 	if(Helper::vectorFind({ LogOP, Comparison }, tempParent->type) || Helper::vectorFind({ MathOP, BitOP }, tempParent->type) && !tempParent->parent->is(Assignment))
 	{
 		FunctionHeader header = getCurrentFunction(tempParent);
-		const std::string name = variableStringTypes.at(header.rType) + header.name + "$$temp" + std::to_string(tempVars++);
+		const std::string name = header.name + "$$temp" + std::to_string(tempVars++);
 
 		auto* assignment = new TokenTreeNode(Token("=", tempParent->line, Assignment));
 		auto* temp = new TokenTreeNode(Token(name, tempParent->line, Variable_Definition, Int));

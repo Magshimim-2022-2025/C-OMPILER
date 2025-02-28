@@ -196,7 +196,7 @@ class TokenTreeNode : public Token
 				else
 					this->children.push_back(child);
 
-				for(long long j = 0; j < this->children.size(); j++)
+				for(long long j = 0; j < static_cast<long long>(this->children.size()); j++)
 					this->children[j]->i = j;
 			}
 		}
@@ -214,7 +214,7 @@ class TokenTreeNode : public Token
 
 				this->children.insert(this->children.begin() + i, child);
 
-				for(long long j = 0; j < this->children.size(); j++)
+				for(long long j = 0; j < static_cast<long long>(this->children.size()); j++)
 					this->children[j]->i = j;
 			}
 		}
@@ -226,10 +226,10 @@ class TokenTreeNode : public Token
 		/// <param name="i">The index</param>
 		void setChild(TokenTreeNode* child, const long long i)
 		{
-			if(i >= this->children.size() && i >= 0)
+			if(i >= static_cast<long long>(this->children.size()) && i >= 0)
 				throw std::runtime_error("Out of bounds!");
 
-			if(child != nullptr && child->type != Line_End && i < this->children.size())
+			if(child != nullptr && child->type != Line_End && i < static_cast<long long>(this->children.size()))
 			{
 				child->parent = this;
 

@@ -79,7 +79,7 @@ void Lexer::fixVariables()
 		if (tokens[i].is(Variable_Definition) && tokens[i + 1].is(Open_Parentheses))
 		{
 			tokens[i].type = Function_Definition;
-			functions.emplace(tokens[i].value, FunctionInfo(true, tokens[i].line, tokens[i].additionalType));
+			functions.emplace(tokens[i].value, FunctionInfo(false, tokens[i].line, tokens[i].additionalType));
 
 		}
 
@@ -106,8 +106,22 @@ void Lexer::fixVariables()
 		if(token.is(Function_Definition))
 			currentFunction = FunctionHeader(token.value, token.additionalType);
 
-		if(token.is(Variable, Variable_Definition))
-			token.value = variableStringTypes.at(currentFunction.rType) + currentFunction.name + "$" + token.value;
+		if (token.is(Variable_Definition))
+		{
+			functions[currentFunction.name].variables[currentFunction.name + "$" + token.value] = VariableInfo(0, token.additionalType);
+			token.value = currentFunction.name + "$" + token.value;
+		}
+
+		if (token.is(Variable))
+		{
+			if (functions.at(currentFunction.name).variables.contains(token.value))
+				token.value = currentFunction.name + "$" + token.value;
+
+			else
+				token.value = "$" + token.value;
+
+		}
+
 	}
 }
 

@@ -9,16 +9,16 @@
 class SemanticAnalyzer
 {
 	private:
-		static std::map<TokenType, std::function<void (const size_t)>> heatmap;
+		static std::map<TokenType, std::function<void (size_t&)>> heatmap;
 		static std::deque<std::string> preVariables;
-		static std::map<std::string, bool> preFunctions;
+		static bool inSignature;
 
 	public:
-		static void analyze();
+		static void analyze(long long from = 0, long long to = -1);
 
 	private:
-		static void checkVariableDefinitions(const size_t i);
-		static void checkFunctionDefinitions(const size_t i);
-		static void checkAssignments(const size_t i);
-		static void checkFunctionCalls(const size_t i);
+		static void checkVariableDefinitions(size_t& i);
+		static void checkFunctionDefinitions(size_t& i);
+		static void checkAssignments(size_t& i);
+		static void checkFunctionCalls(size_t& i);
 };
