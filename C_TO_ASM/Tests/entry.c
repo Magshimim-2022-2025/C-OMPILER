@@ -3,6 +3,7 @@
 int main()
 {
     int a = 0;
+    temp(1,2);
     return 0;
 }
 

@@ -16,18 +16,24 @@ struct VariableInfo
 	explicit VariableInfo(const size_t offset = 0, const VariableType additionalType = UnknownType, const bool isArg = false) : offset(offset), additionalType(additionalType), isArg(isArg) {}
 };
 
+struct FunctionHeader
+{
+	std::string name;
+	VariableType rType = UnknownType;
+};
+
 struct FunctionInfo
 {
 	bool stage = false;
 	size_t line = 1;
 	size_t currentOffset = 0;
-	std::deque<std::string> arguments;
+	std::deque<Token> arguments;
 	std::map<std::string, VariableInfo> variables;
 
 	VariableType rType = Void;
 	TokenTreeNode* start = nullptr;
 
-	explicit FunctionInfo(const bool stage = true, const size_t line = 1, VariableType rType = UnknownType, TokenTreeNode* start = nullptr) : stage(stage), line(line), start(start) {}
+	explicit FunctionInfo(const bool stage = false, const size_t line = 1, VariableType rType = UnknownType, TokenTreeNode* start = nullptr) : stage(stage), line(line), start(start) {}
 
 	[[nodiscard]] bool hasVariable(const std::string& name) const { return this->variables.contains(name); }
 

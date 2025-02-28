@@ -95,7 +95,7 @@ size_t Synthesizer::getCurrentFunctionOffset(const TokenTreeNode* ttn)
 
 TokenTreeNode* Synthesizer::handleVariableDefinition(TokenTreeNode* ttn)
 {
-	std::string str = Parser::getCurrentFunction(ttn);
+	std::string str = Parser::getCurrentFunction(ttn).name;
 	return ttn;
 }
 

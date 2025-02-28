@@ -43,15 +43,15 @@ size_t Parser::generateAST(size_t from, size_t to)
 	return i;
 }
 
-std::string Parser::getCurrentFunction(TokenTreeNode* tempParent)
+FunctionHeader Parser::getCurrentFunction(TokenTreeNode* tempParent)
 {
 	while(tempParent != nullptr && !tempParent->is(Function_Definition))
 		tempParent = tempParent->parent;
 
 	if(tempParent == nullptr)
-		return "";
+		return FunctionHeader("", UnknownType);
 
-	return tempParent->value;
+	return FunctionHeader(tempParent->value, tempParent->additionalType);
 }
 
 bool Parser::functionHasVariable(const std::string& funcName, const std::string& varName)
@@ -73,9 +73,9 @@ VariableType Parser::getVariableType(const std::string& funcName, const std::str
 	return functions.at(funcName).variables.at(varName).additionalType;
 }
 
-bool Parser::currentFunctionHasVariable(const std::string& varName) { return functionHasVariable(getCurrentFunction(), varName); }
+bool Parser::currentFunctionHasVariable(const std::string& varName) { return functionHasVariable(getCurrentFunction().name, varName); }
 
-VariableType Parser::currentFunctionGetVariableType(const std::string& varName) { return getVariableType(getCurrentFunction(), varName); }
+VariableType Parser::currentFunctionGetVariableType(const std::string& varName) { return getVariableType(getCurrentFunction().name, varName); }
 
 void Parser::setVariableType(const std::string& funcName, const std::string& varName, VariableType additionalType)
 {
@@ -92,7 +92,7 @@ void Parser::setVariableType(const std::string& funcName, const std::string& var
 
 void Parser::currentFunctionSetVariableType(const std::string& varName, VariableType additionalType)
 {
-	std::string currentFunction = getCurrentFunction();
+	std::string currentFunction = getCurrentFunction().name;
 
 	if(!functions.contains(currentFunction))
 		return;
@@ -113,7 +113,7 @@ void Parser::currentFunctionRemoveVariable(const std::string& varName)
 	if(!currentFunctionHasVariable(varName))
 		return;
 
-	removeVariable(getCurrentFunction(), varName);
+	removeVariable(getCurrentFunction().name, varName);
 }
 
 void Parser::handleParentheses(size_t& i, bool hasOpen)
@@ -373,7 +373,7 @@ void Parser::handleReturn(size_t& i)
 			if(tokens[k].is(Value, Variable, Variable_Definition, Function_Call))
 				additionalType = tokens[k].additionalType;
 
-		const std::string name = getCurrentFunction() + "$$temp" + std::to_string(tempVars++);
+		const std::string name = getCurrentFunction().name + "$$temp" + std::to_string(tempVars++);
 		currentFunctionSetVariableType(name, additionalType);
 
 		auto* assignment = new TokenTreeNode(Token("=", tokens[i].line, Assignment));
@@ -533,7 +533,7 @@ void Parser::handleCallTernary(size_t& i, size_t dividor, size_t end)
 		lastParent = lastParent->parent;
 
 	auto* comparison = new TokenTreeNode(currentParent->children.back());
-	std::string name = getCurrentFunction() + "$$temp" + std::to_string(tempVars++);
+	std::string name = getCurrentFunction().name + "$$temp" + std::to_string(tempVars++);
 
 	lastParent->parent->removeChild(lastParent->i);
 
@@ -878,7 +878,8 @@ void Parser::correctOperands(TokenTreeNode* tempParent)
 
 	if(Helper::vectorFind({ LogOP, Comparison }, tempParent->type) || Helper::vectorFind({ MathOP, BitOP }, tempParent->type) && !tempParent->parent->is(Assignment))
 	{
-		const std::string name = getCurrentFunction(tempParent) + "$$temp" + std::to_string(tempVars++);
+		FunctionHeader header = getCurrentFunction(tempParent);
+		const std::string name = variableStringTypes.at(header.rType) + header.name + "$$temp" + std::to_string(tempVars++);
 
 		auto* assignment = new TokenTreeNode(Token("=", tempParent->line, Assignment));
 		auto* temp = new TokenTreeNode(Token(name, tempParent->line, Variable_Definition, Int));

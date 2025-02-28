@@ -21,7 +21,7 @@ void Optimizer::removeUnusedVariables(TokenTreeNode* root, const TokenTreeNode* 
 		if (!root->hasToken(Token(tempParent->children[0]->value, 0, Variable)))
 		{
 			Parser::currentFunctionRemoveVariable(tempParent->children[0]->value);
-			functions.at(Parser::getCurrentFunction(tempParent->children[0])).currentOffset -= typeByteSize.at(tempParent->children[0]->additionalType);
+			functions.at(Parser::getCurrentFunction(tempParent->children[0]).name).currentOffset -= typeByteSize.at(tempParent->children[0]->additionalType);
 			
 			tempParent->parent->removeAndDelete(tempParent->i);
 

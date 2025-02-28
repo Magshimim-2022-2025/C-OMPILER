@@ -79,7 +79,7 @@ class Lexer
 		static void fixVariables();
 
 		/// <summary>
-		/// A funcition which adds parentheses to correct math priorities.
+		/// A function which adds parentheses to correct math priorities.
 		/// </summary>
 		static void addMathPriorities();
 

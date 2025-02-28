@@ -35,11 +35,11 @@ class Parser
 
 	public:
 		/// <summary>
-		/// A function which returns the parent function's name to the given token.
+		/// A function which returns the parent function's name and rtype to the given token.
 		/// </summary>
 		/// <param name="tempParent">The token to look for the parent function</param>
-		/// <returns>The parent function's name</returns>
-		static std::string getCurrentFunction(TokenTreeNode* tempParent = currentParent);
+		/// <returns>The parent function's name and rtype</returns>
+		static FunctionHeader getCurrentFunction(TokenTreeNode* tempParent = currentParent);
 
 	private:
 		/// <summary>

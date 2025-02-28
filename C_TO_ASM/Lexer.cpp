@@ -74,20 +74,20 @@ void Lexer::fixVariables()
 			tokens[i + 1].type = Variable_Definition;
 			tokens[i + 1].additionalType = strTypes.at(tokens[i].value);
 			tokens.erase(tokens.begin() + static_cast<long long>(i));
-			i--;
 		}
 
-		else if (tokens[i].is(Variable_Definition) && tokens[i + 1].is(Open_Parentheses))
+		if (tokens[i].is(Variable_Definition) && tokens[i + 1].is(Open_Parentheses))
 		{
 			tokens[i].type = Function_Definition;
-			functions[tokens[i].value] = FunctionInfo(true, tokens[i].line, tokens[i].additionalType);
+			functions.emplace(tokens[i].value, FunctionInfo(true, tokens[i].line, tokens[i].additionalType));
+
 		}
 
 		else if(tokens[i].is(Variable) && tokens[i + 1].is(Open_Parentheses))
 			tokens[i].type = Function_Call;
 	}
 
-	std::string currentFunction;
+	FunctionHeader currentFunction;
 	long long bodies = 0;
 
 	for(auto& token : tokens)
@@ -100,14 +100,14 @@ void Lexer::fixVariables()
 			bodies--;
 
 			if(bodies == 0)
-				currentFunction = "";
+				currentFunction = FunctionHeader("", UnknownType);
 		}
 
 		if(token.is(Function_Definition))
-			currentFunction = token.value;
+			currentFunction = FunctionHeader(token.value, token.additionalType);
 
 		if(token.is(Variable, Variable_Definition))
-			token.value = currentFunction + "$" + token.value;
+			token.value = variableStringTypes.at(currentFunction.rType) + currentFunction.name + "$" + token.value;
 	}
 }
 
