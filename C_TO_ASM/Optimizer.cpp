@@ -1,4 +1,5 @@
 #include "Optimizer.h"
+#include "Parser.h"
 
 void Optimizer::optimize(TokenTreeNode* root)
 {
@@ -15,9 +16,17 @@ void Optimizer::removeUnusedVariables(TokenTreeNode* root, const TokenTreeNode* 
 	for(const TokenTreeNode* child : tempParent->children)
 		removeUnusedVariables(root, child);
 
-	if(!tempParent->children.empty() && tempParent->children[0]->is(Variable_Definition))
-		if(!root->hasToken(Token(tempParent->children[0]->value, 0, Variable)))
+	if (!tempParent->children.empty() && tempParent->children[0]->is(Variable_Definition))
+	{
+		if (!root->hasToken(Token(tempParent->children[0]->value, 0, Variable)))
+		{
+			Parser::currentFunctionRemoveVariable(tempParent->children[0]->value);
+			functions.at(Parser::getCurrentFunction(tempParent->children[0])).currentOffset -= typeByteSize.at(tempParent->children[0]->additionalType);
+			
 			tempParent->parent->removeAndDelete(tempParent->i);
+
+		}
+	}
 }
 
 void Optimizer::removeUnusedFunctions(TokenTreeNode* root)

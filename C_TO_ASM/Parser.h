@@ -33,6 +33,7 @@ class Parser
 		/// <returns></returns>
 		static size_t generateAST(size_t from = 0, size_t to = tokens.size());
 
+	public:
 		/// <summary>
 		/// A function which returns the parent function's name to the given token.
 		/// </summary>
@@ -40,6 +41,7 @@ class Parser
 		/// <returns>The parent function's name</returns>
 		static std::string getCurrentFunction(TokenTreeNode* tempParent = currentParent);
 
+	private:
 		/// <summary>
 		/// A function which returns whether a given function has a given variable.
 		/// </summary>
@@ -85,6 +87,7 @@ class Parser
 		/// <param name="additionalType">The variable's type</param>
 		static void currentFunctionSetVariableType(const std::string& varName, VariableType additionalType);
 
+	public:
 		/// <summary>
 		/// A function which removes a given variable from a given function.
 		/// </summary>
@@ -98,6 +101,7 @@ class Parser
 		/// <param name="varName">The variable's name</param>
 		static void currentFunctionRemoveVariable(const std::string& varName);
 
+	public:
 		/// <summary>
 		/// A function which handles Parentheses within the tokens list.
 		/// </summary>
