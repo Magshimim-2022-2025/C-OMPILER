@@ -127,7 +127,7 @@ void Lexer::fixVariables()
 
 void Lexer::addMathPriorities()
 {
-	for(long long i = 0; i < tokens.size(); i++)
+	for(size_t i = 0; i < tokens.size(); i++)
 	{
 		if(tokens[i].is(MathOP))
 		{

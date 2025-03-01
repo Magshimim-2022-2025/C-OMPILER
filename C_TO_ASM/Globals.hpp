@@ -47,9 +47,14 @@ struct FunctionInfo
 struct ErrorInfo
 {
 	size_t line = 1;
-	const std::string message;
+	std::string message;
 
-	explicit  ErrorInfo(const size_t line, std::string  message) : line(line), message(std::move(message)) {}
+	explicit ErrorInfo(size_t line = 0, std::string message = "")
+		: line(line), message(std::move(message)) {
+	}
+
+	ErrorInfo(const ErrorInfo& info) = default;
+	ErrorInfo& operator=(const ErrorInfo& info) = default;
 };
 
 inline std::deque<Token> tokens;

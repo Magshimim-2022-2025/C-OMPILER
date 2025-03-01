@@ -133,7 +133,7 @@ class TokenTreeNode : public Token
 	public:
 		TokenTreeNode* parent;
 		std::deque<TokenTreeNode*> children;
-		long long i;
+		size_t i;
 
 		explicit TokenTreeNode(const Token& token)
 			: parent(nullptr), i(0)
@@ -196,7 +196,7 @@ class TokenTreeNode : public Token
 				else
 					this->children.push_back(child);
 
-				for(long long j = 0; j < static_cast<long long>(this->children.size()); j++)
+				for(size_t j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;
 			}
 		}
@@ -206,7 +206,7 @@ class TokenTreeNode : public Token
 		/// </summary>
 		/// <param name="child">The new child</param>
 		/// <param name="i">The index</param>
-		void addChild(TokenTreeNode* child, const long long i)
+		void addChild(TokenTreeNode* child, const size_t i)
 		{
 			if(child != nullptr && !child->is(";", ","))
 			{
@@ -214,7 +214,7 @@ class TokenTreeNode : public Token
 
 				this->children.insert(this->children.begin() + i, child);
 
-				for(long long j = 0; j < static_cast<long long>(this->children.size()); j++)
+				for(size_t j = 0; j < this->children.size(); j++)
 					this->children[j]->i = j;
 			}
 		}
@@ -251,7 +251,7 @@ class TokenTreeNode : public Token
 
 			this->children.erase(this->children.begin() + i);
 
-			for(long long j = 0; j < this->children.size(); j++)
+			for(size_t j = 0; j < this->children.size(); j++)
 				if(this->children[j] != nullptr)
 					this->children[j]->i = j;
 		}
@@ -271,7 +271,7 @@ class TokenTreeNode : public Token
 			delete this->children[i];
 			this->children[i] = nullptr;
 
-			for(long long j = 0; j < this->children.size(); j++)
+			for(size_t j = 0; j < this->children.size(); j++)
 				if(this->children[j] != nullptr)
 					this->children[j]->i = j;
 		}
@@ -280,7 +280,7 @@ class TokenTreeNode : public Token
 		/// A function which removes and deletes the child in the i index.
 		/// </summary>
 		/// <param name="i">The index</param>
-		void removeAndDelete(const long long i)
+		void removeAndDelete(const size_t i)
 		{
 			this->deleteChild(i);
 			this->removeChild(i);

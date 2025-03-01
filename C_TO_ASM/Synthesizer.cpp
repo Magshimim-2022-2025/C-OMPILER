@@ -208,7 +208,7 @@ TokenTreeNode* Synthesizer::handleMath(TokenTreeNode* ttn)
 	if(ttn->children[1]->is("*", "/", "%"))
 		addToCurrentBody("\tCDQ\n");
 
-	addToCurrentBody("\t" + math.at(ttn->children[1]->value) + " EAX, EBX\n\t");
+	addToCurrentBody("\t" + math.at(ttn->children[1]->value) + " EAX, EBX\n\n");
 
 	if(ttn->children[1]->is(("%")))
 		addToCurrentBody("\tMOV EAX, EDX\n");
@@ -302,7 +302,7 @@ TokenTreeNode* Synthesizer::handleLoopWhile(TokenTreeNode* ttn)
 	bodies.pushLastBack(name + "_LOOP");
 
 	auto* term = new TokenTreeNode(ttn->children[0]);
-	ttn->addChild(term, static_cast<long long>(1));
+	ttn->addChild(term, size_t(1));
 	handleTermLoop(term, name + "_LOOP");
 
 	for(TokenTreeNode* child : ttn->children[1]->children)
@@ -367,7 +367,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	str += "\tCMP EAX, 0\n";
 	str += "\tJNZ " + name + "\n";
 
-	long long i = ttn->parent->i;
+	size_t i = ttn->parent->i;
 	if(i < ttn->parent->parent->children.size() && Helper::vectorFind({ "else if", "else" }, ttn->parent->parent->children[i + 1]->value))
 		str += "\tJMP " + name + "_ELSE\n\n";
 
@@ -383,7 +383,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	for(TokenTreeNode* child : ttn->parent->children[1]->children)
 		generateOutput(child);
 
-	for(long long j = 0; j < ttn->parent->children[1]->children.size(); j++)
+	for(size_t j = 0; j < ttn->parent->children[1]->children.size(); j++)
 		ttn->parent->children[1]->removeAndDelete(j);
 
 	i = ttn->parent->i;

@@ -1,7 +1,13 @@
 #include "SemanticAnalyzer.h"
 #include "Globals.hpp"
 
-std::map<TokenType, std::function<void(size_t&)>> SemanticAnalyzer::heatmap = { { Variable_Definition, [](size_t& i) { checkVariableDefinitions(i); } }, { Function_Definition, [](size_t& i) { checkFunctionDefinitions(i); } }, { Assignment, [](size_t& i) { checkAssignments(i); } }, { Function_Call, [](size_t& i) { checkFunctionCalls(i); } } };
+std::map<TokenType, std::function<ErrorInfo(size_t&)>> SemanticAnalyzer::heatmap = {
+	{ Variable_Definition, [](const size_t& i) { return SemanticAnalyzer::checkVariableDefinitions(i); } },
+	{ Function_Definition, [](size_t& i) { return SemanticAnalyzer::checkFunctionDefinitions(i); } },
+	{ Assignment, [](const size_t& i) { return SemanticAnalyzer::checkAssignments(i); } },
+	{ Function_Call, [](const size_t& i) { return SemanticAnalyzer::checkFunctionCalls(i); } }
+};
+
 std::deque<std::string> SemanticAnalyzer::preVariables;
 bool SemanticAnalyzer::inSignature = false;
 
@@ -10,32 +16,34 @@ void SemanticAnalyzer::analyze(long long from, long long to)
 	if (to == -1)
 	{
 		functions.clear();
-		to = tokens.size();
+		to = static_cast<long long>(tokens.size());
 	}
 
-	for (size_t i = from; i < to && i < tokens.size(); i++)
+	for (size_t i = from; i < static_cast<size_t>(to) && i < tokens.size(); i++)
 	{
 		if (tokens[i].is(Line_End))
 			inSignature = false;
 
 		if (heatmap.contains(tokens[i].type))
-			heatmap[tokens[i].type](i);
+		{
+			ErrorInfo info = heatmap[tokens[i].type](i);
+
+			if (info.line != 0)
+				errors.push_back(info);
+		}
 	}
 }
 
-void SemanticAnalyzer::checkVariableDefinitions(size_t& i)
+ErrorInfo SemanticAnalyzer::checkVariableDefinitions(const size_t& i)
 {
-	if(Helper::vectorFind(preVariables, tokens[i].value) && inSignature == false)
-	{
-		errors.emplace_back(tokens[i].line, "Variable \"" + tokens[i].value.substr(tokens[i].value.find_last_of('$') + 1) + "\" is already defined!");
-		return;
-	}
+	if (Helper::vectorFind(preVariables, tokens[i].value) && inSignature == false)
+		return ErrorInfo(tokens[i].line, "Variable \"" + tokens[i].value.substr(tokens[i].value.find_last_of('$') + 1) + "\" is already defined!");
 
 	if (inSignature == false)
 		preVariables.push_back(tokens[i].value);
 
 	if(i + 1 == tokens.size())
-		errors.emplace_back(tokens[i].line, "Could not find Assignment or semicolon to the definition!");
+		return ErrorInfo(tokens[i].line, "Could not find Assignment or semicolon to the definition!");
 
 	else if(tokens[i + 1].is(Close_Parentheses))
 	{
@@ -45,26 +53,22 @@ void SemanticAnalyzer::checkVariableDefinitions(size_t& i)
 				break;
 
 		if(j == -1)
-			errors.emplace_back(tokens[i].line, "Could not find Left Parentheses to close the definition!");
+			return ErrorInfo(tokens[i].line, "Could not find Left Parentheses to close the definition!");
 	}
 
 	else if(!tokens[i + 1].is(Line_End, Assignment, Comma))
-		errors.emplace_back(tokens[i].line, stringTypes.at(tokens[i + 1].type) + " cannot end Variable Definition!");
+		return ErrorInfo(tokens[i].line, stringTypes.at(tokens[i + 1].type) + " cannot end Variable Definition!");
+
+	return ErrorInfo();
 }
 
-void SemanticAnalyzer::checkFunctionDefinitions(size_t& i)
+ErrorInfo SemanticAnalyzer::checkFunctionDefinitions(size_t& i)
 {
 	if(functions.contains(tokens[i].value) && functions.at(tokens[i].value).stage)
-	{
-		errors.emplace_back(tokens[i].line, "Function \"" + tokens[i].value + "\" already exists!");
-		return;
-	}
+		return ErrorInfo(tokens[i].line, "Function \"" + tokens[i].value + "\" already exists!");
 
 	else if(i + 1 == tokens.size())
-	{
-		errors.emplace_back(tokens[i].line, "Could not find the parameters of the functions!");
-		return;
-	}
+		return ErrorInfo(tokens[i].line, "Could not find the parameters of the functions!");
 
 	size_t j = 0;
 	for(j = i + 1; j < tokens.size(); j++)
@@ -73,29 +77,26 @@ void SemanticAnalyzer::checkFunctionDefinitions(size_t& i)
 			break;
 
 		if(tokens[j].is(Value) && !tokens[j - 1].is(Assignment))
-		{
-			errors.emplace_back(tokens[i].line, "Value cannot be passed as regular argument, only as default value!");
-			return;
-		}
+			return ErrorInfo(tokens[i].line, "Value cannot be passed as regular argument, only as default value!");
 	}
 
 	if(j == tokens.size())
-		errors.emplace_back(tokens[i].line, "Could not find the end of the Function Definition!");
+		return ErrorInfo(tokens[i].line, "Could not find the end of the Function Definition!");
 
 	else if(!tokens[j].is(Open_Body, Line_End))
-		errors.emplace_back(tokens[i].line, stringTypes.at(tokens[j].type) + " is illegal in Function Definitions!");
+		return ErrorInfo(tokens[i].line, stringTypes.at(tokens[j].type) + " is illegal in Function Definitions!");
 
 	else if (tokens[j].is(Line_End))
 	{
 		if (functions.contains(tokens[i].value) && !functions[tokens[i].value].stage)
-			errors.emplace_back(tokens[i].line, tokens[i].value + " already has a signature!");
+			return ErrorInfo(tokens[i].line, tokens[i].value + " already has a signature!");
 
 		else
 		{
 			functions[tokens[i].value].stage = false;
 			inSignature = true;
-			analyze(i + 1, j + 1);
-			tokens.erase(tokens.begin() + i, tokens.begin() + j + 1);
+			analyze(static_cast<long long>(i + 1), static_cast<long long>(j + 1));
+			tokens.erase(tokens.begin() + static_cast<long long>(i), tokens.begin() + static_cast<long long>(j + 1));
 			i--;
 		}
 	}
@@ -110,7 +111,7 @@ void SemanticAnalyzer::checkFunctionDefinitions(size_t& i)
 				break;
 
 		if (!tokens[j].is(Open_Body))
-			errors.emplace_back(tokens[j].line, "Function Illeg");
+			return ErrorInfo(tokens[j].line, "Function Illegal");
 
 		size_t counter = 1;
 		bool hasReturn = false;
@@ -130,20 +131,19 @@ void SemanticAnalyzer::checkFunctionDefinitions(size_t& i)
 		}
 
 		if (j == tokens.size())
-			errors.emplace_back(tokens[i].line, "The function \"" + tokens[i].value + "\" doesn't has body closer }!");
+			return ErrorInfo(tokens[i].line, "The function \"" + tokens[i].value + "\" doesn't has body closer }!");
 
 		else if (!hasReturn && functions.at(tokens[i].value).rType != Void)
-			errors.emplace_back(tokens[i].line, "The function \"" + tokens[i].value + "\" is doesn't has a return!");
+			return ErrorInfo(tokens[i].line, "The function \"" + tokens[i].value + "\" is doesn't has a return!");
 	}
+
+	return ErrorInfo();
 }
 
-void SemanticAnalyzer::checkAssignments(size_t& i)
+ErrorInfo SemanticAnalyzer::checkAssignments(const size_t& i)
 {
 	if(i < 1)
-	{
-		errors.emplace_back(tokens[i].line, "Assignment is illegal without a variable identifier and type!");
-		return;
-	}
+		return ErrorInfo(tokens[i].line, "Assignment is illegal without a variable identifier and type!");
 
 	size_t j = 0;
 	for(j = i + 1; j < tokens.size(); j++)
@@ -151,23 +151,24 @@ void SemanticAnalyzer::checkAssignments(size_t& i)
 			break;
 
 	if(j == tokens.size())
-		errors.emplace_back(tokens[i].line, "Could not find the end of the assignment!");
+		return ErrorInfo(tokens[i].line, "Could not find the end of the assignment!");
 
 	else if(!tokens[j].is(Line_End))
-		errors.emplace_back(tokens[i].line, stringTypes.at(tokens[j].type) + " is illegal in assignment");
+		return ErrorInfo(tokens[i].line, stringTypes.at(tokens[j].type) + " is illegal in assignment");
 
 	else if(j - i == 1)
-		errors.emplace_back(tokens[i].line, "Could not find the assigned value!");
+		return ErrorInfo(tokens[i].line, "Could not find the assigned value!");
 
 	else if(!Helper::vectorFind(preVariables, tokens[i - 1].value))
-		errors.emplace_back(tokens[i].line, "Could not find the definition for variable \"" + tokens[i - 1].value.substr(tokens[i - 1].value.find_last_of('$') + 1) + "\"");
+		return ErrorInfo(tokens[i].line, "Could not find the definition for variable \"" + tokens[i - 1].value.substr(tokens[i - 1].value.find_last_of('$') + 1) + "\"");
+
+	return ErrorInfo();
 }
 
-void SemanticAnalyzer::checkFunctionCalls(size_t& i)
+ErrorInfo SemanticAnalyzer::checkFunctionCalls(const size_t& i)
 {
 	if (!functions.contains(tokens[i].value))
-	{
-		errors.emplace_back(tokens[i].line, "Could not find definition to function \"" + tokens[i].value + "\"!");
-		return;
-	}
+		return ErrorInfo(tokens[i].line, "Could not find definition to function \"" + tokens[i].value + "\"!");
+
+	return ErrorInfo();
 }
