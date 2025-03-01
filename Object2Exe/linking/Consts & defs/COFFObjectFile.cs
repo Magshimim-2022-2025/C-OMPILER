@@ -9,7 +9,7 @@ namespace lInker
 {
 	class COFFObjectFile(string path) : IObjectFile
 	{
-		string path = path;
+		public string path = path;
         public COFF_FILE_HEADER hdr { get; set; } = new(0, 0, 0, 0, 0, 0, 0);
         public List<COFF_SECTION> sections { get; set; } = [];
         public List<SYM_TREE_ENTRY> SymTree { get; set; } = [];

@@ -13,7 +13,7 @@ dotnet run testing/test.o testing/test1.o testing/test2.o
 goto end
 
 :linktest
-dotnet run testing/test4/test.o testing/test4/printf.o testing/test4/msvcrt_defs.o testing/test4/msvcrt_head.o testing/test4/iob.o testing/test4/test2.o
+dotnet run testing/test4/test.o testing/test4/printf.o testing/test4/msvcrt_defs.o testing/test4/msvcrt_head.o testing/test4/iob.o  testing/test4/test2.o testing/test4/noClueDefs.o
 goto end
 
 :print_help
