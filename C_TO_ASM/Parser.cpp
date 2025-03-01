@@ -59,7 +59,7 @@ bool Parser::functionHasVariable(const std::string& funcName, const std::string&
 	if(!functions.contains(funcName))
 		return false;
 
-	return functions.at(funcName).hasVariable(varName);
+	return functions[funcName].hasVariable(varName);
 }
 
 VariableType Parser::getVariableType(const std::string& funcName, const std::string& varName)
@@ -67,10 +67,10 @@ VariableType Parser::getVariableType(const std::string& funcName, const std::str
 	if(!functions.contains(funcName))
 		return UnknownType;
 
-	if(!functions.at(funcName).variables.contains(varName))
+	if(!functions[funcName].variables.contains(varName))
 		return UnknownType;
 
-	return functions.at(funcName).variables.at(varName).additionalType;
+	return functions[funcName].variables.at(varName).additionalType;
 }
 
 bool Parser::currentFunctionHasVariable(const std::string& varName) { return functionHasVariable(getCurrentFunction().name, varName); }
@@ -80,10 +80,10 @@ VariableType Parser::currentFunctionGetVariableType(const std::string& varName) 
 void Parser::setVariableType(const std::string& funcName, const std::string& varName, VariableType additionalType)
 {
 	const bool existed = functions[funcName].variables.contains(varName);
-	functions[funcName].variables[varName] = VariableInfo(functions.at(funcName).currentOffset, additionalType);
+	functions[funcName].variables[varName] = VariableInfo(functions[funcName].currentOffset, additionalType);
 
 	if(!existed)
-		functions.at(funcName).currentOffset += typeByteSize.at(additionalType);
+		functions[funcName].currentOffset += variableTypeSize.at(additionalType);
 }
 
 void Parser::currentFunctionSetVariableType(const std::string& varName, VariableType additionalType)
@@ -116,7 +116,7 @@ void Parser::handleParentheses(size_t& i, bool hasOpen)
 	size_t counter = 1;
 
 	size_t j = i + 1;
-	if (!hasOpen)
+	if(!hasOpen)
 		j--;
 
 	for(; j < tokens.size() && counter != 0; j++)
@@ -209,7 +209,7 @@ void Parser::handleFunctionDefinition(size_t& i)
 	currentParent->addChild(child);
 
 	functions[tokens[i].value].start = child;
-	functions[""].variables[tokens[i].value + "$return"] = VariableInfo(typeByteSize.at(tokens[i].additionalType), tokens[i].additionalType);
+	functions[""].variables[tokens[i].value + "$return"] = VariableInfo(variableTypeSize[tokens[i].additionalType], tokens[i].additionalType);
 
 	currentParent = child;
 
@@ -229,7 +229,7 @@ void Parser::handleAssignmentWithOperator(const size_t& i)
 	tn.type = Lexer::getTokenType(tn);
 	currentParent->setToken(Token("=", currentParent->line, Assignment));
 
-	TokenTreeNode* temp = new TokenTreeNode(tn);
+	auto* temp = new TokenTreeNode(tn);
 	temp->addChild(new TokenTreeNode(currentParent->children.front()));
 	temp->addChild(currentParent->children.back());
 	currentParent->setChild(temp, 1);

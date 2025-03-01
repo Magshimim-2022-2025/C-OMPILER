@@ -46,7 +46,7 @@ int main()
 	tokenize(res);
 	lexicalAnalyze();
 
-	if (semanticAnalyze())
+	if(semanticAnalyze())
 	{
 		TokenTreeNode* root = parse();
 		optimize(root);
@@ -91,8 +91,8 @@ void tokenize(const std::string& res)
 	if(Helper::vectorFind(options, Tokenizer))
 	{
 		std::cout << "\033[36mThe Tokenizer has generated: \033[0m" << std::endl << std::endl;
-		
-		for (const Token& token : tokens)
+
+		for(const Token& token : tokens)
 			std::cout << "[ " << token.value << " ] ";
 
 		std::cout << std::endl;
@@ -117,7 +117,7 @@ bool semanticAnalyze()
 
 	std::cout << "\033[33mThe following warnings must be corrected in order to compile the code correctly!\033[0m" << std::endl;
 
-	for (const ErrorInfo& errorInfo : errors)
+	for(const ErrorInfo& errorInfo : errors)
 		std::cout << "\033[31m" << errorInfo.line << ":\t" << errorInfo.message << "\033[0m" << std::endl;
 
 	return errors.empty();
@@ -165,7 +165,7 @@ void generateCode(TokenTreeNode* root, const std::string& path)
 
 		for(const auto& funcInfo : functions | std::views::values)
 			for(const auto& [varName, varInfo] : funcInfo.variables)
-				std::cout << varName << ": " << variableStringTypes.at(varInfo.additionalType) << ", " << varInfo.offset << ", " << varInfo.isArg << ")" << std::endl;
+				std::cout << varName << ": " << variableTypeString[varInfo.additionalType] << ", " << varInfo.offset << ", " << varInfo.isArg << ")" << std::endl;
 
 		std::cout << std::endl << output << std::endl;
 	}

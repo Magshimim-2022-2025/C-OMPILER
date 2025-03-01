@@ -20,8 +20,8 @@ void Lexer::lexicalAnalyze()
 
 TokenType Lexer::getTokenType(const Token& token)
 {
-	if(stringToType.contains(token.value))
-		return stringToType.at(token.value);
+	if(stringTokenType.contains(token.value))
+		return stringTokenType[token.value];
 
 	if(Helper::stringContains(token.value, '"') || isInt(token.value) || isFloat(token.value))
 		return Value;
@@ -72,15 +72,14 @@ void Lexer::fixVariables()
 		if(tokens[i].is(Type) && tokens[i + 1].is(Variable))
 		{
 			tokens[i + 1].type = Variable_Definition;
-			tokens[i + 1].additionalType = strTypes.at(tokens[i].value);
+			tokens[i + 1].additionalType = stringVariableType[tokens[i].value];
 			tokens.erase(tokens.begin() + static_cast<long long>(i));
 		}
 
-		if (tokens[i].is(Variable_Definition) && tokens[i + 1].is(Open_Parentheses))
+		if(tokens[i].is(Variable_Definition) && tokens[i + 1].is(Open_Parentheses))
 		{
 			tokens[i].type = Function_Definition;
 			functions.emplace(tokens[i].value, FunctionInfo(false, tokens[i].line, tokens[i].additionalType));
-
 		}
 
 		else if(tokens[i].is(Variable) && tokens[i + 1].is(Open_Parentheses))
@@ -106,22 +105,20 @@ void Lexer::fixVariables()
 		if(token.is(Function_Definition))
 			currentFunction = FunctionHeader(token.value, token.additionalType);
 
-		if (token.is(Variable_Definition))
+		if(token.is(Variable_Definition))
 		{
 			functions[currentFunction.name].variables[currentFunction.name + "$" + token.value] = VariableInfo(0, token.additionalType);
 			token.value = currentFunction.name + "$" + token.value;
 		}
 
-		if (token.is(Variable))
+		if(token.is(Variable))
 		{
-			if (functions.at(currentFunction.name).variables.contains(token.value))
+			if(functions[currentFunction.name].variables.contains(token.value))
 				token.value = currentFunction.name + "$" + token.value;
 
 			else
 				token.value = "$" + token.value;
-
 		}
-
 	}
 }
 
@@ -135,7 +132,7 @@ void Lexer::addMathPriorities()
 			long long to = 0;
 			bool inPar = false;
 
-			for(from = i - 1; from >= 0; from--)
+			for(from = static_cast<long long>(i - 1); from >= 0; from--)
 			{
 				if(tokens[from].is(Open_Parentheses))
 					inPar = false;
@@ -147,7 +144,7 @@ void Lexer::addMathPriorities()
 					break;
 			}
 
-			for(to = i + 1; to < tokens.size(); to++)
+			for(to = static_cast<long long>(i + 1); to < tokens.size(); to++)
 			{
 				if(tokens[from].is(Open_Parentheses))
 					inPar = true;
@@ -184,7 +181,7 @@ void Lexer::addMathPriorities()
 
 void Lexer::addFunctionCallType()
 {
-	for (size_t i = 0; i < tokens.size(); i++)
-		if (tokens[i].is(Function_Call))
-			tokens[i].additionalType = functions.at(tokens[i].value).rType;
+	for(Token& token : tokens)
+		if(token.is(Function_Call))
+			token.additionalType = functions[token.value].rType;
 }

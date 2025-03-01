@@ -8,7 +8,7 @@ size_t Synthesizer::offset = 0;
 size_t Synthesizer::bodyCount = 0;
 
 BodiesHandler Synthesizer::bodies;
-std::map<TokenType, std::function<TokenTreeNode* (TokenTreeNode*)>> Synthesizer::heatmap{ { Assignment, [](TokenTreeNode* ttn) { return handleVariableAssignment(ttn); } }, {Variable_Definition, [](TokenTreeNode* ttn) { return handleVariableDefinition(ttn); }}, {Function_Definition, [](TokenTreeNode* ttn) { return handleFunctionDefinition(ttn); }}, {Function_Call, [](TokenTreeNode* ttn) { return handleCall(ttn); }}, {Loop, [](TokenTreeNode* ttn) { return handleLoop(ttn); }}, {Term, [](TokenTreeNode* ttn) { return handleTermCondition(ttn); }}, {Close_Body, [](TokenTreeNode* ttn) { return handleCloseBody(ttn); }}, {Keyword, [](TokenTreeNode* ttn) { return handleKeyword(ttn); }} };
+std::map<TokenType, std::function<TokenTreeNode*(TokenTreeNode*)>> Synthesizer::heatmap { { Assignment, [](TokenTreeNode* ttn) { return handleVariableAssignment(ttn); } }, { Variable_Definition, [](TokenTreeNode* ttn) { return handleVariableDefinition(ttn); } }, { Function_Definition, [](TokenTreeNode* ttn) { return handleFunctionDefinition(ttn); } }, { Function_Call, [](TokenTreeNode* ttn) { return handleCall(ttn); } }, { Loop, [](TokenTreeNode* ttn) { return handleLoop(ttn); } }, { Term, [](TokenTreeNode* ttn) { return handleTermCondition(ttn); } }, { Close_Body, [](TokenTreeNode* ttn) { return handleCloseBody(ttn); } }, { Keyword, [](TokenTreeNode* ttn) { return handleKeyword(ttn); } } };
 
 std::string Synthesizer::synthesize(TokenTreeNode* root, const std::string& path)
 {
@@ -302,7 +302,7 @@ TokenTreeNode* Synthesizer::handleLoopWhile(TokenTreeNode* ttn)
 	bodies.pushLastBack(name + "_LOOP");
 
 	auto* term = new TokenTreeNode(ttn->children[0]);
-	ttn->addChild(term, size_t(1));
+	ttn->addChild(term, static_cast<size_t>(1));
 	handleTermLoop(term, name + "_LOOP");
 
 	for(TokenTreeNode* child : ttn->children[1]->children)

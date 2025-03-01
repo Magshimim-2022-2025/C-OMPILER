@@ -39,7 +39,7 @@ struct FunctionInfo
 
 	friend std::ostream& operator<<(std::ostream& os, const FunctionInfo& info)
 	{
-		os << "{ stage: " + std::to_string(info.stage) + "line: " + std::to_string(info.line) + ", rType: " + variableStringTypes.at(info.rType) + " }";
+		os << "{ stage: " + std::to_string(info.stage) + "line: " + std::to_string(info.line) + ", rType: " + variableTypeString[info.rType] + " }";
 		return os;
 	}
 };
@@ -49,9 +49,7 @@ struct ErrorInfo
 	size_t line = 1;
 	std::string message;
 
-	explicit ErrorInfo(size_t line = 0, std::string message = "")
-		: line(line), message(std::move(message)) {
-	}
+	explicit ErrorInfo(size_t line = 0, std::string message = "") : line(line), message(std::move(message)) {}
 
 	ErrorInfo(const ErrorInfo& info) = default;
 	ErrorInfo& operator=(const ErrorInfo& info) = default;
