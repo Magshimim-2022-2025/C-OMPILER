@@ -195,6 +195,11 @@ namespace lInker
 		string name = name;
 	}
 
+	struct LINKER_DATA_IMPORT_HEADER(byte[] Content)
+	{
+		public byte[] content = Content;	
+	}
+
 	interface IObjectFile
     {
 		// variables

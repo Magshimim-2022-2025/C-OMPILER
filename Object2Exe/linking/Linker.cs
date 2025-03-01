@@ -1,5 +1,6 @@
 using System.Linq;
 using System;
+using System.Diagnostics.Contracts;
 
 namespace lInker
 {
@@ -13,7 +14,9 @@ namespace lInker
 			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
 			Dictionary<string, int> offsets = new();
 			Dictionary<string, List<int>> reloc = new();
-			List<LINKER_DATA_IMAGE_IMPORT_DATA> descriptors = new();
+			Dictionary<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> descriptors = new();
+			Dictionary<string, string> libDllNames = new();
+			Dictionary<string, LINKER_DATA_IMPORT_HEADER> libHeaders = new();
 			// TODO: 
 			// merge mergable sections - done
 			// throw errors for undefined stuff - done
@@ -147,7 +150,7 @@ namespace lInker
 					if(symTree.ContainsKey(entryName))
 					{
 						// if the current symbol is not defined yet and we have a definition
-						if(symTree[entryName].n_scnum == 0 && index != 0)
+						if((symTree[entryName].n_scnum == 0 || symTree[entryName].n_scnum == 0) && index != 0)
 						{
 							symTree[entryName] = new(
 								entry.n_name,
@@ -185,14 +188,32 @@ namespace lInker
 
 			#endregion
 
-
-
 			#region extract iData info
 
 			foreach(COFFObjectFile file in input) 
 			{
+				string dllName = "";
 				Dictionary<string, byte[]> data = new();
 				LINKER_DATA_IMAGE_IMPORT_DATA? id = null;
+				string libShortCode = "";
+				bool isLibSection = false;
+				try 
+				{
+					Console.WriteLine(file.path);
+
+					int nameEnd = file.path.LastIndexOf('s');
+					int nameStart = file.path.LastIndexOf("/") + 1;
+					libShortCode = file.path.Substring(nameStart == -1? 0 : nameStart, nameEnd - nameStart);
+					isLibSection = libShortCode.Length > 3 ? true : false;
+					if(isLibSection)
+						Console.WriteLine("library shortCode : " + libShortCode);
+				}
+				catch (Exception ex) 
+				{
+					libShortCode = "UNKNOWN";
+					Console.WriteLine("could not find lib shortname");
+					//Console.WriteLine(ex);
+				}
 
 				foreach (COFF_SECTION sect in file.sections) 
 				{
@@ -208,6 +229,33 @@ namespace lInker
 						data.Add("" + fragmentId, sect.content);
 					}
 				}
+
+				if (!isLibSection) 
+				{
+					if (data.ContainsKey("3") && data.Count == 3)
+					{
+						foreach (string key in data.Keys.ToArray())
+							Console.WriteLine(key);
+						dllName = System.Text.Encoding.Default.GetString(data["3"].Take(data["3"].Length).ToArray());
+						Console.WriteLine("DLL name is " + dllName);
+
+						int startIndex = file.path.LastIndexOf("/") + 1;
+						libShortCode = file.path.Substring(startIndex, (file.path.LastIndexOf('.') - 1) - startIndex);
+						Console.WriteLine("the shortcode for the library trailer file is : " + libShortCode);
+						
+						libDllNames.Add(libShortCode, dllName);
+					}
+					else if(data.ContainsKey("-2")) 
+					{
+						int startIndex = file.path.LastIndexOf("/") + 1;
+						libShortCode = file.path.Substring(startIndex, (file.path.LastIndexOf('.') - 1) - startIndex);
+			
+						Console.WriteLine("the shortcode for the library header file is : " + libShortCode);
+						libHeaders.Add(libShortCode, new(data["-2"]));
+					}
+				}
+				
+
 				if (data.Count == 4)
 				{
 					//this is under no circumctence the best way to do this.
@@ -223,11 +271,17 @@ namespace lInker
 					uint importAddressTableFunctionPtr = Helper.ExtractInt(data["1"], ref b);
 
 					id = new LINKER_DATA_IMAGE_IMPORT_DATA(importAddressTablePtr, importAddressTableFunctionPtr, hint, name, dllHead);
-					descriptors.Add(id.Value);
+					if(!descriptors.ContainsKey(libShortCode))
+						descriptors.Add(libShortCode, new() { id.Value});
+					else
+						descriptors[libShortCode].Add(id.Value);
+			
 					Console.WriteLine("Added a image import descriptor");
 					Console.WriteLine(id.Value.ToString());
 				}
 			}
+
+
 
 			#endregion
 
