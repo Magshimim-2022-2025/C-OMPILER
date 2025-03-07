@@ -35,8 +35,7 @@ namespace lInker
 			Dictionary<string, COFF_SECTION> mergedSections = new();
 
 
-			COFF_SECTION_HEADER idataHdr = new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], 0, 0, 0, 0, 0, 0, 0, 0, 0);
-			mergedSections.Add(".idata\0\0", new(idataHdr, [0]));
+
 
 			foreach (COFFObjectFile file in input)
 			{
@@ -91,6 +90,9 @@ namespace lInker
 
 						if (sectionName == ".text\0\0\0")
 						{
+							COFF_SECTION_HEADER idataHdr = new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], 0, 0, 0, 0, 0, 0, 0, 0, 0);
+							mergedSections.Add(".idata\0\0", new(idataHdr, [0]));
+
 							foreach (RELOCATION_ENTRY entry in section.relocs)
 							{
 								if (!reloc.ContainsKey(new string(file.SymTree[(int)entry.r_symndx].n_name)))
@@ -108,7 +110,7 @@ namespace lInker
 			#endregion
 
 			#region extract symtable		
-			
+
 			uint offset = 0;
 			foreach(COFFObjectFile file in input)
 			{
@@ -369,6 +371,8 @@ namespace lInker
 
 			idataSectionContent.AddRange([0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]); // null entry
 
+			currentOffset = idataSectionContent.Count;
+			
 			// ILT entry is 4 bytes, skip the ILT tables
 			int hintNameTableRVA = 4 * namesCount;
 
@@ -400,7 +404,7 @@ namespace lInker
 			// IMPORT ADDRESS TABLE
 			idataSectionContent.AddRange(IDTable);
 
-			mergedSections[".idata\0\0"] = new COFF_SECTION(new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], offset, offset, (uint)idataSectionContent.Count, offset, 0, 0, 0, 0, 1613758496), idataSectionContent.ToArray());
+			mergedSections[".idata\0\0"] = new COFF_SECTION(new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], 0, 0, (uint)idataSectionContent.Count, 0, 0, 0, 0, 0, 1613758496), idataSectionContent.ToArray());
 
 			#endregion
 
@@ -486,7 +490,7 @@ namespace lInker
 
 			#region adding the RVAs and Sizes table
 			byte[] emptyEntry = Helper.GetWritable((long)0);
-			int idataStart = dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
+			int idataStart = dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + mergedSections[".text\0\0\0"].content.Length;
 			int IATSize = (descriptors.Count() + 1) * IDTSize;
 
 			res.AddRange(emptyEntry);
