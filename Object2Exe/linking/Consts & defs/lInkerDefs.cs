@@ -188,11 +188,11 @@ namespace lInker
 
 	struct LINKER_DATA_IMAGE_IMPORT_DATA(uint iat, uint imp, uint hint, string name, uint dllHead)
 	{
-		uint IAT = iat;
-		uint impAT = imp;
-		uint hint = hint;
-		uint dllHead = dllHead;
-		string name = name;
+		public uint IAT = iat;
+		public uint impAT = imp;
+		public uint hint = hint;
+		public uint dllHead = dllHead;
+		public string name = name;
 	}
 
 	struct LINKER_DATA_IMPORT_HEADER(byte[] Content)
@@ -210,4 +210,5 @@ namespace lInker
     	public abstract void parse();
     	public abstract string ToString();
     }
+
 }

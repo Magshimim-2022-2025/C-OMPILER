@@ -397,7 +397,7 @@ namespace lInker
 
 				foreach (var reloc in section.relocs)
 				{
-					Console.WriteLine("r_vaddr: " + reloc.r_vaddr + "\tr_symndx: " + reloc.r_symndx + "\tr_type: " + reloc.r_type + "\tSymbol name: " + new string(SymTree[(int)reloc.r_symndx].n_name));
+					Helper.PrintReloc(reloc, SymTree);
 				}
 				//
 

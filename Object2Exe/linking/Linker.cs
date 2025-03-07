@@ -1,6 +1,8 @@
 using System.Linq;
 using System;
 using System.Diagnostics.Contracts;
+using System.Runtime.InteropServices;
+using System.Text;
 
 namespace lInker
 {
@@ -31,6 +33,11 @@ namespace lInker
 			#region extract and merge sections
 
 			Dictionary<string, COFF_SECTION> mergedSections = new();
+
+
+			COFF_SECTION_HEADER idataHdr = new(['i', 'd', 'a', 't', 'a', '\0', '\0', '\0'], 0, 0, 0, 0, 0, 0, 0, 0, 0);
+			mergedSections.Add("idata", new(idataHdr, [0]));
+
 			foreach (COFFObjectFile file in input)
 			{
 				foreach (COFF_SECTION section in file.sections)
@@ -224,6 +231,11 @@ namespace lInker
 						int fragmentId = int.Parse(name.Replace(".idata$", ""));
 						fragmentId -= 4;
 
+						foreach(RELOCATION_ENTRY relocation in sect.relocs) 
+						{
+							Helper.PrintReloc(relocation, file.SymTree);
+						}
+						
 						Console.WriteLine("len(" + name + "):\t"+sect.content.Length);
 
 						data.Add("" + fragmentId, sect.content);
@@ -296,11 +308,106 @@ namespace lInker
 
 			#endregion
 
+
+			#region creating idata section
+			List<byte> idataSectionContent = new();
+
+			Dictionary<string, int> headerLocations = new();
+			Dictionary<string, int> nameLocation = new();
+			Dictionary<string, int> functionToTableOffset = new();
+			int currentOffset = 0;
+
+			// write import headers
+			foreach(KeyValuePair<string, LINKER_DATA_IMPORT_HEADER> libHdr in libHeaders) 
+			{
+				idataSectionContent.AddRange(libHdr.Value.content);
+				headerLocations.Add(libHdr.Key, currentOffset);
+				currentOffset += libHdr.Value.content.Length;
+			}
+			
+			// write import names
+			foreach (KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> libHdr in descriptors)
+			{
+				idataSectionContent.AddRange([..Encoding.UTF8.GetBytes(libHdr.Key), 0]);
+				nameLocation.Add(libHdr.Key, currentOffset);
+				currentOffset += libHdr.Key.Length;
+			}
+
+
+			// creating the IDT
+			// creating the ILT
+			// creating the hintName table
+			// creating the IAT
+			// recreating the section
+
+			const int IDTSize = 20;
+
+			int namesSize = 0, namesCount = 0;
+
+			// get size of names
+			foreach (KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> import in descriptors)
+			{
+				foreach (LINKER_DATA_IMAGE_IMPORT_DATA data in import.Value)
+				{
+					namesSize += data.name.Length;
+					namesCount++;
+				}
+			}
+
+			List<byte> IDTable = new();
+
+			// IMAGE DIRECTORY TABLE
+			for (int i = 0; i < descriptors.Count; i++) 
+			{
+				IDTable.AddRange(Helper.GetWritable( IDTSize * (descriptors.Count - i) )); // ILT offset
+				IDTable.AddRange([0,0,0,0, 0,0,0,0]); // timestamp, forwarder chain
+				IDTable.AddRange(Helper.GetWritable(nameLocation[descriptors.Keys.ToList()[i]])); // dllName offset
+				IDTable.AddRange(Helper.GetWritable(6 * namesCount + namesSize + (IDTSize * descriptors.Count - i + 1))); // IAT offset
+			}
+
+			idataSectionContent.AddRange(IDTable);
+
+			idataSectionContent.AddRange([0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]); // null entry
+
+			// ILT entry is 4 bytes, skip the ILT tables
+			int hintNameTableRVA = 4 * namesCount;
+
+			// IMAGE LOOKUP TABLE
+			for (int i = 0; i < descriptors.Count; i++)
+			{
+				foreach(LINKER_DATA_IMAGE_IMPORT_DATA entry in descriptors[descriptors.Keys.ToList()[i]]) 
+				{
+					idataSectionContent.AddRange(Helper.GetWritable(hintNameTableRVA & 0x80000000));
+					hintNameTableRVA += (entry.name.Length + 2);
+				}
+				idataSectionContent.Add(0);
+			}
+
+			// HINT NAME TABLE
+			foreach(KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> import in descriptors)
+			{
+				foreach(LINKER_DATA_IMAGE_IMPORT_DATA data in import.Value) 
+				{
+					idataSectionContent.AddRange(Helper.GetWritable(data.hint));
+					idataSectionContent.AddRange(Encoding.UTF8.GetBytes(data.name));
+				}
+				idataSectionContent.Add(0);
+			}
+			
+			// IMPORT ADDRESS TABLE
+			idataSectionContent.AddRange(IDTable);
+
+
+			#endregion
+
+
 			#region writing the actual file content to the file
+
 			dataStart += res.Count;
 
 			byte[] content = mergedSections[".text\0\0\0"].content;
-				
+
+			#region handling relocs
 			foreach (KeyValuePair<string, List<int>> pair in reloc)
 			{
 				foreach (int num in pair.Value)
@@ -321,7 +428,7 @@ namespace lInker
 					}
 				}
 			}
-
+			#endregion
 			mergedSections[".text\0\0\0"] = new(mergedSections[".text\0\0\0"].hdr, content);
 
 			// merge all content bytes into a single list
