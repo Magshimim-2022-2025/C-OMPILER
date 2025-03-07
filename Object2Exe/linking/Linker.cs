@@ -35,8 +35,8 @@ namespace lInker
 			Dictionary<string, COFF_SECTION> mergedSections = new();
 
 
-			COFF_SECTION_HEADER idataHdr = new(['i', 'd', 'a', 't', 'a', '\0', '\0', '\0'], 0, 0, 0, 0, 0, 0, 0, 0, 0);
-			mergedSections.Add("idata", new(idataHdr, [0]));
+			COFF_SECTION_HEADER idataHdr = new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], 0, 0, 0, 0, 0, 0, 0, 0, 0);
+			mergedSections.Add(".idata\0\0", new(idataHdr, [0]));
 
 			foreach (COFFObjectFile file in input)
 			{
@@ -397,6 +397,8 @@ namespace lInker
 			// IMPORT ADDRESS TABLE
 			idataSectionContent.AddRange(IDTable);
 
+			mergedSections[".idata\0\0"] = mergedSections[".text\0\0\0"];
+			mergedSections[".text\0\0\0"] = new COFF_SECTION(new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], offset, offset, (uint)idataSectionContent.Count, offset, 0, 0, 0, 0, 1613758496), idataSectionContent.ToArray());
 
 			#endregion
 
