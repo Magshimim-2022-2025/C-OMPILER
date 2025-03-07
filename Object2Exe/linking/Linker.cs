@@ -393,12 +393,14 @@ namespace lInker
 				}
 				idataSectionContent.Add(0);
 			}
-			
+
+
+			int offsetOfIAT = idataSectionContent.Count;
+
 			// IMPORT ADDRESS TABLE
 			idataSectionContent.AddRange(IDTable);
 
-			mergedSections[".idata\0\0"] = mergedSections[".text\0\0\0"];
-			mergedSections[".text\0\0\0"] = new COFF_SECTION(new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], offset, offset, (uint)idataSectionContent.Count, offset, 0, 0, 0, 0, 1613758496), idataSectionContent.ToArray());
+			mergedSections[".idata\0\0"] = new COFF_SECTION(new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], offset, offset, (uint)idataSectionContent.Count, offset, 0, 0, 0, 0, 1613758496), idataSectionContent.ToArray());
 
 			#endregion
 
@@ -455,6 +457,7 @@ namespace lInker
 			res.AddRange(writable);
 
 
+
 			if(Globals.DEBUGGING)
 			{
 				foreach(string key in mergedSections.Keys)
@@ -470,14 +473,35 @@ namespace lInker
 			uint codeSize = mergedSections[".text\0\0\0"].hdr.s_size;
 			uint dataSize = mergedSections[".data\0\0\0"].hdr.s_size;
 
+			//mergedSections[".text"] = mergedSections[".text\0\0\0"];
+			//mergedSections[".text\0\0\0"] = mergedSections[".idata\0\0"];
+			//mergedSections[".idata\0\0"] = mergedSections[".text"];
+			//mergedSections.Remove(".text");
+
 			uint dataSectionStartLocation = (uint)(dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count) + symTree["_main\0\0\0"].n_value;
 
-			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, codeSize, dataSize, 0, dataSectionStartLocation, dataSectionStartLocation, 0, 0x400000, Constants.FILE_PADDING, Constants.SECTION_PADDING, 4, 0, 1, 0, 4, 0, 0, sizeOfImage, sizeOfHeaders, 0, 3, 0, 0x200000, 0x1000, 0x100000, 0x1000, 0, 0);
+			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, codeSize, dataSize, 0, dataSectionStartLocation, dataSectionStartLocation, 0, 0x400000, Constants.FILE_PADDING, Constants.SECTION_PADDING, 4, 0, 1, 0, 4, 0, 0, sizeOfImage, sizeOfHeaders, 0, 3, 0, 0x200000, 0x1000, 0x100000, 0x1000, 0, 16);
 			writable = Helper.GetWritable(opthdr);
 			res.AddRange(writable);
+
+			#region adding the RVAs and Sizes table
+			byte[] emptyEntry = Helper.GetWritable((long)0);
+			int idataStart = dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
+			int IATSize = (descriptors.Count() + 1) * IDTSize;
+
+			res.AddRange(emptyEntry);
+			res.AddRange(Helper.GetWritable((int)(currentOffset + idataStart)));
+			res.AddRange(Helper.GetWritable((int)IATSize)); // ADD THE IDT table
+			for (int i = 0; i < 10; i++) { res.AddRange(emptyEntry); }
+			res.AddRange(Helper.GetWritable((int)(idataStart + offsetOfIAT)));
+			res.AddRange(Helper.GetWritable((int)IATSize)); // ADD THE IAT table		
+			for (int i = 0; i < 3; i++) { res.AddRange(emptyEntry); }		
+			#endregion
+
 			dataStart += Constants.OPTIONAL_HEADER_SIZE;
-			
-//			res.AddRange([0x0B, 0x01]);
+
+
+			//			res.AddRange([0x0B, 0x01]);
 
 			// set the start of the data to be after the section headers
 			dataStart += Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
