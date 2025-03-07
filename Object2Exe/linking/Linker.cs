@@ -392,7 +392,7 @@ namespace lInker
 			{
 				foreach(LINKER_DATA_IMAGE_IMPORT_DATA data in import.Value) 
 				{
-					idataSectionContent.AddRange(Helper.GetWritable(data.hint));
+					idataSectionContent.AddRange(Helper.GetWritable((short)data.hint));
 					idataSectionContent.AddRange(Encoding.UTF8.GetBytes(data.name));
 				}
 				idataSectionContent.Add(0);
