@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics.Contracts;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Runtime.CompilerServices;
 
 namespace lInker
 {
@@ -317,24 +318,32 @@ namespace lInker
 			Dictionary<string, int> headerLocations = new();
 			Dictionary<string, int> nameLocation = new();
 			Dictionary<string, int> functionToTableOffset = new();
-			int currentOffset = 0;
+			Dictionary<string, int> idataRelocs = new();
+			int currLoc = 0;
+
+			int sectionLocation = (res.Count + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + Constants.OPTIONAL_HEADER_SIZE) + mergedSections[".text\0\0\0"].content.Length + 0x14;
 
 			// write import headers
-			foreach(KeyValuePair<string, LINKER_DATA_IMPORT_HEADER> libHdr in libHeaders) 
-			{
-				idataSectionContent.AddRange(libHdr.Value.content);
-				headerLocations.Add(libHdr.Key, currentOffset);
-				currentOffset += libHdr.Value.content.Length;
-			}
-			
+			//foreach (KeyValuePair<string, LINKER_DATA_IMPORT_HEADER> libHdr in libHeaders) 
+			//{
+			//	idataSectionContent.AddRange(libHdr.Value.content);
+			//	headerLocations.Add(libHdr.Key, currLoc);
+
+			//	idataRelocs.Add("idata$4", currLoc);
+			//	idataRelocs.Add("bmsvcrt_", currLoc + 12); // replace with generic library name
+			//	idataRelocs.Add("idata$5", currLoc + 16);
+			//	currLoc = currLoc += 20;
+			//}
+
 			// write import names
 			foreach (KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> libHdr in descriptors)
 			{
-				idataSectionContent.AddRange([..Encoding.UTF8.GetBytes(libHdr.Key), 0]);
-				nameLocation.Add(libHdr.Key, currentOffset);
-				currentOffset += libHdr.Key.Length;
+				idataSectionContent.AddRange([..Encoding.UTF8.GetBytes(libDllNames[libHdr.Key]), 0]);
+				nameLocation.Add(libHdr.Key, currLoc);
+				currLoc += libDllNames[libHdr.Key].Length;
 			}
 
+			currLoc = idataSectionContent.Count;
 
 			// creating the IDT
 			// creating the ILT
@@ -356,36 +365,37 @@ namespace lInker
 				}
 			}
 
-			List<byte> IDTable = new();
+			List<byte> ILTable = new();
+
 
 			// IMAGE DIRECTORY TABLE
 			for (int i = 0; i < descriptors.Count; i++) 
 			{
-				IDTable.AddRange(Helper.GetWritable( IDTSize * (descriptors.Count - i) )); // ILT offset
-				IDTable.AddRange([0,0,0,0, 0,0,0,0]); // timestamp, forwarder chain
-				IDTable.AddRange(Helper.GetWritable(nameLocation[descriptors.Keys.ToList()[i]])); // dllName offset
-				IDTable.AddRange(Helper.GetWritable(6 * namesCount + namesSize + (IDTSize * descriptors.Count - i + 1))); // IAT offset
+				idataSectionContent.AddRange(Helper.GetWritable( sectionLocation + IDTSize * (descriptors.Count - i + 1) + 0xD )); // ILT offset
+				idataSectionContent.AddRange([0,0,0,0, 0,0,0,0]); // timestamp, forwarder chain
+				idataSectionContent.AddRange(Helper.GetWritable(sectionLocation + nameLocation[descriptors.Keys.ToList()[i]])); // dllName offset
+				idataSectionContent.AddRange(Helper.GetWritable(sectionLocation + (7 * namesCount) + 0x12 + namesSize + IDTSize * (descriptors.Count - i + 1))); // IAT offset
 			}
 
-			idataSectionContent.AddRange(IDTable);
-
 			idataSectionContent.AddRange([0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]); // null entry
-
-			currentOffset = idataSectionContent.Count;
 			
+
 			// ILT entry is 4 bytes, skip the ILT tables
-			int hintNameTableRVA = 4 * namesCount;
+			int hintNameTableRVA = idataSectionContent.Count + 4 * namesCount;
+			int lookupTableLocation = idataSectionContent.Count;
 
 			// IMAGE LOOKUP TABLE
 			for (int i = 0; i < descriptors.Count; i++)
 			{
 				foreach(LINKER_DATA_IMAGE_IMPORT_DATA entry in descriptors[descriptors.Keys.ToList()[i]]) 
 				{
-					idataSectionContent.AddRange(Helper.GetWritable(hintNameTableRVA & 0x80000000));
-					hintNameTableRVA += (entry.name.Length + 2);
+					ILTable.AddRange(Helper.GetWritable((uint)((sectionLocation + hintNameTableRVA + 4) & 0xEFFF)));
+					hintNameTableRVA += (entry.name.Length + 2) + 1;
 				}
-				idataSectionContent.Add(0);
+				ILTable.AddRange([0, 0, 0, 0]);
 			}
+
+			idataSectionContent.AddRange(ILTable);
 
 			// HINT NAME TABLE
 			foreach(KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> import in descriptors)
@@ -393,7 +403,7 @@ namespace lInker
 				foreach(LINKER_DATA_IMAGE_IMPORT_DATA data in import.Value) 
 				{
 					idataSectionContent.AddRange(Helper.GetWritable((short)data.hint));
-					idataSectionContent.AddRange(Encoding.UTF8.GetBytes(data.name));
+					idataSectionContent.AddRange([..Encoding.UTF8.GetBytes(data.name), 0]);
 				}
 				idataSectionContent.Add(0);
 			}
@@ -402,7 +412,8 @@ namespace lInker
 			int offsetOfIAT = idataSectionContent.Count;
 
 			// IMPORT ADDRESS TABLE
-			idataSectionContent.AddRange(IDTable);
+			idataSectionContent.AddRange(ILTable);
+
 
 			mergedSections[".idata\0\0"] = new COFF_SECTION(new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], 0, 0, (uint)idataSectionContent.Count, 0, 0, 0, 0, 0, 1613758496), idataSectionContent.ToArray());
 
@@ -494,7 +505,7 @@ namespace lInker
 			int IATSize = (descriptors.Count() + 1) * IDTSize;
 
 			res.AddRange(emptyEntry);
-			res.AddRange(Helper.GetWritable((int)(currentOffset + idataStart)));
+			res.AddRange(Helper.GetWritable((int)(currLoc + idataStart)));
 			res.AddRange(Helper.GetWritable((int)IATSize)); // ADD THE IDT table
 			for (int i = 0; i < 10; i++) { res.AddRange(emptyEntry); }
 			res.AddRange(Helper.GetWritable((int)(idataStart + offsetOfIAT)));
