@@ -383,6 +383,7 @@ namespace lInker
 			// ILT entry is 4 bytes, skip the ILT tables
 			int hintNameTableRVA = idataSectionContent.Count + 4 * namesCount;
 			int lookupTableLocation = idataSectionContent.Count;
+			int currOffset = 0;
 
 			// IMAGE LOOKUP TABLE
 			for (int i = 0; i < descriptors.Count; i++)
@@ -391,8 +392,12 @@ namespace lInker
 				{
 					ILTable.AddRange(Helper.GetWritable((uint)((sectionLocation + hintNameTableRVA + 4) & 0xEFFF)));
 					hintNameTableRVA += (entry.name.Length + 2) + 1;
+					functionToTableOffset.Add(entry.name, currOffset);
+
+					currOffset += 4;
 				}
 				ILTable.AddRange([0, 0, 0, 0]);
+				currOffset += 4;
 			}
 
 			idataSectionContent.AddRange(ILTable);
@@ -404,8 +409,10 @@ namespace lInker
 				{
 					idataSectionContent.AddRange(Helper.GetWritable((short)data.hint));
 					idataSectionContent.AddRange([..Encoding.UTF8.GetBytes(data.name), 0]);
+					currOffset += data.name.Length + 3;
 				}
 				idataSectionContent.Add(0);
+				currOffset++;
 			}
 
 
@@ -413,6 +420,11 @@ namespace lInker
 
 			// IMPORT ADDRESS TABLE
 			idataSectionContent.AddRange(ILTable);
+
+			foreach(KeyValuePair<string, int> newLocation in functionToTableOffset) 
+			{
+				functionToTableOffset[newLocation.Key] = newLocation.Value + offsetOfIAT + Constants.IMAGE_BASE;
+			}
 
 
 			mergedSections[".idata\0\0"] = new COFF_SECTION(new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], 0, 0, (uint)idataSectionContent.Count, 0, 0, 0, 0, 0, 1613758496), idataSectionContent.ToArray());
@@ -434,7 +446,7 @@ namespace lInker
 					try
 					{
 						byte[] bytes = BitConverter.GetBytes(symTree[pair.Key].n_value - num - 4);
-						
+
 						content[num] = bytes[0];
 						content[num + 1] = bytes[1];
 						content[num + 2] = bytes[2];
@@ -443,7 +455,24 @@ namespace lInker
 
 					catch (Exception ex)
 					{
-						Console.WriteLine(ex.Data);
+						string fixedKey = new string(pair.Key.Skip(pair.Key.IndexOf("_") + 1).TakeWhile((char ch) => { return ch != '\0'; }).ToArray());
+						if (fixedKey[1] == '_')
+						{
+							fixedKey = new string(fixedKey.Skip(fixedKey.IndexOf("_") + 1).TakeWhile((char ch) => { return ch != '\0'; }).ToArray());
+						}
+						
+						if (functionToTableOffset.ContainsKey(fixedKey))
+						{
+							byte[] bytes = BitConverter.GetBytes(functionToTableOffset[fixedKey] + sectionLocation);
+							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
+						}
+						else if(fixedKey == ".idata$5") 
+						{
+							byte[] bytes = BitConverter.GetBytes(functionToTableOffset.ToArray()[0].Value + sectionLocation);
+							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
+						}
+						else 
+							Console.WriteLine(ex.Data);
 					}
 				}
 			}
@@ -527,6 +556,16 @@ namespace lInker
 				// create a new section header for every header in mergedSections
 				// then add it to the bytes
 				long scnptr = dataStart;
+
+				Console.Write(" ");
+
+				if(section.hdr.s_name == ".text\0\0\0".ToCharArray()) 
+				{
+					foreach(KeyValuePair<string, List<int>> relocAddresses in reloc) 
+					{
+						Console.WriteLine("oops!");
+					}
+				}
 
 				COFF_SECTION_HEADER nHdr = new(section.hdr.s_name, section.hdr.s_size, (uint)scnptr, section.hdr.s_size, (uint)scnptr, 0, 0, 0, 0, section.hdr.s_flags);
 				res.AddRange(Helper.GetWritable(nHdr));
