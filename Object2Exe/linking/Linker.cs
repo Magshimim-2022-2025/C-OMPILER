@@ -1,5 +1,9 @@
 using System.Linq;
 using System;
+using System.Diagnostics.Contracts;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Runtime.CompilerServices;
 
 namespace lInker
 {
@@ -13,7 +17,9 @@ namespace lInker
 			Dictionary<string, SYM_TREE_ENTRY> symTree = new();
 			Dictionary<string, int> offsets = new();
 			Dictionary<string, List<int>> reloc = new();
-
+			Dictionary<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> descriptors = new();
+			Dictionary<string, string> libDllNames = new();
+			Dictionary<string, LINKER_DATA_IMPORT_HEADER> libHeaders = new();
 			// TODO: 
 			// merge mergable sections - done
 			// throw errors for undefined stuff - done
@@ -28,6 +34,10 @@ namespace lInker
 			#region extract and merge sections
 
 			Dictionary<string, COFF_SECTION> mergedSections = new();
+
+
+
+
 			foreach (COFFObjectFile file in input)
 			{
 				foreach (COFF_SECTION section in file.sections)
@@ -81,6 +91,9 @@ namespace lInker
 
 						if (sectionName == ".text\0\0\0")
 						{
+							COFF_SECTION_HEADER idataHdr = new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], 0, 0, 0, 0, 0, 0, 0, 0, 0);
+							mergedSections.Add(".idata\0\0", new(idataHdr, [0]));
+
 							foreach (RELOCATION_ENTRY entry in section.relocs)
 							{
 								if (!reloc.ContainsKey(new string(file.SymTree[(int)entry.r_symndx].n_name)))
@@ -98,7 +111,7 @@ namespace lInker
 			#endregion
 
 			#region extract symtable		
-			
+
 			uint offset = 0;
 			foreach(COFFObjectFile file in input)
 			{
@@ -147,7 +160,7 @@ namespace lInker
 					if(symTree.ContainsKey(entryName))
 					{
 						// if the current symbol is not defined yet and we have a definition
-						if(symTree[entryName].n_scnum == 0 && index != 0)
+						if((symTree[entryName].n_scnum == 0 || symTree[entryName].n_scnum == 0) && index != 0)
 						{
 							symTree[entryName] = new(
 								entry.n_name,
@@ -185,6 +198,109 @@ namespace lInker
 
 			#endregion
 
+			#region extract iData info
+
+			foreach(COFFObjectFile file in input) 
+			{
+				string dllName = "";
+				Dictionary<string, byte[]> data = new();
+				LINKER_DATA_IMAGE_IMPORT_DATA? id = null;
+				string libShortCode = "";
+				bool isLibSection = false;
+				try 
+				{
+					Console.WriteLine(file.path);
+
+					int nameEnd = file.path.LastIndexOf('s');
+					int nameStart = file.path.LastIndexOf("/") + 1;
+					libShortCode = file.path.Substring(nameStart == -1? 0 : nameStart, nameEnd - nameStart);
+					isLibSection = libShortCode.Length > 3 ? true : false;
+					if(isLibSection)
+						Console.WriteLine("library shortCode : " + libShortCode);
+				}
+				catch (Exception ex) 
+				{
+					libShortCode = "UNKNOWN";
+					Console.WriteLine("could not find lib shortname");
+					//Console.WriteLine(ex);
+				}
+
+				foreach (COFF_SECTION sect in file.sections) 
+				{
+					string name = new String(sect.hdr.s_name);
+					if (name.Contains("idata") && id==null) 
+					{
+						Console.WriteLine(name);
+						int fragmentId = int.Parse(name.Replace(".idata$", ""));
+						fragmentId -= 4;
+
+						foreach(RELOCATION_ENTRY relocation in sect.relocs) 
+						{
+							Helper.PrintReloc(relocation, file.SymTree);
+						}
+						
+						Console.WriteLine("len(" + name + "):\t"+sect.content.Length);
+
+						data.Add("" + fragmentId, sect.content);
+					}
+				}
+
+				if (!isLibSection) 
+				{
+					if (data.ContainsKey("3") && data.Count == 3)
+					{
+						foreach (string key in data.Keys.ToArray())
+							Console.WriteLine(key);
+						dllName = System.Text.Encoding.Default.GetString(data["3"].Take(data["3"].Length).ToArray());
+						Console.WriteLine("DLL name is " + dllName);
+
+						int startIndex = file.path.LastIndexOf("/") + 1;
+						libShortCode = file.path.Substring(startIndex, (file.path.LastIndexOf('.') - 1) - startIndex);
+						Console.WriteLine("the shortcode for the library trailer file is : " + libShortCode);
+						
+						libDllNames.Add(libShortCode, dllName);
+					}
+					else if(data.ContainsKey("-2")) 
+					{
+						int startIndex = file.path.LastIndexOf("/") + 1;
+						libShortCode = file.path.Substring(startIndex, (file.path.LastIndexOf('.') - 1) - startIndex);
+			
+						Console.WriteLine("the shortcode for the library header file is : " + libShortCode);
+						libHeaders.Add(libShortCode, new(data["-2"]));
+					}
+				}
+				
+
+				if (data.Count == 4)
+				{
+					//this is under no circumctence the best way to do this.
+					int a = 0, b = 0, c = 0, d = 0;
+
+
+					// assuming format #3, when object files use other formats the code will not work
+					// we might have to implement logic for format #1 as well if we wish to add the header
+					string name = System.Text.Encoding.Default.GetString(data["2"].Skip(2).Take(data["2"].Length - 4).ToArray());
+					uint hint = Helper.ExtractInt(data["2"], ref c);
+					uint dllHead = Helper.ExtractInt(data["3"], ref d);
+					uint importAddressTablePtr = Helper.ExtractInt(data["0"], ref a);
+					uint importAddressTableFunctionPtr = Helper.ExtractInt(data["1"], ref b);
+
+					id = new LINKER_DATA_IMAGE_IMPORT_DATA(importAddressTablePtr, importAddressTableFunctionPtr, hint, name, dllHead);
+					if(!descriptors.ContainsKey(libShortCode))
+						descriptors.Add(libShortCode, new() { id.Value});
+					else
+						descriptors[libShortCode].Add(id.Value);
+			
+					Console.WriteLine("Added a image import descriptor");
+					Console.WriteLine(id.Value.ToString());
+				}
+			}
+
+
+
+			#endregion
+
+
 			int dataStart = 0;
 
 			// write the msdos stub
@@ -195,11 +311,134 @@ namespace lInker
 
 			#endregion
 
+
+			#region creating idata section
+			List<byte> idataSectionContent = new();
+
+			Dictionary<string, int> headerLocations = new();
+			Dictionary<string, int> nameLocation = new();
+			Dictionary<string, int> functionToTableOffset = new();
+			Dictionary<string, int> idataRelocs = new();
+			int currLoc = 0;
+
+			int sectionLocation = (res.Count + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + Constants.OPTIONAL_HEADER_SIZE) + mergedSections[".text\0\0\0"].content.Length + 0x14;
+
+			// write import headers
+			//foreach (KeyValuePair<string, LINKER_DATA_IMPORT_HEADER> libHdr in libHeaders) 
+			//{
+			//	idataSectionContent.AddRange(libHdr.Value.content);
+			//	headerLocations.Add(libHdr.Key, currLoc);
+
+			//	idataRelocs.Add("idata$4", currLoc);
+			//	idataRelocs.Add("bmsvcrt_", currLoc + 12); // replace with generic library name
+			//	idataRelocs.Add("idata$5", currLoc + 16);
+			//	currLoc = currLoc += 20;
+			//}
+
+			// write import names
+			foreach (KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> libHdr in descriptors)
+			{
+				idataSectionContent.AddRange([..Encoding.UTF8.GetBytes(libDllNames[libHdr.Key]), 0]);
+				nameLocation.Add(libHdr.Key, currLoc);
+				currLoc += libDllNames[libHdr.Key].Length;
+			}
+
+			currLoc = idataSectionContent.Count;
+
+			// creating the IDT
+			// creating the ILT
+			// creating the hintName table
+			// creating the IAT
+			// recreating the section
+
+			const int IDTSize = 20;
+
+			int namesSize = 0, namesCount = 0;
+
+			// get size of names
+			foreach (KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> import in descriptors)
+			{
+				foreach (LINKER_DATA_IMAGE_IMPORT_DATA data in import.Value)
+				{
+					namesSize += data.name.Length;
+					namesCount++;
+				}
+			}
+
+			List<byte> ILTable = new();
+
+
+			// IMAGE DIRECTORY TABLE
+			for (int i = 0; i < descriptors.Count; i++) 
+			{
+				idataSectionContent.AddRange(Helper.GetWritable( sectionLocation + IDTSize * (descriptors.Count - i + 1) + 0xD )); // ILT offset
+				idataSectionContent.AddRange([0,0,0,0, 0,0,0,0]); // timestamp, forwarder chain
+				idataSectionContent.AddRange(Helper.GetWritable(sectionLocation + nameLocation[descriptors.Keys.ToList()[i]])); // dllName offset
+				idataSectionContent.AddRange(Helper.GetWritable(sectionLocation + (7 * namesCount) + 0x12 + namesSize + IDTSize * (descriptors.Count - i + 1))); // IAT offset
+			}
+
+			idataSectionContent.AddRange([0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]); // null entry
+			
+
+			// ILT entry is 4 bytes, skip the ILT tables
+			int hintNameTableRVA = idataSectionContent.Count + 4 * namesCount;
+			int lookupTableLocation = idataSectionContent.Count;
+			int currOffset = 0;
+
+			// IMAGE LOOKUP TABLE
+			for (int i = 0; i < descriptors.Count; i++)
+			{
+				foreach(LINKER_DATA_IMAGE_IMPORT_DATA entry in descriptors[descriptors.Keys.ToList()[i]]) 
+				{
+					ILTable.AddRange(Helper.GetWritable((uint)((sectionLocation + hintNameTableRVA + 4) & 0xEFFF)));
+					hintNameTableRVA += (entry.name.Length + 2) + 1;
+					functionToTableOffset.Add(entry.name, currOffset);
+
+					currOffset += 4;
+				}
+				ILTable.AddRange([0, 0, 0, 0]);
+				currOffset += 4;
+			}
+
+			idataSectionContent.AddRange(ILTable);
+
+			// HINT NAME TABLE
+			foreach(KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> import in descriptors)
+			{
+				foreach(LINKER_DATA_IMAGE_IMPORT_DATA data in import.Value) 
+				{
+					idataSectionContent.AddRange(Helper.GetWritable((short)data.hint));
+					idataSectionContent.AddRange([..Encoding.UTF8.GetBytes(data.name), 0]);
+					currOffset += data.name.Length + 3;
+				}
+				idataSectionContent.Add(0);
+				currOffset++;
+			}
+
+
+			int offsetOfIAT = idataSectionContent.Count;
+
+			// IMPORT ADDRESS TABLE
+			idataSectionContent.AddRange(ILTable);
+
+			foreach(KeyValuePair<string, int> newLocation in functionToTableOffset) 
+			{
+				functionToTableOffset[newLocation.Key] = newLocation.Value + offsetOfIAT + Constants.IMAGE_BASE;
+			}
+
+
+			mergedSections[".idata\0\0"] = new COFF_SECTION(new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], 0, 0, (uint)idataSectionContent.Count, 0, 0, 0, 0, 0, 1613758496), idataSectionContent.ToArray());
+
+			#endregion
+
+
 			#region writing the actual file content to the file
+
 			dataStart += res.Count;
 
 			byte[] content = mergedSections[".text\0\0\0"].content;
-				
+
+			#region handling relocs
 			foreach (KeyValuePair<string, List<int>> pair in reloc)
 			{
 				foreach (int num in pair.Value)
@@ -207,7 +446,7 @@ namespace lInker
 					try
 					{
 						byte[] bytes = BitConverter.GetBytes(symTree[pair.Key].n_value - num - 4);
-						
+
 						content[num] = bytes[0];
 						content[num + 1] = bytes[1];
 						content[num + 2] = bytes[2];
@@ -216,11 +455,28 @@ namespace lInker
 
 					catch (Exception ex)
 					{
-						Console.WriteLine(ex.Data);
+						string fixedKey = new string(pair.Key.Skip(pair.Key.IndexOf("_") + 1).TakeWhile((char ch) => { return ch != '\0'; }).ToArray());
+						if (fixedKey[1] == '_')
+						{
+							fixedKey = new string(fixedKey.Skip(fixedKey.IndexOf("_") + 1).TakeWhile((char ch) => { return ch != '\0'; }).ToArray());
+						}
+						
+						if (functionToTableOffset.ContainsKey(fixedKey))
+						{
+							byte[] bytes = BitConverter.GetBytes(functionToTableOffset[fixedKey] + sectionLocation);
+							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
+						}
+						else if(fixedKey == ".idata$5") 
+						{
+							byte[] bytes = BitConverter.GetBytes(functionToTableOffset.ToArray()[0].Value + sectionLocation);
+							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
+						}
+						else 
+							Console.WriteLine(ex.Data);
 					}
 				}
 			}
-
+			#endregion
 			mergedSections[".text\0\0\0"] = new(mergedSections[".text\0\0\0"].hdr, content);
 
 			// merge all content bytes into a single list
@@ -245,6 +501,7 @@ namespace lInker
 			res.AddRange(writable);
 
 
+
 			if(Globals.DEBUGGING)
 			{
 				foreach(string key in mergedSections.Keys)
@@ -260,14 +517,35 @@ namespace lInker
 			uint codeSize = mergedSections[".text\0\0\0"].hdr.s_size;
 			uint dataSize = mergedSections[".data\0\0\0"].hdr.s_size;
 
+			//mergedSections[".text"] = mergedSections[".text\0\0\0"];
+			//mergedSections[".text\0\0\0"] = mergedSections[".idata\0\0"];
+			//mergedSections[".idata\0\0"] = mergedSections[".text"];
+			//mergedSections.Remove(".text");
+
 			uint dataSectionStartLocation = (uint)(dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count) + symTree["_main\0\0\0"].n_value;
 
-			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, codeSize, dataSize, 0, dataSectionStartLocation, dataSectionStartLocation, 0, 0x400000, Constants.FILE_PADDING, Constants.SECTION_PADDING, 4, 0, 1, 0, 4, 0, 0, sizeOfImage, sizeOfHeaders, 0, 3, 0, 0x200000, 0x1000, 0x100000, 0x1000, 0, 0);
+			COFF_OPT_HEADER opthdr = new(0x10b, 1, 0, codeSize, dataSize, 0, dataSectionStartLocation, dataSectionStartLocation, 0, 0x400000, Constants.FILE_PADDING, Constants.SECTION_PADDING, 4, 0, 1, 0, 4, 0, 0, sizeOfImage, sizeOfHeaders, 0, 3, 0, 0x200000, 0x1000, 0x100000, 0x1000, 0, 16);
 			writable = Helper.GetWritable(opthdr);
 			res.AddRange(writable);
+
+			#region adding the RVAs and Sizes table
+			byte[] emptyEntry = Helper.GetWritable((long)0);
+			int idataStart = dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + mergedSections[".text\0\0\0"].content.Length;
+			int IATSize = (descriptors.Count() + 1) * IDTSize;
+
+			res.AddRange(emptyEntry);
+			res.AddRange(Helper.GetWritable((int)(currLoc + idataStart)));
+			res.AddRange(Helper.GetWritable((int)IATSize)); // ADD THE IDT table
+			for (int i = 0; i < 10; i++) { res.AddRange(emptyEntry); }
+			res.AddRange(Helper.GetWritable((int)(idataStart + offsetOfIAT)));
+			res.AddRange(Helper.GetWritable((int)IATSize)); // ADD THE IAT table		
+			for (int i = 0; i < 3; i++) { res.AddRange(emptyEntry); }		
+			#endregion
+
 			dataStart += Constants.OPTIONAL_HEADER_SIZE;
-			
-//			res.AddRange([0x0B, 0x01]);
+
+
+			//			res.AddRange([0x0B, 0x01]);
 
 			// set the start of the data to be after the section headers
 			dataStart += Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
@@ -278,6 +556,16 @@ namespace lInker
 				// create a new section header for every header in mergedSections
 				// then add it to the bytes
 				long scnptr = dataStart;
+
+				Console.Write(" ");
+
+				if(section.hdr.s_name == ".text\0\0\0".ToCharArray()) 
+				{
+					foreach(KeyValuePair<string, List<int>> relocAddresses in reloc) 
+					{
+						Console.WriteLine("oops!");
+					}
+				}
 
 				COFF_SECTION_HEADER nHdr = new(section.hdr.s_name, section.hdr.s_size, (uint)scnptr, section.hdr.s_size, (uint)scnptr, 0, 0, 0, 0, section.hdr.s_flags);
 				res.AddRange(Helper.GetWritable(nHdr));
