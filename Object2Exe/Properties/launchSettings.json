@@ -2,7 +2,7 @@
   "profiles": {
     "Object2Exe": {
       "commandName": "Project",
-      "commandLineArgs": "-v testing/test5/test.o testing/test5/dsnos00689.o testing/test5/dsnoh.o testing/test5/dsnot.o testing/test5/test2.o testing/test5/dsnos00266.o",
+      "commandLineArgs": "testing/test5/test.o testing/test5/dsnos00689.o testing/test5/dsnoh.o testing/test5/dsnot.o testing/test5/test2.o testing/test5/dsnos00266.o",
       "workingDirectory": "C:\\Users\\medin\\Documents\\projects\\C-OMPILR\\Object2Exe"
     }
   }

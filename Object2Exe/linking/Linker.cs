@@ -460,15 +460,21 @@ namespace lInker
 						{
 							fixedKey = new string(fixedKey.Skip(fixedKey.IndexOf("_") + 1).TakeWhile((char ch) => { return ch != '\0'; }).ToArray());
 						}
-						
+
 						if (functionToTableOffset.ContainsKey(fixedKey))
 						{
 							byte[] bytes = BitConverter.GetBytes(functionToTableOffset[fixedKey] + sectionLocation);
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
-						else if(fixedKey == ".idata$5") 
+						else if (fixedKey == ".idata$5")
 						{
 							byte[] bytes = BitConverter.GetBytes(functionToTableOffset.ToArray()[0].Value + sectionLocation);
+							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
+						}
+						else if (fixedKey == ".rdata") 
+						{
+							int tmp = 0;
+							byte[] bytes = BitConverter.GetBytes(sectionLocation + mergedSections[".idata\0\0"].content.Length + Constants.IMAGE_BASE + (int)Helper.ExtractInt(content.Skip(num).Take(4).ToArray(), ref tmp));
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
 						else 
