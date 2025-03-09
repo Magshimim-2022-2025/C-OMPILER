@@ -473,7 +473,8 @@ namespace lInker
 						}
 						else if (fixedKey == ".rdata") 
 						{
-							byte[] bytes = BitConverter.GetBytes(sectionLocation + mergedSections[".idata\0\0"].content.Length + Constants.IMAGE_BASE);
+							int tmp = 0;
+							byte[] bytes = BitConverter.GetBytes(sectionLocation + mergedSections[".idata\0\0"].content.Length + Constants.IMAGE_BASE + (int)Helper.ExtractInt(content.Skip(num).Take(4).ToArray(), ref tmp));
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
 						else 
