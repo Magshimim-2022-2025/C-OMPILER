@@ -9,7 +9,7 @@ namespace lInker
 {
 	class COFFObjectFile(string path) : IObjectFile
 	{
-		string path = path;
+		public string path = path;
         public COFF_FILE_HEADER hdr { get; set; } = new(0, 0, 0, 0, 0, 0, 0);
         public List<COFF_SECTION> sections { get; set; } = [];
         public List<SYM_TREE_ENTRY> SymTree { get; set; } = [];
@@ -294,9 +294,13 @@ namespace lInker
 				if(Globals.DEBUGGING)
 					Console.WriteLine(s_name);
 
+				int j = 0;
 				foreach (char ch in s_name)
 				{
-					name_bytes[i] = (byte)ch;
+					if(j < 7)
+					{
+						name_bytes[j++] = (byte)ch;
+					}
 				}
 
 				/*
@@ -393,7 +397,7 @@ namespace lInker
 
 				foreach (var reloc in section.relocs)
 				{
-					Console.WriteLine("r_vaddr: " + reloc.r_vaddr + "\tr_symndx: " + reloc.r_symndx + "\tr_type: " + reloc.r_type + "\tSymbol name: " + new string(SymTree[(int)reloc.r_symndx].n_name));
+					Helper.PrintReloc(reloc, SymTree);
 				}
 				//
 
