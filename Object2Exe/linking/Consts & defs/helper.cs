@@ -81,6 +81,13 @@ namespace lInker
 			return res;
 		}
 
+
+		public static void PrintReloc(RELOCATION_ENTRY reloc, List<SYM_TREE_ENTRY> symTree)
+		{
+			Console.WriteLine("r_vaddr: " + reloc.r_vaddr + "\tr_symndx: " + reloc.r_symndx + "\tr_type: " + reloc.r_type + "\tSymbol name: " + new string(symTree[(int)reloc.r_symndx].n_name));
+		}
+
+
 		// DOES NOT WORK WHEN CHAR[]s ARE PRESENT BECAUSE CHARS ARE STUPID, PLEASE CREATE A EXPLICIT DEFINITION FOR THESE CASES...
 		public static byte[] GetWritable<T>(T obj)
 		{

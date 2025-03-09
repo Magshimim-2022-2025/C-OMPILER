@@ -4,126 +4,66 @@ using System;
 namespace lInker
 {
 	// size : 20
-	struct COFF_FILE_HEADER
+	struct COFF_FILE_HEADER(ushort magic, ushort nscns, uint timdat, uint symptr, uint nsyms, ushort opthdr, ushort flags)
 	{
-		public readonly ushort 		f_magic;		/* Magic number */	
-		public readonly ushort 		f_nscns;		/* Number of Sections */
-		public readonly uint 		f_timdat;		/* Time & date stamp */
-		public readonly uint 		f_symptr;		/* File pointer to Symbol Table */
-		public readonly uint 		f_nsyms;		/* Number of Symbols */
-		public readonly ushort 		f_opthdr;		/* sizeof(Optional Header) */
-		public readonly ushort 		f_flags;		/* Flags */
-
-		public COFF_FILE_HEADER(ushort magic, ushort nscns, uint timdat, uint symptr, uint nsyms, ushort opthdr, ushort flags)
-		{
-			this.f_magic 	= magic;
-			this.f_nscns 	= nscns;
-			this.f_timdat  	= timdat;
-			this.f_symptr 	= symptr;
-			this.f_nsyms 	= nsyms;
-			this.f_opthdr 	= opthdr;
-			this.f_flags 	= flags;
-		}
+		public readonly ushort f_magic = magic;		/* Magic number */	
+		public readonly ushort f_nscns = nscns;		/* Number of Sections */
+		public readonly uint f_timdat = timdat;		/* Time & date stamp */
+		public readonly uint f_symptr = symptr;		/* File pointer to Symbol Table */
+		public readonly uint f_nsyms = nsyms;		/* Number of Symbols */
+		public readonly ushort f_opthdr = opthdr;		/* sizeof(Optional Header) */
+		public readonly ushort f_flags = flags;     /* Flags */
 	}
 
 
-	struct COFF_OPT_HEADER
+	struct COFF_OPT_HEADER(ushort magic, byte majorLinker, byte minorLinker, uint tsize, uint dsize, uint bsize, uint entry, uint text___main, uint data___main, uint ImageBase, uint SectionAlignment, uint FileAlignment, ushort MajorOSVersion, ushort MinorOSVersion, ushort MajorImageVersion, ushort MinorImageVersion, ushort MajorSubsystemVer, ushort MinorSubsystemVer, uint Win32Version, uint ImageSize, uint HeadersSize, uint checksum, ushort subsytem, ushort DLLChars, uint StackRsrvSize, uint StackCommitSize, uint HeapRsrvSize, uint HeapCommitSize, uint LoaderFlags, uint RVANumAndSizes)
 	{
-		public readonly ushort 		magic;          	/* Magic Number                    */
-		public readonly byte 		majorLinker;		/* the major linker version */
-		public readonly byte 		minorLinker;		/* the minor linker version */
-		public readonly uint 		tsize;          	/* Text size in bytes              */
-		public readonly uint 		dsize;          	/* Initialised data size           */
-		public readonly uint 		bsize;          	/* Uninitialised data size         */
-		public readonly uint 		entry;          	/* Entry point                     */
-		public readonly uint 		text___main;    	/* Base of Text used for this file */
-		public readonly uint 		data___main;    	/* Base of Data used for this file */
-		public readonly uint 		ImageBase;			/* Preferred address of first byte when loaded into memory */
-		public readonly uint 		SectionAlignment;	/* section padding */
-		public readonly uint 		FileAlignment;		/* file padding */
-		public readonly ushort 		MajorOSVersion;		/* major os version num */
-		public readonly ushort 		MinorOSVersion;		/* minor os version num */
-		public readonly ushort 		MajorImageVersion;	/* major version num of program */
-		public readonly ushort 		MinorImageVersion;	/* minor version num of program */
-		public readonly ushort 		MajorSubsystemVer;  /* major subsystem version */
-		public readonly ushort 		MinorSubsystemVer; 	/* minor subsystem version */
-		public readonly uint 		Win32Version;		/* must be zero */
-		public readonly uint		ImageSize;			/* size of the entire image */
-		public readonly uint 		HeadersSize;		/* size of the headers */
-		public readonly uint 		checksum;			/* not checked for regular programs, ignorable */
-		public readonly ushort 		subsytem;			/* see https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#windows-subsystem */
-		public readonly ushort 		DLLChars;			/* see https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#dll-characteristics */
-		public readonly uint 		StackRsrvSize;		/* the size of the stack to reserve */
-		public readonly uint 		StackCommitSize;	/* the size of the stack to commit */
-		public readonly uint 		HeapRsrvSize;		/* the size of the heap to reserve */
-		public readonly uint 		HeapCommitSize;		/* the size of the heap to commit */
-		public readonly uint 		LoaderFlags;		/* must be zero */
-		public readonly uint 		RVANumAndSizes; 	/* leave blank */
-
-
-		public COFF_OPT_HEADER(ushort magic, byte majorLinker, byte minorLinker, uint tsize, uint dsize, uint bsize, uint entry, uint text___main, uint data___main, uint ImageBase, uint SectionAlignment, uint FileAlignment, ushort MajorOSVersion, ushort MinorOSVersion, ushort MajorImageVersion, ushort MinorImageVersion, ushort MajorSubsystemVer, ushort MinorSubsystemVer, uint Win32Version, uint ImageSize, uint HeadersSize, uint checksum, ushort subsytem, ushort DLLChars, uint StackRsrvSize, uint StackCommitSize, uint HeapRsrvSize, uint HeapCommitSize, uint LoaderFlags, uint RVANumAndSizes)
-		{
-			this.magic	 			= magic;      
-			this.majorLinker 		= majorLinker;
-			this.minorLinker 		= minorLinker;
-			this.tsize				= tsize;      
-			this.dsize				= dsize;      
-			this.bsize				= bsize;      
-			this.entry				= entry;      
-			this.text___main		= text___main;
-			this.data___main		= data___main;
-			this.ImageBase 			= ImageBase;			
-			this.SectionAlignment 	= SectionAlignment;	
-			this.FileAlignment 		= FileAlignment;		
-			this.MajorOSVersion 	= MajorOSVersion;		
-			this.MinorOSVersion 	= MinorOSVersion;		
-			this.MajorImageVersion 	= MajorImageVersion;	
-			this.MinorImageVersion 	= MinorImageVersion;	
-			this.MajorSubsystemVer 	= MajorSubsystemVer;  
-			this.MinorSubsystemVer 	= MinorSubsystemVer; 	
-			this.Win32Version	 	= Win32Version;		
-			this.ImageSize 			= ImageSize;			
-			this.HeadersSize 		= HeadersSize;		
-			this.checksum 			= checksum;			
-			this.subsytem 			= subsytem;			
-			this.DLLChars 			= DLLChars;			
-			this.StackRsrvSize 		= StackRsrvSize;		
-			this.StackCommitSize 	= StackCommitSize;	
-			this.HeapRsrvSize 		= HeapRsrvSize;		
-			this.HeapCommitSize 	= HeapCommitSize;		
-			this.LoaderFlags 		= LoaderFlags;		
-			this.RVANumAndSizes 	= RVANumAndSizes; 	
-		}
+		public readonly ushort magic = magic;          	/* Magic Number                    */
+		public readonly byte majorLinker = majorLinker;		/* the major linker version */
+		public readonly byte minorLinker = minorLinker;		/* the minor linker version */
+		public readonly uint tsize = tsize;          	/* Text size in bytes              */
+		public readonly uint dsize = dsize;          	/* Initialised data size           */
+		public readonly uint bsize = bsize;          	/* Uninitialised data size         */
+		public readonly uint entry = entry;          	/* Entry point                     */
+		public readonly uint text___main = text___main;    	/* Base of Text used for this file */
+		public readonly uint data___main = data___main;    	/* Base of Data used for this file */
+		public readonly uint ImageBase = ImageBase;			/* Preferred address of first byte when loaded into memory */
+		public readonly uint SectionAlignment = SectionAlignment;	/* section padding */
+		public readonly uint FileAlignment = FileAlignment;		/* file padding */
+		public readonly ushort MajorOSVersion = MajorOSVersion;		/* major os version num */
+		public readonly ushort MinorOSVersion = MinorOSVersion;		/* minor os version num */
+		public readonly ushort MajorImageVersion = MajorImageVersion;	/* major version num of program */
+		public readonly ushort MinorImageVersion = MinorImageVersion;	/* minor version num of program */
+		public readonly ushort MajorSubsystemVer = MajorSubsystemVer;  /* major subsystem version */
+		public readonly ushort MinorSubsystemVer = MinorSubsystemVer; 	/* minor subsystem version */
+		public readonly uint Win32Version = Win32Version;		/* must be zero */
+		public readonly uint ImageSize = ImageSize;			/* size of the entire image */
+		public readonly uint HeadersSize = HeadersSize;		/* size of the headers */
+		public readonly uint checksum = checksum;			/* not checked for regular programs, ignorable */
+		public readonly ushort subsytem = subsytem;			/* see https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#windows-subsystem */
+		public readonly ushort DLLChars = DLLChars;			/* see https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#dll-characteristics */
+		public readonly uint StackRsrvSize = StackRsrvSize;		/* the size of the stack to reserve */
+		public readonly uint StackCommitSize = StackCommitSize;	/* the size of the stack to commit */
+		public readonly uint HeapRsrvSize = HeapRsrvSize;		/* the size of the heap to reserve */
+		public readonly uint HeapCommitSize = HeapCommitSize;		/* the size of the heap to commit */
+		public readonly uint LoaderFlags = LoaderFlags;		/* must be zero */
+		public readonly uint RVANumAndSizes = RVANumAndSizes;   /* leave blank */
 	}
 
 
 	// size : 30
-	struct COFF_SECTION_HEADER
+	struct COFF_SECTION_HEADER(char[] name, uint paddr, uint vaddr, uint size, uint scnptr, uint relptr, uint lnnoptr, ushort nreloc, ushort nlnno, uint flags)
 	{
-		public char[]		s_name;		/* Section Name */
-		public uint			s_paddr;	/* Physical Address */
-		public uint			s_vaddr;	/* Virtual Address */
-		public uint			s_size;		/* Section Size in Bytes */
-		public uint			s_scnptr;	/* File offset to the Section data */
-		public uint			s_relptr;	/* File offset to the Relocation table for this Section */
-		public uint			s_lnnoptr;	/* File offset to the Line Number table for this Section */
-		public ushort		s_nreloc;	/* Number of Relocation table entries */
-		public ushort		s_nlnno;	/* Number of Line Number table entries */
-		public uint			s_flags;	/* Flags for this section */
-
-		public COFF_SECTION_HEADER(char[] name, uint paddr, uint vaddr, uint size, uint scnptr, uint relptr, uint lnnoptr, ushort nreloc, ushort nlnno, uint flags)
-		{
-			this.s_name		= name;				
-			this.s_paddr	= paddr;		
-			this.s_vaddr	= vaddr;		
-			this.s_size		= size;				
-			this.s_scnptr	= scnptr;		
-			this.s_relptr	= relptr;		
-			this.s_lnnoptr 	= lnnoptr;		
-			this.s_nreloc 	= nreloc;		
-			this.s_nlnno 	= nlnno;		
-			this.s_flags 	= flags;
-		}
+		public char[] s_name = name;		/* Section Name */
+		public uint s_paddr = paddr;	/* Physical Address */
+		public uint s_vaddr = vaddr;	/* Virtual Address */
+		public uint s_size = size;		/* Section Size in Bytes */
+		public uint s_scnptr = scnptr;	/* File offset to the Section data */
+		public uint s_relptr = relptr;	/* File offset to the Relocation table for this Section */
+		public uint s_lnnoptr = lnnoptr;	/* File offset to the Line Number table for this Section */
+		public ushort s_nreloc = nreloc;	/* Number of Relocation table entries */
+		public ushort s_nlnno = nlnno;	/* Number of Line Number table entries */
+		public uint s_flags = flags;    /* Flags for this section */
 
 		public override string ToString()
 		{
@@ -131,18 +71,11 @@ namespace lInker
 		}
 	}
 
-	struct RELOCATION_ENTRY
+	struct RELOCATION_ENTRY(uint vaddr, uint symndx, ushort type)
 	{
-		public uint		r_vaddr;    /* Reference Address */
-		public uint		r_symndx;    /* Symbol index */
-		public ushort	r_type;        /* Type of relocation */
-
-		public RELOCATION_ENTRY (uint vaddr, uint symndx, ushort type)
-		{
-			this.r_vaddr  	= vaddr;
-			this.r_symndx 	= symndx;
-			this.r_type 	= type;
-		}
+		public uint r_vaddr = vaddr;    /* Reference Address */
+		public uint r_symndx = symndx;    /* Symbol index */
+		public ushort r_type = type;        /* Type of relocation */
 	}
 
 	// size : 18
@@ -238,7 +171,36 @@ namespace lInker
         }
     }
 
-    interface IObjectFile
+	struct IMAGE_IMPORT_DESCRIPTOR(ulong ogFirstThunk, ulong tds, ulong fwChain, ulong name, ulong firstThunk)
+	{
+		public readonly ulong OriginalFirstThunk = ogFirstThunk;
+		public readonly ulong TimeDateStamp = tds;
+		public readonly ulong ForwarderChain = fwChain;
+		public readonly ulong Name = name;
+		public readonly ulong FirstThunk = firstThunk;
+
+		public override string ToString()
+		{
+			return "IMAGE_IMPORT_DESCRIPTOR("+OriginalFirstThunk + ", " + TimeDateStamp + ", " + ForwarderChain + ", " + Name + ", " + FirstThunk + ");";
+		}
+	};
+
+
+	struct LINKER_DATA_IMAGE_IMPORT_DATA(uint iat, uint imp, uint hint, string name, uint dllHead)
+	{
+		public uint IAT = iat;
+		public uint impAT = imp;
+		public uint hint = hint;
+		public uint dllHead = dllHead;
+		public string name = name;
+	}
+
+	struct LINKER_DATA_IMPORT_HEADER(byte[] Content)
+	{
+		public byte[] content = Content;	
+	}
+
+	interface IObjectFile
     {
 		// variables
     	COFF_FILE_HEADER 	hdr{get; set;}
@@ -248,4 +210,5 @@ namespace lInker
     	public abstract void parse();
     	public abstract string ToString();
     }
+
 }
