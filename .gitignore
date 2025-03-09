@@ -487,3 +487,9 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Project testing files
+testing/
+test/
+includes.txt
+/C_TO_ASM/cmake-build-debug
