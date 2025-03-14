@@ -25,15 +25,17 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 
 		std::deque<std::string> words = Helper::wordsInString(lines[i]);
 
-		if(!words.empty() && words[0].starts_with("//"))
+		if (!words.empty() && words[0].starts_with("//"))
+		{
 			lines[i] = "";
 			isCommentLine = true;
 		}
+
 		std::regex ArrayPattern("^\\[\\d\\]$");
 
 		int j = 0;
 		bool changed = false;
-		for (auto word in words)
+		for (auto word : words)
 		{
 			std::smatch matches;
 			if (std::regex_match(word, matches, ArrayPattern))
@@ -56,6 +58,7 @@ std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 				if (i != 0) oss << " ";
 				oss << words[i];
 			}
+
 			lines[i] = oss.str();
 		}
 

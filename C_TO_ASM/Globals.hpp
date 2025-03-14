@@ -40,3 +40,4 @@ struct FunctionInfo
 inline std::deque<Token> tokens;
 inline std::deque<std::string> errors;
 inline std::map<std::string, FunctionInfo> functions;
+inline std::map<const std::string, std::deque<Token>> dataSection;

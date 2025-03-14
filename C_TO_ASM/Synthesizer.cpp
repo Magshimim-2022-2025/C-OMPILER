@@ -27,10 +27,10 @@ std::string Synthesizer::synthesize(TokenTreeNode* root, const std::string& path
 std::string Synthesizer::createDataSection()
 {
 	std::string output = "";
-	if (Globals::dataSection.size() > 0)
+	if (dataSection.size() > 0)
 	{
 		output += ".data\n";
-		for (auto entry : Globals::dataSection)
+		for (auto entry : dataSection)
 		{
 			output += entry.first + ":\n\t";
 			for (auto data : entry.second)
@@ -170,9 +170,9 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 	else
 	{
 		if (ttn->children[1]->is(LogOP))
-			handleOrAnd(ttn, ttn->children[1]->is("&&"));
+			handleOrAnd(ttn);
 
-		else if (Helper::vectorFind({ MathOP, BitOP }, ttn->children[1]->generalType))
+		else if (Helper::vectorFind({ MathOP, BitOP }, ttn->children[1]->type))
 			ttn = handleMath(ttn);
 
 		else if (ttn->children[1]->is(Comparison))
@@ -241,13 +241,13 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 		else if (ttn->children[1]->is(Function_Call))
 		{
 			handleCall(ttn->children[1]);
-			const size_t offset = getVariableOffset(ttn->children[1]->value + "$return").first - getCurrentFunctionOffset(ttn);
+			const size_t offset = getVariableOffset(ttn->children[1]->value + "$return") - getCurrentFunctionOffset(ttn);
 
 			if (offset > 0)
-				str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP - " + std::to_string(offset) + "]\n";
+				str = "\tMOV EAX, " + asmPtr.at(functions.at(ttn->children[1]->value).rType) + " [EBP - " + std::to_string(offset) + "]\n";
 
 			else
-				str = "\tMOV EAX, " + asmPtr.at(Globals::functions.at(ttn->children[1]->value).rType) + " [EBP + " + std::to_string(0 - offset) + "]\n";
+				str = "\tMOV EAX, " + asmPtr.at(functions.at(ttn->children[1]->value).rType) + " [EBP + " + std::to_string(0 - offset) + "]\n";
 
 			if (ttn->children[0]->isReference)
 			{

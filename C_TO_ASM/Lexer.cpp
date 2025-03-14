@@ -6,7 +6,7 @@ void Lexer::lexicalAnalyze()
 	{
 		tokens[i].type = getTokenType(tokens[i]);
 
-		if (tokens[i].value == "*" && tokens[i - 1].generalType == Type)
+		if (tokens[i].value == "*" && tokens[i - 1].type == Type)
 		{
 			tokens[i + 1].isPointer = true;
 			tokens[i].value = tokens[i].value.substr(0, tokens[i].value.size() - 1);
@@ -14,7 +14,7 @@ void Lexer::lexicalAnalyze()
 			tokens.erase(tokens.begin() + i);
 		}
 
-		else if (tokens[i].value == "*" && getTokenType(tokens[i + 1].value) == Variable)
+		else if (tokens[i].value == "*" && getTokenType(tokens[i + 1]) == Variable)
 		{
 			//tokens[i] = Token(tokens[i + 1].value, tokens[i].line, Variable, tokens[i + 1].type);
 			//tokens.erase(tokens.begin() + i + 1);
@@ -22,7 +22,7 @@ void Lexer::lexicalAnalyze()
 			tokens[i + 1].isReference = true;
 			tokens.erase(tokens.begin() + i);
 		}
-		else if(tokens[i].value == "*" && tokens[i+1].value == "(" && getTokenType(tokens[i + 2].value) == Variable)
+		else if(tokens[i].value == "*" && tokens[i+1].value == "(" && getTokenType(tokens[i + 2]) == Variable)
 		{
 			int offset = std::stoi(tokens[i + 4].value);
 
@@ -46,7 +46,7 @@ void Lexer::lexicalAnalyze()
 			std::deque<Token> values;
 			while (tokens[i].value != "}")
 			{
-				tokens[i].generalType = getTokenType(tokens[i].value);
+				tokens[i].type = getTokenType(tokens[i]);
 				if (tokens[i].value != ",")
 				{
 					values.push_back(tokens[i]);
@@ -54,27 +54,39 @@ void Lexer::lexicalAnalyze()
 				tokens.erase(tokens.begin() + i);
 			}
 
-			const std::string varname = tokens[i - 2].value + "DATA";
-			tokens[i] = Token(varname, tokens[i].line);
-			getTokenType(tokens[i].value);
-			tokens[i].generalType = Value;
-			tokens[i].type = String;
+			long long j = i - 3;
+			std::string funcName = "";
 
-			Globals::dataSection.insert(std::pair{ varname, values });
+			for (; j >= 0; j--)
+			{
+				if (tokens[j].is(Type) && tokens[j + 1].is(Variable) && tokens[j + 2].is(Open_Parentheses))
+				{
+					funcName = tokens[j + 1].value;
+					break;
+				}
+			}
+
+			if (j < 0)
+				throw std::runtime_error("ERROR!!!!");
+
+			const std::string varname = funcName + "$" + tokens[i - 2].value + "DATA";
+			tokens[i] = Token(varname, tokens[i].line);
+			getTokenType(tokens[i]);
+			tokens[i].type = Value;
+			tokens[i].additionalType = String;
+
+			dataSection.insert(std::pair{ varname, values });
 			tokens[i - 2].isDataSectionPointer = true;
 		}
 
 
-		tokens[i].generalType = getTokenType(tokens[i].value);
+		tokens[i].type = getTokenType(tokens[i]);
 
 		if (tokens[i].is(Value))
-			handleValues(tokens, i);
+			handleValues(i);
 
 		//if (tokens[i].is("for", "while", "if", "else", "else if"))
 		//handleShort(tokens, i);
-
-		if (i + 1 < tokens.size() && tokens[i].is("else") && tokens[i + 1].is("if"))
-			handleElseIf(tokens, i);
 
 		if (tokens[i].is("++", "--"))
 		{
@@ -86,9 +98,9 @@ void Lexer::lexicalAnalyze()
 				else if (tokens[i].is("--"))
 					tokens[i].value = "-=";
 
-				tokens[i].generalType = Assignment;
+				tokens[i].type = Assignment;
 
-				tokens.insert(tokens.begin() + static_cast<long long>(i) + 1, Token("1", tokens[i].line, Value, tokens[i - 1].type));
+				tokens.insert(tokens.begin() + static_cast<long long>(i) + 1, Token("1", tokens[i].line, Value, tokens[i - 1].additionalType));
 			}
 		}
 	}

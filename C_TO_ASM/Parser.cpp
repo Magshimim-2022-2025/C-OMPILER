@@ -119,36 +119,25 @@ void Parser::currentFunctionRemoveVariable(const std::string& varName)
 
 void Parser::handleParentheses(size_t& i, bool hasOpen)
 {
-	if(!tokens[i].is(Open_Parentheses) && hasOpen)
+	if (!tokens[i].is(Open_Parentheses) && hasOpen)
 		throw std::runtime_error("Cannot handle parentheses without parentheses!");
 
 	size_t counter = 1;
 
-bool Parser::handleDefinition(size_t& i)
-{
-	if (!(i + 1 < tokens.size() && tokens[i].is(Type) && tokens[i + 1].is(Variable)))
-		return false;
-
-	Token temp(tokens[i + 1].value, tokens[i].line, Variable_Definition, strTypes.at(tokens[i].value), tokens[i + 1].isDataSectionPointer);
-
-	if (tokens[i + 2].is(Open_Parentheses))
-		temp.generalType = Function_Definition;
-
-	if (temp.is(Variable_Definition))
 	size_t j = 0;
-	for(j = i + 1; j < tokens.size() && counter != 0; j++)
+	for (j = i + 1; j < tokens.size() && counter != 0; j++)
 	{
-		if(tokens[j].is(Open_Parentheses))
+		if (tokens[j].is(Open_Parentheses))
 			counter++;
 
-		else if(tokens[j].is(Close_Parentheses))
+		else if (tokens[j].is(Close_Parentheses))
 			counter--;
 	}
 
-	if(counter != 0)
+	if (counter != 0)
 		throw std::runtime_error("No close parentheses were found!");
 
-	if(!hasOpen)
+	if (!hasOpen)
 		j--;
 
 	i = generateAST(i, j);
