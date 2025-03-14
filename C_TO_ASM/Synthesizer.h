@@ -28,6 +28,8 @@ class Synthesizer
 		static std::string synthesize(TokenTreeNode* root, const std::string& path);
 
 	private:
+		static std::string createDataSection();
+
 		/// <summary>
 		/// A function which goes over the AST Token tree and generates the assembly of it.
 		/// </summary>

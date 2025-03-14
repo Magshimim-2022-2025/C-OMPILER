@@ -124,6 +124,17 @@ void Parser::handleParentheses(size_t& i, bool hasOpen)
 
 	size_t counter = 1;
 
+bool Parser::handleDefinition(size_t& i)
+{
+	if (!(i + 1 < tokens.size() && tokens[i].is(Type) && tokens[i + 1].is(Variable)))
+		return false;
+
+	Token temp(tokens[i + 1].value, tokens[i].line, Variable_Definition, strTypes.at(tokens[i].value), tokens[i + 1].isDataSectionPointer);
+
+	if (tokens[i + 2].is(Open_Parentheses))
+		temp.generalType = Function_Definition;
+
+	if (temp.is(Variable_Definition))
 	size_t j = 0;
 	for(j = i + 1; j < tokens.size() && counter != 0; j++)
 	{
@@ -257,7 +268,7 @@ void Parser::handleAssignment(size_t& i)
 
 	TokenTreeNode* temp = currentParent->children.back();
 	currentParent->children.pop_back();
-
+	
 	auto* child = new TokenTreeNode(tokens[i]);
 	currentParent->addChild(child);
 	child->addChild(temp);

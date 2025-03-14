@@ -6,11 +6,91 @@ void Lexer::lexicalAnalyze()
 	{
 		tokens[i].type = getTokenType(tokens[i]);
 
-		if(tokens[i].is(Value))
-			handleValues(i);
+		if (tokens[i].value == "*" && tokens[i - 1].generalType == Type)
+		{
+			tokens[i + 1].isPointer = true;
+			tokens[i].value = tokens[i].value.substr(0, tokens[i].value.size() - 1);
+			std::cout << "marked " << tokens[i + 1].value << "as pointer " << std::endl;
+			tokens.erase(tokens.begin() + i);
+		}
 
-		else if(tokens[i].is("++", "--") && tokens[i - 1].is(Variable))
-			handleIncDec(i);
+		else if (tokens[i].value == "*" && getTokenType(tokens[i + 1].value) == Variable)
+		{
+			//tokens[i] = Token(tokens[i + 1].value, tokens[i].line, Variable, tokens[i + 1].type);
+			//tokens.erase(tokens.begin() + i + 1);
+			//std::cout << "replaced with non pointer variable";
+			tokens[i + 1].isReference = true;
+			tokens.erase(tokens.begin() + i);
+		}
+		else if(tokens[i].value == "*" && tokens[i+1].value == "(" && getTokenType(tokens[i + 2].value) == Variable)
+		{
+			int offset = std::stoi(tokens[i + 4].value);
+
+			tokens[i + 2].isReference = true;
+			tokens[i + 2].offset = offset;
+
+			tokens.erase(tokens.begin() + i + 5);
+			tokens.erase(tokens.begin() + i + 4);
+			tokens.erase(tokens.begin() + i + 3);
+			tokens.erase(tokens.begin() + i + 1);
+			tokens.erase(tokens.begin() + i);
+
+		}
+
+
+		// int* a = {};
+		if (tokens[i].value == "{" && tokens[i - 2].is(Variable))
+		{
+			tokens.erase(tokens.begin() + i);
+			
+			std::deque<Token> values;
+			while (tokens[i].value != "}")
+			{
+				tokens[i].generalType = getTokenType(tokens[i].value);
+				if (tokens[i].value != ",")
+				{
+					values.push_back(tokens[i]);
+				}
+				tokens.erase(tokens.begin() + i);
+			}
+
+			const std::string varname = tokens[i - 2].value + "DATA";
+			tokens[i] = Token(varname, tokens[i].line);
+			getTokenType(tokens[i].value);
+			tokens[i].generalType = Value;
+			tokens[i].type = String;
+
+			Globals::dataSection.insert(std::pair{ varname, values });
+			tokens[i - 2].isDataSectionPointer = true;
+		}
+
+
+		tokens[i].generalType = getTokenType(tokens[i].value);
+
+		if (tokens[i].is(Value))
+			handleValues(tokens, i);
+
+		//if (tokens[i].is("for", "while", "if", "else", "else if"))
+		//handleShort(tokens, i);
+
+		if (i + 1 < tokens.size() && tokens[i].is("else") && tokens[i + 1].is("if"))
+			handleElseIf(tokens, i);
+
+		if (tokens[i].is("++", "--"))
+		{
+			if (tokens[i - 1].is(Variable))
+			{
+				if (tokens[i].is("++"))
+					tokens[i].value = "+=";
+
+				else if (tokens[i].is("--"))
+					tokens[i].value = "-=";
+
+				tokens[i].generalType = Assignment;
+
+				tokens.insert(tokens.begin() + static_cast<long long>(i) + 1, Token("1", tokens[i].line, Value, tokens[i - 1].type));
+			}
+		}
 	}
 
 	fixVariables();
