@@ -6,11 +6,103 @@ void Lexer::lexicalAnalyze()
 	{
 		tokens[i].type = getTokenType(tokens[i]);
 
-		if(tokens[i].is(Value))
+		if (tokens[i].value == "*" && tokens[i - 1].type == Type)
+		{
+			tokens[i + 1].isPointer = true;
+			tokens[i].value = tokens[i].value.substr(0, tokens[i].value.size() - 1);
+			std::cout << "marked " << tokens[i + 1].value << "as pointer " << std::endl;
+			tokens.erase(tokens.begin() + i);
+		}
+
+		else if (tokens[i].value == "*" && getTokenType(tokens[i + 1]) == Variable)
+		{
+			//tokens[i] = Token(tokens[i + 1].value, tokens[i].line, Variable, tokens[i + 1].type);
+			//tokens.erase(tokens.begin() + i + 1);
+			//std::cout << "replaced with non pointer variable";
+			tokens[i + 1].isReference = true;
+			tokens.erase(tokens.begin() + i);
+		}
+		else if(tokens[i].value == "*" && tokens[i+1].value == "(" && getTokenType(tokens[i + 2]) == Variable)
+		{
+			int offset = std::stoi(tokens[i + 4].value);
+
+			tokens[i + 2].isReference = true;
+			tokens[i + 2].offset = offset;
+
+			tokens.erase(tokens.begin() + i + 5);
+			tokens.erase(tokens.begin() + i + 4);
+			tokens.erase(tokens.begin() + i + 3);
+			tokens.erase(tokens.begin() + i + 1);
+			tokens.erase(tokens.begin() + i);
+
+		}
+
+
+		// int* a = {};
+		if (tokens[i].value == "{" && tokens[i - 2].is(Variable))
+		{
+			tokens.erase(tokens.begin() + i);
+			
+			std::deque<Token> values;
+			while (tokens[i].value != "}")
+			{
+				tokens[i].type = getTokenType(tokens[i]);
+				if (tokens[i].value != ",")
+				{
+					values.push_back(tokens[i]);
+				}
+				tokens.erase(tokens.begin() + i);
+			}
+
+			long long j = i - 3;
+			std::string funcName = "";
+
+			for (; j >= 0; j--)
+			{
+				if (tokens[j].is(Type) && tokens[j + 1].is(Variable) && tokens[j + 2].is(Open_Parentheses))
+				{
+					funcName = tokens[j + 1].value;
+					break;
+				}
+			}
+
+			if (j < 0)
+				throw std::runtime_error("ERROR!!!!");
+
+			const std::string varname = funcName + "$" + tokens[i - 2].value + "DATA";
+			tokens[i] = Token(varname, tokens[i].line);
+			getTokenType(tokens[i]);
+			tokens[i].type = Value;
+			tokens[i].additionalType = String;
+
+			dataSection.insert(std::pair{ varname, values });
+			tokens[i - 2].isDataSectionPointer = true;
+		}
+
+
+		tokens[i].type = getTokenType(tokens[i]);
+
+		if (tokens[i].is(Value))
 			handleValues(i);
 
-		else if(tokens[i].is("++", "--") && tokens[i - 1].is(Variable))
-			handleIncDec(i);
+		//if (tokens[i].is("for", "while", "if", "else", "else if"))
+		//handleShort(tokens, i);
+
+		if (tokens[i].is("++", "--"))
+		{
+			if (tokens[i - 1].is(Variable))
+			{
+				if (tokens[i].is("++"))
+					tokens[i].value = "+=";
+
+				else if (tokens[i].is("--"))
+					tokens[i].value = "-=";
+
+				tokens[i].type = Assignment;
+
+				tokens.insert(tokens.begin() + static_cast<long long>(i) + 1, Token("1", tokens[i].line, Value, tokens[i - 1].additionalType));
+			}
+		}
 	}
 
 	fixVariables();

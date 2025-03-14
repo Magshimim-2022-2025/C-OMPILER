@@ -110,7 +110,7 @@ void Parser::currentFunctionRemoveVariable(const std::string& varName)
 
 void Parser::handleParentheses(size_t& i, bool hasOpen)
 {
-	if(!tokens[i].is(Open_Parentheses) && hasOpen)
+	if (!tokens[i].is(Open_Parentheses) && hasOpen)
 		throw std::runtime_error("Cannot handle parentheses without parentheses!");
 
 	size_t counter = 1;
@@ -121,17 +121,17 @@ void Parser::handleParentheses(size_t& i, bool hasOpen)
 
 	for(; j < tokens.size() && counter != 0; j++)
 	{
-		if(tokens[j].is(Open_Parentheses))
+		if (tokens[j].is(Open_Parentheses))
 			counter++;
 
-		else if(tokens[j].is(Close_Parentheses))
+		else if (tokens[j].is(Close_Parentheses))
 			counter--;
 	}
 
-	if(counter != 0)
+	if (counter != 0)
 		throw std::runtime_error("No close parentheses were found!");
 
-	if(!hasOpen)
+	if (!hasOpen)
 		j--;
 
 	i = generateAST(i, j);
@@ -250,7 +250,7 @@ void Parser::handleAssignment(size_t& i)
 
 	TokenTreeNode* temp = currentParent->children.back();
 	currentParent->children.pop_back();
-
+	
 	auto* child = new TokenTreeNode(tokens[i]);
 	currentParent->addChild(child);
 	child->addChild(temp);

@@ -5,21 +5,64 @@
 #include <regex>
 #include <string>
 
+#include <iostream>
+#include <vector>
+#include <sstream>
+
 static std::map<std::string, std::string> macros;
+
+#define in :
 
 std::deque<std::string> Preprocessor::preparse(std::deque<std::string> lines)
 {
 	std::deque<std::string> included;
 	std::string line;
+	
 
 	for(size_t i = 0; i < lines.size(); ++i)
 	{
+		bool isCommentLine = false;
+
 		std::deque<std::string> words = Helper::wordsInString(lines[i]);
 
-		if(!words.empty() && words[0].starts_with("//"))
+		if (!words.empty() && words[0].starts_with("//"))
+		{
 			lines[i] = "";
+			isCommentLine = true;
+		}
 
-		for(const auto& [macroName, macroVal] : macros)
+		std::regex ArrayPattern("^\\[\\d\\]$");
+
+		int j = 0;
+		bool changed = false;
+		for (auto word : words)
+		{
+			std::smatch matches;
+			if (std::regex_match(word, matches, ArrayPattern))
+			{
+				changed = true;
+				words[j - 1] = "*(" + words[j - 1];
+				words[j] = "+";
+				words[j] += word[1];
+				words[j] += ") ";
+			}
+			j++;
+		}
+		if (changed && !isCommentLine)
+		{
+			std::ostringstream oss;
+
+
+			for (size_t i = 0; i < words.size(); ++i)
+			{
+				if (i != 0) oss << " ";
+				oss << words[i];
+			}
+
+			lines[i] = oss.str();
+		}
+
+		for (const auto& [macroName, macroVal] in macros)
 			lines[i] = replaceMacro(lines[i], macroName, macroVal);
 
 		if(!words.empty() && words[0] == "#define")

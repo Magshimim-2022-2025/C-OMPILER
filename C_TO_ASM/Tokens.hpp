@@ -53,9 +53,10 @@ struct Token
 	VariableType additionalType = Void;
 	bool isReference = false;
 	bool isPointer = false;
-	bool isUnsigned = false;
+	bool isDataSectionPointer = false;
+	size_t offset = 0;
 
-	Token(std::string value, const size_t line, const TokenType type = Unknown, const VariableType additionalType = Void) : value(std::move(value)), line(line), type(type), additionalType(additionalType) {}
+	Token(std::string value, const size_t line, const TokenType type = Unknown, const VariableType additionalType = Void, bool isDataSP = false) : value(std::move(value)), line(line), type(type), additionalType(additionalType), isDataSectionPointer(isDataSP) {}
 	Token() = default;
 
 	/// <summary>
@@ -102,6 +103,10 @@ struct Token
 		this->line = token.line;
 		this->type = token.type;
 		this->additionalType = token.additionalType;
+		this->isReference = token.isReference;
+		this->isPointer = token.isPointer;
+		this->isDataSectionPointer = token.isDataSectionPointer;
+		this->offset = token.offset;
 	}
 
 	/// <summary>
@@ -138,13 +143,7 @@ class TokenTreeNode : public Token
 		explicit TokenTreeNode(const Token& token)
 			: parent(nullptr), i(0)
 		{
-			this->value = token.value;
-			this->line = token.line;
-			this->type = token.type;
-			this->additionalType = token.additionalType;
-			this->isReference = token.isReference;
-			this->isPointer = token.isPointer;
-			this->isUnsigned = token.isUnsigned;
+			this->setToken(token);
 		}
 
 		explicit TokenTreeNode(const TokenTreeNode* ttn, const bool withChildren = true)
@@ -155,8 +154,8 @@ class TokenTreeNode : public Token
 			this->additionalType = ttn->additionalType;
 			this->isReference = ttn->isReference;
 			this->isPointer = ttn->isPointer;
-			this->isUnsigned = ttn->isUnsigned;
-			this->parent = ttn->parent;
+			this->isDataSectionPointer = ttn->isDataSectionPointer;
+			this->offset = ttn->offset;
 			this->i = ttn->i;
 
 			if(withChildren)
