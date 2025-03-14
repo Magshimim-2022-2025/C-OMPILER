@@ -209,7 +209,7 @@ void Lexer::fixVariables()
 				token.value = currentFunction.name + "$" + token.value;
 
 			else
-				token.value = "$" + token.value;
+				token.value = currentFunction.name + "$" + token.value;
 		}
 	}
 }

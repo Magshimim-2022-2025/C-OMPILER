@@ -24,9 +24,9 @@ TokenTreeNode* parse();
 void optimize(TokenTreeNode* root);
 void generateCode(TokenTreeNode* root, const std::string& path);
 
-enum Stages { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
+enum Stages { Input, PreProcessor, Tokenizer, Lexer, Semantic, Parser, Optimizer, Synthesizer, Assembler, Linker };
 
-std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer };
+std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
 
 int main()
 {
@@ -34,26 +34,31 @@ int main()
 
 	std::string path = "./Tests/entry.c";
 
-	if(std::filesystem::current_path().string().ends_with("cmake-build-debug"))
+	if (std::filesystem::current_path().string().ends_with("cmake-build-debug"))
 		path = std::filesystem::current_path().parent_path().string() + R"(\Tests\entry.c)";
 
 	std::system("cls");
 	std::cout << std::filesystem::current_path().parent_path().string() << std::endl;
-	if(Helper::vectorFind(options, Input))
+	if (Helper::vectorFind(options, Input))
 		printOriginalFile(path);
 
 	const std::string& res = preprocess(path);
 	tokenize(res);
 	lexicalAnalyze();
 
-	if(semanticAnalyze())
+	if (Helper::vectorFind(options, Semantic) && semanticAnalyze())
 	{
 		TokenTreeNode* root = parse();
 		optimize(root);
 		generateCode(root, path);
 	}
 
-	getchar();
+	else if (!Helper::vectorFind(options, Semantic))
+	{
+		TokenTreeNode* root = parse();
+		optimize(root);
+		generateCode(root, path);
+	}
 }
 
 void printOriginalFile(const std::string& path)
