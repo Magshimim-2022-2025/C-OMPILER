@@ -1,6 +1,7 @@
 #include "CreateOutputFile.h"
 #include <iomanip>
-
+#include <cstring>
+#include <stdexcept>
 
 void CreateOutputFile(const std::string fileName, const std::map<std::string, std::vector<byte>>& sections, const std::map<std::string, CoffSymbol>& symbols, const std::vector<CoffRelocation>& relocs, std::vector<std::string> strings)
 {
@@ -53,7 +54,7 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 		bool isTextSection = (section.first == ".text"), isData = section.first == ".data" || section.first == ".rdata";
 		textSectionIndex =  isTextSection ? i : textSectionIndex;
 
-		char* str = new char[8];
+		char str[8] = {};
 
 		bool encounteredTerminator = false;
 		for(int i = 0; i < 8; i++)
@@ -245,6 +246,5 @@ void CreateOutputFile(const std::string fileName, const std::map<std::string, st
 
 	//outfile.write(reinterpret_cast<const char*>(output.data()), output.size());
 	outfile.close();
-
-#pragma endregion
 }
+#pragma endregion

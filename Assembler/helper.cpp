@@ -91,9 +91,9 @@ bool Helper::isRegister(std::string str)
     return Globals::registers.find(str) != Globals::registers.end();
 }
 
-int Helper::findIndexOfSymbol(std::string name, const std::map<std::string, CoffSymbol>& syms)
+uint Helper::findIndexOfSymbol(std::string name, const std::map<std::string, CoffSymbol>& syms)
 {
-    int i = 0;
+    uint i = 0;
 
     for(const std::pair<std::string, CoffSymbol> pair : syms)
     {
@@ -105,7 +105,7 @@ int Helper::findIndexOfSymbol(std::string name, const std::map<std::string, Coff
         i++;
     }
 
-    return -1;
+    throw std::runtime_error("Could not find the index of the symbol: " + name);
 }
 
 

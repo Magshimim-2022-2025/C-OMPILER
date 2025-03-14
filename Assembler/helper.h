@@ -82,5 +82,5 @@ class Helper
 
         static std::vector<double> numbersInString(std::string input);
 
-        static int findIndexOfSymbol(std::string name, const std::map<std::string, CoffSymbol>& syms);
+        static uint findIndexOfSymbol(std::string name, const std::map<std::string, CoffSymbol>& syms);
 };
