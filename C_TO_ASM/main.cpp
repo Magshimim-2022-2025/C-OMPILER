@@ -26,7 +26,7 @@ void generateCode(TokenTreeNode* root, const std::string& path);
 
 enum Stages { Input, PreProcessor, Tokenizer, Lexer, Semantic, Parser, Optimizer, Synthesizer, Assembler, Linker };
 
-std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Optimizer, Synthesizer, Assembler, Linker };
+std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Synthesizer, Assembler, Linker };
 
 int main()
 {
@@ -49,14 +49,20 @@ int main()
 	if (Helper::vectorFind(options, Semantic) && semanticAnalyze())
 	{
 		TokenTreeNode* root = parse();
-		optimize(root);
+
+		if (Helper::vectorFind(options, Optimizer))
+			optimize(root);
+
 		generateCode(root, path);
 	}
 
 	else if (!Helper::vectorFind(options, Semantic))
 	{
 		TokenTreeNode* root = parse();
-		optimize(root);
+
+		if (Helper::vectorFind(options, Optimizer))
+			optimize(root);
+
 		generateCode(root, path);
 	}
 }
