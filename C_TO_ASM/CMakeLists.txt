@@ -24,4 +24,6 @@ add_executable(C_TO_ASM
         Tokens.hpp
         Optimizer.cpp
         Optimizer.h
+        SemanticAnalyzer.cpp
+        SemanticAnalyzer.h
 )
