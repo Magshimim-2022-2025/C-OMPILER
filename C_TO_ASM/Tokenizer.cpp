@@ -69,7 +69,7 @@ std::string Tokenizer::getNextToken(const std::string& input, size_t& pos)
 void Tokenizer::getTokens(const std::string& input)
 {
 	size_t pos = 0;
-	size_t line = 0;
+	size_t line = 1;
 
 	std::deque<std::string> words = Helper::wordsInString(input);
 
