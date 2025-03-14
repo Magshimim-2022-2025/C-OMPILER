@@ -85,7 +85,7 @@ class BodiesHandler
 		/// A function which resets the current edited body a new body name.
 		/// </summary>
 		/// <param name="str">The new body name</param>
-		void setCurrentBody(const std::string& str) { this->bodies[this->names.at(this->lastBody())] = str; }
+		void setCurrentBody(const std::string& str) { this->bodies[this->names[this->lastBody()]] = str; }
 
 		/// <summary>
 		/// A function which checks if a body exists.

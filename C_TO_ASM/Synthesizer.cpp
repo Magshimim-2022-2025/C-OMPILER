@@ -8,7 +8,7 @@ size_t Synthesizer::offset = 0;
 size_t Synthesizer::bodyCount = 0;
 
 BodiesHandler Synthesizer::bodies;
-std::map<TokenType, std::function<TokenTreeNode*(TokenTreeNode*)>> Synthesizer::heatmap { { Assignment, [](TokenTreeNode* ttn) { return handleVariableAssignment(ttn); } }, { Function_Definition, [](TokenTreeNode* ttn) { return handleFunctionDefinition(ttn); } }, { Function_Call, [](TokenTreeNode* ttn) { return handleCall(ttn); } }, { Loop, [](TokenTreeNode* ttn) { return handleLoop(ttn); } }, { Term, [](TokenTreeNode* ttn) { return handleTermCondition(ttn); } }, { Close_Body, [](TokenTreeNode* ttn) { return handleCloseBody(ttn); } }, { Keyword, [](TokenTreeNode* ttn) { return handleKeyword(ttn); } } };
+std::map<TokenType, std::function<TokenTreeNode*(TokenTreeNode*)>> Synthesizer::heatmap { { Assignment, [](TokenTreeNode* ttn) { return handleVariableAssignment(ttn); } }, { Variable_Definition, [](TokenTreeNode* ttn) { return handleVariableDefinition(ttn); } }, { Function_Definition, [](TokenTreeNode* ttn) { return handleFunctionDefinition(ttn); } }, { Function_Call, [](TokenTreeNode* ttn) { return handleCall(ttn); } }, { Loop, [](TokenTreeNode* ttn) { return handleLoop(ttn); } }, { Term, [](TokenTreeNode* ttn) { return handleTermCondition(ttn); } }, { Close_Body, [](TokenTreeNode* ttn) { return handleCloseBody(ttn); } }, { Keyword, [](TokenTreeNode* ttn) { return handleKeyword(ttn); } } };
 
 std::string Synthesizer::synthesize(TokenTreeNode* root, const std::string& path)
 {
@@ -109,6 +109,12 @@ size_t Synthesizer::getCurrentFunctionOffset(const TokenTreeNode* ttn)
 		return functions.at(ttn->value).currentOffset;
 
 	throw std::runtime_error("The function does not exists!");
+}
+
+TokenTreeNode* Synthesizer::handleVariableDefinition(TokenTreeNode* ttn)
+{
+	std::string str = Parser::getCurrentFunction(ttn).name;
+	return ttn;
 }
 
 TokenTreeNode* Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
@@ -291,7 +297,7 @@ TokenTreeNode* Synthesizer::handleMath(TokenTreeNode* ttn)
 	if(ttn->children[1]->is("*", "/", "%"))
 		addToCurrentBody("\tCDQ\n");
 
-	addToCurrentBody("\t" + math.at(ttn->children[1]->value) + " EAX, EBX\n\t");
+	addToCurrentBody("\t" + math.at(ttn->children[1]->value) + " EAX, EBX\n\n");
 
 	if(ttn->children[1]->is(("%")))
 		addToCurrentBody("\tMOV EAX, EDX\n");
@@ -385,7 +391,7 @@ TokenTreeNode* Synthesizer::handleLoopWhile(TokenTreeNode* ttn)
 	bodies.pushLastBack(name + "_LOOP");
 
 	auto* term = new TokenTreeNode(ttn->children[0]);
-	ttn->addChild(term, static_cast<long long>(1));
+	ttn->addChild(term, static_cast<size_t>(1));
 	handleTermLoop(term, name + "_LOOP");
 
 	for(TokenTreeNode* child : ttn->children[1]->children)
@@ -450,7 +456,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	str += "\tCMP EAX, 0\n";
 	str += "\tJNZ " + name + "\n";
 
-	long long i = ttn->parent->i;
+	size_t i = ttn->parent->i;
 	if(i < ttn->parent->parent->children.size() && Helper::vectorFind({ "else if", "else" }, ttn->parent->parent->children[i + 1]->value))
 		str += "\tJMP " + name + "_ELSE\n\n";
 
@@ -466,7 +472,7 @@ TokenTreeNode* Synthesizer::handleTermCondition(TokenTreeNode* ttn)
 	for(TokenTreeNode* child : ttn->parent->children[1]->children)
 		generateOutput(child);
 
-	for(long long j = 0; j < ttn->parent->children[1]->children.size(); j++)
+	for(size_t j = 0; j < ttn->parent->children[1]->children.size(); j++)
 		ttn->parent->children[1]->removeAndDelete(j);
 
 	i = ttn->parent->i;

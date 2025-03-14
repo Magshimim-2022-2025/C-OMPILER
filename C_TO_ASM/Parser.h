@@ -33,13 +33,15 @@ class Parser
 		/// <returns></returns>
 		static size_t generateAST(size_t from = 0, size_t to = tokens.size());
 
+	public:
 		/// <summary>
-		/// A function which returns the parent function's name to the given token.
+		/// A function which returns the parent function's name and rtype to the given token.
 		/// </summary>
 		/// <param name="tempParent">The token to look for the parent function</param>
-		/// <returns>The parent function's name</returns>
-		static std::string getCurrentFunction(TokenTreeNode* tempParent = currentParent);
+		/// <returns>The parent function's name and rtype</returns>
+		static FunctionHeader getCurrentFunction(TokenTreeNode* tempParent = currentParent);
 
+	private:
 		/// <summary>
 		/// A function which returns whether a given function has a given variable.
 		/// </summary>
@@ -85,6 +87,7 @@ class Parser
 		/// <param name="additionalType">The variable's type</param>
 		static void currentFunctionSetVariableType(const std::string& varName, VariableType additionalType);
 
+	public:
 		/// <summary>
 		/// A function which removes a given variable from a given function.
 		/// </summary>
@@ -98,6 +101,7 @@ class Parser
 		/// <param name="varName">The variable's name</param>
 		static void currentFunctionRemoveVariable(const std::string& varName);
 
+	public:
 		/// <summary>
 		/// A function which handles Parentheses within the tokens list.
 		/// </summary>
@@ -184,7 +188,7 @@ class Parser
 		static void handleCondition(size_t& i);
 
 		/// <summary>
-		/// A function which returns the index of the next ternrary dividor :.
+		/// A function which returns the index of the next ternary dividor :.
 		/// </summary>
 		/// <param name="i">The start index</param>
 		/// <returns>The index of the next ternary dividor</returns>

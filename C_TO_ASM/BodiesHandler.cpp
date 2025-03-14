@@ -10,7 +10,7 @@ std::string& BodiesHandler::operator[](const std::string& name)
 	if(this->names.at(name) >= this->bodies.size())
 		this->bodies.push_back(name + ":\n");
 
-	return this->bodies[this->names.at(name)];
+	return this->bodies.at(this->names.at(name));
 }
 
 void BodiesHandler::addToBody(const std::string& name, const std::string& str)
@@ -21,7 +21,7 @@ void BodiesHandler::addToBody(const std::string& name, const std::string& str)
 	if(this->names.at(name) >= this->bodies.size())
 		this->bodies.push_back(name + ":\n");
 
-	this->bodies[this->names.at(name)] += str;
+	this->bodies[this->names[name]] += str;
 }
 
 void BodiesHandler::setBody(const std::string& name, const std::string& str)
@@ -32,7 +32,7 @@ void BodiesHandler::setBody(const std::string& name, const std::string& str)
 	if(this->names.at(name) >= this->bodies.size())
 		this->bodies.push_back(name + ":\n");
 
-	this->bodies[this->names.at(name)] = str;
+	this->bodies[this->names[name]] = str;
 }
 
 bool BodiesHandler::hasCurrentBody() const

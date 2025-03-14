@@ -94,10 +94,10 @@ void ErrorFinderParser::findOperatorErrors(const TokenTreeNode* tempParent)
 
 	else if(tempParent->children[0]->is(Variable))
 	{
-		if(!Parser::currentFunctionHasVariable(tempParent->children[0]->value))
+		/*if(!Parser::currentFunctionHasVariable(tempParent->children[0]->value))
 			if(!Helper::vectorFind(errors, "Line " + std::to_string(tempParent->children[0]->line) + ": Couldn't find variable or function named: " + tempParent->children[0]->value))
-				errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Couldn't find variable or function named: " + tempParent->children[0]->value);
+				errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Couldn't find variable or function named: " + tempParent->children[0]->value);*/
 	}
 	else if(!Helper::vectorFind({ Char, Int, Double, Float, Void, Struct, String }, tempParent->children[0]->additionalType))
-		errors.push_back("Line " + std::to_string(tempParent->children[0]->line) + ": Assignment or mathematical functions must start with a value or a variable!");
+		errors.emplace_back(tempParent->children[0]->line, "Assignment or mathematical functions must start with a value or a variable!");
 }

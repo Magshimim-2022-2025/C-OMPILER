@@ -84,6 +84,13 @@ class Synthesizer
 		static size_t getCurrentFunctionOffset(const TokenTreeNode* ttn);
 
 		/// <summary>
+		/// A function which handles Variables Definitions within the AST.
+		/// </summary>
+		/// <param name="ttn"></param>
+		/// <returns></returns>
+		static TokenTreeNode* handleVariableDefinition(TokenTreeNode* ttn);
+
+		/// <summary>
 		/// A function which handles Function Definitions within the AST.
 		/// </summary>
 		/// <param name="ttn">The current parent</param>
