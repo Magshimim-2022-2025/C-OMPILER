@@ -7,8 +7,7 @@
 class BodiesHandler
 {
 	private:
-		std::map<std::string, size_t> names;
-		std::deque<std::string> bodies;
+		std::map<std::string, std::string> bodies;
 
 		std::deque<std::string> lastBodies;
 
@@ -31,7 +30,7 @@ class BodiesHandler
 		/// A function which returns the content of the last edited body.
 		/// </summary>
 		/// <returns>The content of the last edited body</returns>
-		[[nodiscard]] const std::string& lastBodyContent() const { return this->bodies.at(this->names.at(this->lastBody())); }
+		[[nodiscard]] const std::string& lastBodyContent() const { return this->bodies.at(this->lastBody()); }
 
 		/// <summary>
 		/// A function which adds a body name to the back of the edited bodies list.
@@ -85,14 +84,14 @@ class BodiesHandler
 		/// A function which resets the current edited body a new body name.
 		/// </summary>
 		/// <param name="str">The new body name</param>
-		void setCurrentBody(const std::string& str) { this->bodies[this->names[this->lastBody()]] = str; }
+		void setCurrentBody(const std::string& str) { this->bodies[this->lastBody()] = str; }
 
 		/// <summary>
 		/// A function which checks if a body exists.
 		/// </summary>
 		/// <param name="name">The body name</param>
 		/// <returns>Whether the given body exists</returns>
-		[[nodiscard]] bool hasBody(const std::string& name) const { return this->names.contains(name); }
+		[[nodiscard]] bool hasBody(const std::string& name) const { return this->bodies.contains(name); }
 
 		/// <summary>
 		/// A function which returns if the current edited body exists in the bodies list.

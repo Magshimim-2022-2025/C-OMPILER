@@ -4,6 +4,8 @@ void Lexer::lexicalAnalyze()
 {
 	for(size_t i = 0; i < tokens.size(); i++)
 	{
+		std::system("cls");
+		Helper::vectorPrint(tokens);
 		tokens[i].type = getTokenType(tokens[i]);
 
 		if (tokens[i].value == "*" && tokens[i - 1].type == Type)
@@ -69,14 +71,12 @@ void Lexer::lexicalAnalyze()
 			if (j < 0)
 				throw std::runtime_error("ERROR!!!!");
 
-			const std::string varname = funcName + "$" + tokens[i - 2].value + "DATA";
-			tokens[i] = Token(varname, tokens[i].line);
-			getTokenType(tokens[i]);
-			tokens[i].type = Value;
-			tokens[i].additionalType = String;
+			const std::string varname = funcName + "$" + tokens[i - 2].value;
+			tokens.erase(tokens.begin() + i - 1, tokens.begin() + i + 1);
 
 			dataSection.insert(std::pair{ varname, values });
 			tokens[i - 2].isDataSectionPointer = true;
+			i -= 2;
 		}
 
 
@@ -142,6 +142,13 @@ void Lexer::handleValues(const size_t i)
 
 	else if(isFloat(tokens[i].value))
 		tokens[i].additionalType = Float;
+
+	if (tokens[i].value == "'")
+	{
+		tokens[i + 1].additionalType = Char;
+		tokens.erase(tokens.begin() + i);
+		tokens.erase(tokens.begin() + i + 1);
+	}
 }
 
 void Lexer::handleIncDec(size_t i)
@@ -178,38 +185,49 @@ void Lexer::fixVariables()
 			tokens[i].type = Function_Call;
 	}
 
-	FunctionHeader currentFunction;
-	long long bodies = 0;
+	long long j = 0;
 
-	for(auto& token : tokens)
+	for (long long i = 0; i < tokens.size(); i++)
 	{
-		if(token.is(Open_Body))
-			bodies++;
-
-		if(token.is(Close_Body))
+		if (tokens[i].is(Variable_Definition))
 		{
-			bodies--;
+			for (j = i; j >= 0; j--)
+			{
+				if (tokens[j].is(Function_Definition))
+				{
+					tokens[i].value = tokens[j].value + "$" + tokens[i].value;
+					break;
+				}
+			}
 
-			if(bodies == 0)
-				currentFunction = FunctionHeader("", UnknownType);
+			if (j < 0)
+				tokens[i].value = "$" + tokens[i].value;
 		}
 
-		if(token.is(Function_Definition))
-			currentFunction = FunctionHeader(token.value, token.additionalType);
+		if (tokens[i].is(Variable))
+		{		
+			for (j = i; j >= 0; j--)
+			{
+				if (tokens[j].is(Function_Definition))
+				{
+					tokens[i].value = "$" + tokens[i].value;
+					break;
+				}
 
-		if(token.is(Variable_Definition))
-		{
-			functions[currentFunction.name].variables[currentFunction.name + "$" + token.value] = VariableInfo(0, token.additionalType);
-			token.value = currentFunction.name + "$" + token.value;
-		}
+				if (tokens[j].is(Variable_Definition))
+				{
+					std::string realName = tokens[j].value.find('$') != std::string::npos ? tokens[j].value.substr(tokens[j].value.find('$') + 1) : "";
 
-		if(token.is(Variable))
-		{
-			if(functions[currentFunction.name].variables.contains(token.value))
-				token.value = currentFunction.name + "$" + token.value;
+					if (tokens[i].is(realName))
+					{
+						tokens[i].value = tokens[j].value;
+						break;
+					}
+				}
+			}
 
-			else
-				token.value = currentFunction.name + "$" + token.value;
+			if (j < 0)
+				tokens[i].value = "$" + tokens[i].value;
 		}
 	}
 }
