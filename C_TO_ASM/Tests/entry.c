@@ -1,5 +1,5 @@
 int main() {
-    int* b = {1, 2, 3};
-    *(b + 4) = 5;
+    int a = 1;
+    a *= 2;
     return 0;
 }   

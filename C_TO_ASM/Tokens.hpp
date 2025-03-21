@@ -16,6 +16,9 @@ static const std::deque<std::string> comparisonOperators = { "==", "!=", "<", ">
 static const std::deque<std::string> logicalOperators = { "&&", "||", "!" };
 static const std::deque<std::string> bitwiseOperators = { "&", "|", "^", "~", "<<", ">>" };
 static const std::deque<std::string> assignmentOperators = { "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=" };
+static const std::deque<std::string> registers1Byte = { "al", "ah", "bl", "bh", "cl", "ch", "dl", "dh" };
+static const std::deque<std::string> registers4Byte = { "eax", "ebx", "ecx", "edx", "esi", "edi", "ebp", "esp" };
+
 #pragma endregion
 
 enum TokenType

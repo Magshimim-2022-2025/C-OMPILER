@@ -177,7 +177,7 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 
 	std::string str;
 
-	if (ttn->children[0]->is(Variable_Definition) && ttn->children[1]->is(Value) && ttn->children[0]->value.starts_with("$"))
+	if (ttn->children[0]->is(Variable_Definition) && ttn->children[1]->is(Value) && (ttn->children[0]->value.starts_with("$") || ttn->children[0]->is(Char)))
 	{
 		Token tn = *ttn->children[1];
 		dataSection[ttn->children[0]->value].push_back(tn);
@@ -187,7 +187,7 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 
 	else if(!ttn->children[0]->isReference && dataSection.contains(ttn->children[0]->value))
 	{
-		str += "\tmov " + asmPtr.at(ttn->additionalType) + " [" + ttn->children[0]->value + "], " + getTokenAsm(ttn->children[1]) + "\n";
+0		str += "\tmov " + asmPtr.at(ttn->children[0]->additionalType) + " [" + ttn->children[0]->value + "], " + getTokenAsm(ttn->children[1]) + "\n";
 		addToCurrentBody(str);
 	}
 
@@ -308,19 +308,29 @@ TokenTreeNode* Synthesizer::handleMath(TokenTreeNode* ttn)
 		return ttn;
 	}
 
-	std::string str = "\tmov eax, " + getTokenAsm(ttn->children[1]->children[0]) += "\n";
-	str += "\tmov ebx, " + getTokenAsm(ttn->children[1]->children[1]) += "\n";
+	std::string ax = "eax", bx = "ebx", cx = "ecx", dx = "edx";
+
+	if (ttn->children[0]->is(Char))
+	{
+		ax = "al";
+		bx = "bl";
+		cx = "cl";
+		dx = "dl";
+	}
+	
+	std::string str = "\tmov " + ax + ", " + getTokenAsm(ttn->children[1]->children[0]) += "\n";
+	str += "\tmov " + bx + ", " + getTokenAsm(ttn->children[1]->children[1]) += "\n";
 	addToCurrentBody(str);
 
 	if(ttn->children[1]->is("*", "/", "%"))
 		addToCurrentBody("\tcdq\n");
 
-	addToCurrentBody("\t" + math.at(ttn->children[1]->value) + " eax, ebx\n\n");
+	addToCurrentBody("\t" + math.at(ttn->children[1]->value) + " " + ax + ", " + bx + "\n\n");
 
 	if(ttn->children[1]->is(("%")))
-		addToCurrentBody("\tmov eax, edx\n");
+		addToCurrentBody("\tmov " + ax + ", " + dx + "\n");
 
-	str = "\tmov " + getTokenAsm(ttn->children[0]) += ", eax\n\n";
+	str = "\tmov " + getTokenAsm(ttn->children[0]) += ", " + ax + "\n\n";
 	ttn->parent->removeAndDelete(ttn->i);
 	addToCurrentBody(str);
 

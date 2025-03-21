@@ -4,9 +4,17 @@ void Lexer::lexicalAnalyze()
 {
 	for(size_t i = 0; i < tokens.size(); i++)
 	{
-		std::system("cls");
-		Helper::vectorPrint(tokens);
 		tokens[i].type = getTokenType(tokens[i]);
+
+
+		if (tokens[i].value == "'")
+		{
+			tokens[i + 1].additionalType = Char;
+			tokens[i + 1].type = Value;
+			tokens[i + 1].value = "'" + tokens[i + 1].value + "'";
+			tokens.erase(tokens.begin() + i);
+			tokens.erase(tokens.begin() + i + 1);
+		}
 
 		if (tokens[i].value == "*" && tokens[i - 1].type == Type)
 		{
@@ -115,7 +123,7 @@ TokenType Lexer::getTokenType(const Token& token)
 	if(stringTokenType.contains(token.value))
 		return stringTokenType[token.value];
 
-	if(Helper::stringContains(token.value, '"') || isInt(token.value) || isFloat(token.value))
+	if(token.is(Value) || Helper::stringContains(token.value, '"') || isInt(token.value) || isFloat(token.value))
 		return Value;
 
 	if(isIdentifier(token))
@@ -134,6 +142,9 @@ bool Lexer::isIdentifier(const Token& token)
 
 void Lexer::handleValues(const size_t i)
 {
+	if (!tokens[i].is(UnknownType))
+		return;
+
 	if(Helper::stringContains(tokens[i].value, '"'))
 		tokens[i].additionalType = String;
 
@@ -142,13 +153,6 @@ void Lexer::handleValues(const size_t i)
 
 	else if(isFloat(tokens[i].value))
 		tokens[i].additionalType = Float;
-
-	if (tokens[i].value == "'")
-	{
-		tokens[i + 1].additionalType = Char;
-		tokens.erase(tokens.begin() + i);
-		tokens.erase(tokens.begin() + i + 1);
-	}
 }
 
 void Lexer::handleIncDec(size_t i)
