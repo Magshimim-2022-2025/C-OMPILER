@@ -187,7 +187,7 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 
 	else if(!ttn->children[0]->isReference && dataSection.contains(ttn->children[0]->value))
 	{
-0		str += "\tmov " + asmPtr.at(ttn->children[0]->additionalType) + " [" + ttn->children[0]->value + "], " + getTokenAsm(ttn->children[1]) + "\n";
+		str += "\tmov " + asmPtr.at(ttn->children[0]->additionalType) + " [" + ttn->children[0]->value + "], " + getTokenAsm(ttn->children[1]) + "\n";
 		addToCurrentBody(str);
 	}
 

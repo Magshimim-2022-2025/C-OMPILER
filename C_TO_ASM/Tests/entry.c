@@ -1,5 +1,5 @@
 int main() {
-    int a = 1;
-    a *= 2;
+    char a = '2';
+    a *= 'd';
     return 0;
 }   
