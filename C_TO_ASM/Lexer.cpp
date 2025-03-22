@@ -37,16 +37,29 @@ void Lexer::lexicalAnalyze()
 		}
 		else if(tokens[i].value == "*" && tokens[i+1].value == "(" && getTokenType(tokens[i + 2]) == Variable)
 		{
-			int offset = std::stoi(tokens[i + 4].value);
+			std::string offset = "";
+
+			std::string currToken = tokens[i + 4].value;
+
+			int o = 5;
+			while(currToken != ")")
+			{
+				offset += currToken;
+				currToken = tokens[i + o++].value;
+			}
+
 
 			tokens[i + 2].isReference = true;
 			tokens[i + 2].offset = offset;
 
-			tokens.erase(tokens.begin() + i + 5);
-			tokens.erase(tokens.begin() + i + 4);
-			tokens.erase(tokens.begin() + i + 3);
-			tokens.erase(tokens.begin() + i + 1);
-			tokens.erase(tokens.begin() + i);
+			for(o; o > 0; o--)
+			{
+				if(o != 2)
+				{
+					tokens.erase(tokens.begin() + i + o);
+				}
+			}
+
 		}
 
 

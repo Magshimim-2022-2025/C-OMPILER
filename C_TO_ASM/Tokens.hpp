@@ -57,7 +57,7 @@ struct Token
 	bool isReference = false;
 	bool isPointer = false;
 	bool isDataSectionPointer = false;
-	size_t offset = 0;
+	std::string offset = "0";
 
 	Token(std::string value, const size_t line, const TokenType type = Unknown, const VariableType additionalType = Void, bool isDataSP = false) : value(std::move(value)), line(line), type(type), additionalType(additionalType), isDataSectionPointer(isDataSP) {}
 	Token() = default;

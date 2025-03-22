@@ -243,10 +243,10 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 			}
 			else
 			{
-				if(ttn->children[0]->offset != 0)
+				if(ttn->children[0]->offset != "0")
 				{
 					str += "\tmov esi, " + ttn->children[0]->value + "\n";
-					str += "\tADD esi, " +  std::to_string(ttn->children[0]->offset) + "\n";
+					str += "\tADD esi, " +  ttn->children[0]->offset + "\n";
 					str += "\tmov dword ptr [esi], " + getTokenAsm(ttn->children[1]) + "\n\n";
 
 				}
