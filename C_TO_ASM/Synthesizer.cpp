@@ -3,6 +3,7 @@
 
 #include <fstream>
 #include <ranges>
+#include <algorithm>
 
 size_t Synthesizer::offset = 0;
 size_t Synthesizer::bodyCount = 0;
@@ -21,7 +22,7 @@ std::string Synthesizer::synthesize(TokenTreeNode* root, const std::string& path
 
 	output += bodies.str();
 
-
+	std::replace(output.begin(), output.end(), '$', '_');
 	return output;
 }
 

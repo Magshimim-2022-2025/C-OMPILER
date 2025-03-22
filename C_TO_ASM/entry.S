@@ -2,7 +2,7 @@
 
 
 section .data
-	main$return dd 0 
+	main_return dd 0 
 
 .text
 	 .global 	_main
