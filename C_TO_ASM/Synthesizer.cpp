@@ -174,7 +174,13 @@ TokenTreeNode* Synthesizer::handleCall(TokenTreeNode* ttn)
 		addToCurrentBody(str + "\n");
 	}
 
-	str = "\tcall _" + ttn->value + "\n\n";
+	size_t offset = 0;
+	for (const auto& arg : arguments)
+		offset += variableTypeSize[arg->additionalType];
+
+	str = "\tcall _" + ttn->value + "\n";
+	str += "\tadd esp, " + std::to_string(offset) + "\n\n";
+
 	addToCurrentBody(str);
 
 	return ttn;

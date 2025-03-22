@@ -35,6 +35,7 @@ _main:
 	push 1
 	push 2
 	call _add
+	add esp, 8
 
 	mov eax, dword ptr[add_return]
 	mov dword ptr [esp + 8], eax
