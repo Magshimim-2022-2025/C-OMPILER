@@ -142,7 +142,11 @@ TokenTreeNode* Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
 
 TokenTreeNode* Synthesizer::handleCall(TokenTreeNode* ttn)
 {
-	const std::deque<TokenTreeNode*> arguments = functions.at(ttn->value).start->children[0]->children;
+	std::deque<TokenTreeNode*> arguments = {};
+
+	if (functions.at(ttn->value).start != nullptr && !functions.at(ttn->value).start->children.empty())
+		arguments = functions.at(ttn->value).start->children[0]->children;
+
 	std::deque<std::string> varNames;
 
 	for(const TokenTreeNode* argument : arguments)
