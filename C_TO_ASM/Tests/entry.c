@@ -1,5 +1,5 @@
 int main()
 {
-    printf("%d hello world, 123", 1);
+    int* a = {1, 2, 3};
     return 0;
 }   

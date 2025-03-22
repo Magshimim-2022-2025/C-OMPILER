@@ -31,9 +31,9 @@ std::string Synthesizer::createDataSection()
 	std::string output = "";
 	if (dataSection.size() > 0)
 	{
-		std::map<VariableType, std::string> dataType = { { Int, "dd" }, { Float, "dd" }, { Double, "dq" }, { Char, "db" }, { Short, "dw" }, { Long, "dd" }, { LongLong, "dq" }, { LongDouble, "dq" } };
+		std::map<VariableType, std::string> dataType = { { Int, ".long" }, { Float, ".long" }, { Double, ".quad" }, { Char, ".byte" }, { Short, ".short" }, { Long, ".long" }, { LongLong, ".quad" }, { LongDouble, ".quad" } };
 
-		output += "section .data\n";
+		output += ".section .data\n";
 		for (const auto& var : dataSection)
 		{
 			VariableType additionalType = UnknownType;
@@ -42,11 +42,13 @@ std::string Synthesizer::createDataSection()
 				if (function.variables.contains(var.first))
 					additionalType = function.variables.at(var.first).additionalType;
 
-			output += "\t" + var.first + " " + dataType[additionalType] + " ";
+			output += "\t" + var.first + ": " + dataType[additionalType] + " ";
 
 			for (const auto& data : var.second)
-				output += data.value + " ";
+				output += data.value + ", ";
 
+			output.pop_back();
+			output.pop_back();
 			output += "\n";
 		}
 	}

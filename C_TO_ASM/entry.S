@@ -1,8 +1,9 @@
 .intel_syntax
 
 
-section .data
-	main_return dd 0 
+.section .data
+	main_a: .long 1, 2, 3
+	main_return: .long 0
 
 .text
 	 .global 	_main
@@ -10,11 +11,7 @@ section .data
 _main:
 	push ebp
 	mov ebp, esp
-	sub esp, 0
-
-	push "%d hello world, 123"
-	push 1
-	call _printf
+	sub esp, 4
 
 	mov eax, 0
 	mov esp, ebp
