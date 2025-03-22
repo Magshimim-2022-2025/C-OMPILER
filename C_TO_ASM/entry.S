@@ -2,18 +2,52 @@
 
 
 .section .data
-	main_a: .long 1, 2, 3
+	add_return: .long 0
 	main_return: .long 0
 
 .text
+	 .global 	_add
+	.def	_add;	.scl	2;	.type	32;	.endef
+_add:
+	push ebp
+	mov ebp, esp
+	sub esp, 12
+
+	mov eax, dword ptr [esp + 4]
+	mov ebx, dword ptr [esp + 8]
+	ADD eax, ebx
+
+	mov dword ptr [esp + 12], eax
+
+	mov [add_return], dword ptr [esp + 12]
+	mov esp, ebp
+	pop ebp
+	ret
+
+
 	 .global 	_main
 	.def	_main;	.scl	2;	.type	32;	.endef
 _main:
 	push ebp
 	mov ebp, esp
-	sub esp, 4
+	sub esp, 8
 
-	mov eax, 0
+	push 1
+	push 2
+	call _add
+
+	mov eax, dword ptr[add_return]
+	mov dword ptr [esp + 8], eax
+
+	mov eax, dword ptr [esp + 8]
+	mov dword ptr [esp + 4], eax
+
+	mov [main_return], dword ptr [esp + 4]
+	mov esp, ebp
+	pop ebp
+	ret
+
+	mov [main_return], 0
 	mov esp, ebp
 	pop ebp
 	ret

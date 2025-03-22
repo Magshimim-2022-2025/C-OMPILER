@@ -102,7 +102,7 @@ std::string Synthesizer::getTokenAsm(const TokenTreeNode* ttn)
 			if (dataSection.contains(ttn->value))
 				return "[" + ttn->value + "]";
 
-			return asmPtr.at(ttn->additionalType) + " [ebp - " + getVariableOffsetStr(ttn->value) + "]";
+			return asmPtr.at(ttn->additionalType) + " [esp + " + getVariableOffsetStr(ttn->value) + "]";
 
 		case FunctionDefinition: return "_" + ttn->value.substr(ttn->value.find(' ') + 1);
 
@@ -169,7 +169,7 @@ TokenTreeNode* Synthesizer::handleCall(TokenTreeNode* ttn)
 			str += child->value;
 
 		else if(child->is(FunctionCall))
-			str += asmPtr.at(functions.at(child->value).rType) + " [ebp - " + getVariableOffsetStr(varNames[child->i]) + "]";
+			str += asmPtr.at(functions.at(child->value).rType) + " [esp + " + getVariableOffsetStr(varNames[child->i]) + "]";
 
 		addToCurrentBody(str + "\n");
 	}
@@ -388,7 +388,7 @@ TokenTreeNode* Synthesizer::handleKeyword(TokenTreeNode* ttn)
 {
 	if(ttn->is("return"))
 	{
-		std::string res = "\tmov eax, " + getTokenAsm(ttn->children[0]) + "\n";
+		std::string res = "\tmov [" + Parser::getCurrentFunction(ttn).name + "_return], " + getTokenAsm(ttn->children[0]) + "\n";
 		res += "\tmov esp, ebp\n\tpop ebp\n\tret\n\n";
 		addToCurrentBody(res);
 	}

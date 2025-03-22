@@ -87,12 +87,12 @@ void Parser::setVariableType(const std::string& funcName, const std::string& var
 	size_t offset = -1;
 
 	if (!existed && funcName != "" && !varName.ends_with("$return"))
-		offset = functions[funcName].currentOffset;
+		offset = functions[funcName].currentOffset + variableTypeSize.at(additionalType);
 
 	functions[funcName].variables[varName] = VariableInfo(offset, additionalType);
 
 	if(!existed && funcName != "" && !varName.ends_with("$return"))
-		functions[funcName].currentOffset += variableTypeSize.at(additionalType);
+		functions[funcName].currentOffset = offset;
 }
 
 void Parser::currentFunctionSetVariableType(const std::string& varName, VariableType additionalType)
@@ -385,15 +385,20 @@ void Parser::handleReturn(size_t& i)
 		TokenTreeNode* lastParent = currentParent;
 		VariableType additionalType = UnknownType;
 
-		for(size_t k = i + 1; k < j; k++)
-			if(tokens[k].is(Value, Variable, VariableDefinition, FunctionCall))
+		for (size_t k = i + 1; k < j; k++)
+		{
+			if (tokens[k].is(Value, Variable, VariableDefinition, FunctionCall))
+			{
 				additionalType = tokens[k].additionalType;
+				break;
+			}
+		}
 
 		const std::string name = getCurrentFunction().name + "$$temp" + std::to_string(tempVars++);
 		currentFunctionSetVariableType(name, additionalType);
 
 		auto* assignment = new TokenTreeNode(Token("=", tokens[i].line, Assignment));
-		assignment->addChild(new TokenTreeNode(Token(name, tokens[i].line, VariableDefinition)));
+		assignment->addChild(new TokenTreeNode(Token(name, tokens[i].line, VariableDefinition, additionalType)));
 		currentParent->addChild(assignment);
 		currentParent = assignment;
 
