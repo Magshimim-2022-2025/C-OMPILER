@@ -28,11 +28,13 @@ enum Stages { Input, PreProcessor, Tokenizer, Lexer, Semantic, Parser, Optimizer
 
 std::deque<Stages> options = { Input, PreProcessor, Tokenizer, Lexer, Parser, Synthesizer, Assembler, Linker };
 
-int main()
+int main(int argc, char* argv[])
 {
 	functions[""] = FunctionInfo();
-
 	std::string path = "./Tests/entry.c";
+
+	if (argc != 1)
+		path = std::string(argv[1]);
 
 	std::cout << (1 && 2) << std::endl;
 	if (std::filesystem::current_path().string().ends_with("cmake-build-debug"))
@@ -169,7 +171,9 @@ void optimize(TokenTreeNode* root)
 
 void generateCode(TokenTreeNode* root, const std::string& path)
 {
-	std::string output = Synthesizer::synthesize(root, std::filesystem::path(path).parent_path().string() + "\\output.S");
+	int nameStart = path.find_last_of('/');
+	std::string filename = "./" + path.substr(nameStart + 1, path.find_last_of(".") - nameStart - 1) + ".S";
+	std::string output = Synthesizer::synthesize(root, filename);
 
 	if(Helper::vectorFind(options, Synthesizer))
 	{
@@ -181,4 +185,10 @@ void generateCode(TokenTreeNode* root, const std::string& path)
 
 		std::cout << std::endl << output << std::endl;
 	}
+
+	std::ofstream myFile(filename);
+	myFile << output;
+	myFile.close();
+	
+	std::cout << "wrote output to " << filename << std::endl;
 }
