@@ -13,7 +13,10 @@ int main()
 {
     int* arr = {2, 3, 4};
 
-    int i = 0;
-
-    *(arr + i) = 12;
+    for (int i = 0; i < 3; i++)
+    {
+        *(arr + 1) -= add(1, 2);
+    }
+    
+    return 0;
 }   

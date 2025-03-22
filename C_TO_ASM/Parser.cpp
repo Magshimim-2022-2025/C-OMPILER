@@ -331,7 +331,7 @@ void Parser::handleCall(size_t& i)
 	if(!tokens[i].is(FunctionCall))
 		throw std::runtime_error("Cannot handle call without a call!");
 
-	auto* child = new TokenTreeNode(Token(tokens[i].value, tokens[i].line, FunctionCall));
+	auto* child = new TokenTreeNode(tokens[i]);
 	currentParent->addChild(child);
 	currentParent = child;
 
@@ -943,7 +943,7 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 
 		parent->addChild(new TokenTreeNode(tempParent), before);
 
-		Token tn = Token(tempParent->children[0]->value, tempParent->line, Variable, tempParent->additionalType);
+		Token tn(tempParent->children[0]->value, tempParent->line, Variable, tempParent->additionalType);
 
 		tempParent->parent->addChild(new TokenTreeNode(tn), tempParent->i);
 		tempParent->parent->removeAndDelete(tempParent->i);
@@ -975,5 +975,35 @@ void Parser::correctOneChildCondition(TokenTreeNode* tempParent)
 
 void Parser::correctFunctionCallUsage(TokenTreeNode* tempParent)
 {
+	if (tempParent == nullptr)
+		return;
 
+	for (TokenTreeNode* child : tempParent->children)
+		correctFunctionCallUsage(child);
+
+	if (tempParent->is(FunctionCall) && !tempParent->is(Void) && !tempParent->parent->is(OpenBody))
+	{
+		TokenTreeNode* temp = new TokenTreeNode(Token("=", tempParent->line, Assignment));
+		temp->addChild(new TokenTreeNode(Token(getCurrentFunction(tempParent).name + "$$temp" + std::to_string(tempVars++), tempParent->line, VariableDefinition, tempParent->additionalType)));
+		temp->addChild(new TokenTreeNode(tempParent));
+
+		Token tn(temp->children[0]->value, tempParent->line, Variable, tempParent->additionalType);
+		setVariableType(getCurrentFunction(temp).name, tn.value, tn.additionalType);
+		tempParent->parent->addChild(new TokenTreeNode(tn), tempParent->i);
+
+		TokenTreeNode* parent = tempParent->parent;
+		size_t before = tempParent->i;
+
+		while (!parent->is(OpenBody, Innitializer, Term, TermAssignment, Action))
+		{
+			if (parent->parent == nullptr)
+				throw std::runtime_error("Could not fix assignment!");
+
+			before = parent->i;
+			parent = parent->parent;
+		}
+
+		parent->addChild(temp, before);
+		tempParent->parent->removeAndDelete(tempParent->i);
+	}
 }
