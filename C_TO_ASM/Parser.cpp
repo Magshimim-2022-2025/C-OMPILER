@@ -2,6 +2,8 @@
 #include "Lexer.h"
 
 size_t Parser::tempVars = 0;
+size_t Parser::varCounter = 0;
+size_t Parser::funcCounter = 0;
 
 TokenTreeNode* Parser::root = new TokenTreeNode(Token("root", 0));
 TokenTreeNode* Parser::currentParent = root;
@@ -82,9 +84,14 @@ VariableType Parser::currentFunctionGetVariableType(const std::string& varName) 
 void Parser::setVariableType(const std::string& funcName, const std::string& varName, VariableType additionalType)
 {
 	const bool existed = functions[funcName].variables.contains(varName);
-	functions[funcName].variables[varName] = VariableInfo(functions[funcName].currentOffset, additionalType);
+	size_t offset = -1;
 
-	if(!existed && funcName != "")
+	if (!existed && funcName != "" && !varName.ends_with("$return"))
+		offset = functions[funcName].currentOffset;
+
+	functions[funcName].variables[varName] = VariableInfo(offset, additionalType);
+
+	if(!existed && funcName != "" && !varName.ends_with("$return"))
 		functions[funcName].currentOffset += variableTypeSize.at(additionalType);
 }
 
@@ -222,7 +229,11 @@ void Parser::handleFunctionDefinition(size_t& i)
 	currentParent->addChild(child);
 
 	functions[tokens[i].value].start = child;
-	functions[""].variables[tokens[i].value + "$return"] = VariableInfo(variableTypeSize[tokens[i].additionalType], tokens[i].additionalType);
+	functions[tokens[i].value].returnVar = tokens[i].value + "$return";
+	functions[tokens[i].value].variables[tokens[i].value + "$return"] = VariableInfo(-1, tokens[i].additionalType);
+
+	std::string data = tokens[i].is(Char) ? "'0'" : "0";
+	dataSection[tokens[i].value + "$return"] = { Token(data, tokens[i].line, Value, tokens[i].additionalType) };
 
 	currentParent = child;
 
@@ -822,6 +833,7 @@ void Parser::finalCorrections()
 	correctOperands(root);
 	correctAssignment(root);
 	correctFunctionCallUsage(root);
+	//fixNames();
 }
 
 void Parser::correctParentheses(TokenTreeNode* tempParent)
@@ -988,7 +1000,6 @@ void Parser::correctFunctionCallUsage(TokenTreeNode* tempParent)
 		temp->addChild(new TokenTreeNode(tempParent));
 
 		Token tn(temp->children[0]->value, tempParent->line, Variable, tempParent->additionalType);
-		setVariableType(getCurrentFunction(temp).name, tn.value, tn.additionalType);
 		tempParent->parent->addChild(new TokenTreeNode(tn), tempParent->i);
 
 		TokenTreeNode* parent = tempParent->parent;
@@ -1005,5 +1016,7 @@ void Parser::correctFunctionCallUsage(TokenTreeNode* tempParent)
 
 		parent->addChild(temp, before);
 		tempParent->parent->removeAndDelete(tempParent->i);
+		setVariableType(getCurrentFunction(temp).name, tn.value, tn.additionalType);
+
 	}
 }

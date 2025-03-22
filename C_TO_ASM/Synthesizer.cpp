@@ -263,13 +263,13 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 		else if (ttn->children[1]->is(FunctionCall))
 		{
 			handleCall(ttn->children[1]);
-			const size_t offset = getVariableOffset(ttn->children[1]->value + "$return") - getCurrentFunctionOffset(ttn);
+			const std::string name = functions.at(ttn->children[1]->value).returnVar;
 
 			if (offset > 0)
-				str = "\tmov eax, " + asmPtr.at(functions.at(ttn->children[1]->value).rType) + " [ebp - " + std::to_string(offset) + "]\n";
+				str = "\tmov eax, " + asmPtr.at(functions.at(ttn->children[1]->value).rType) + "[" + name + "]\n";
 
 			else
-				str = "\tmov eax, " + asmPtr.at(functions.at(ttn->children[1]->value).rType) + " [ebp + " + std::to_string(0 - offset) + "]\n";
+				str = "\tmov eax, " + asmPtr.at(functions.at(ttn->children[1]->value).rType) + "[" + name + "]\n";
 
 			if (ttn->children[0]->isReference)
 			{
@@ -278,7 +278,7 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 			}
 			else
 			{
-				str += "\tmov " + getTokenAsm(ttn->children[0]) + "eax\n\n";
+				str += "\tmov " + getTokenAsm(ttn->children[0]) + ", eax\n\n";
 			}
 
 			addToCurrentBody(str);

@@ -27,9 +27,9 @@ struct FunctionInfo
 	bool stage = false;
 	size_t line = 1;
 	size_t currentOffset = 0;
+	std::string returnVar = "";
 	std::deque<Token> arguments;
 	std::map<std::string, VariableInfo> variables;
-
 	VariableType rType = Void;
 	TokenTreeNode* start = nullptr;
 
@@ -58,4 +58,4 @@ struct ErrorInfo
 inline std::deque<Token> tokens;
 inline std::deque<ErrorInfo> errors;
 inline std::map<std::string, FunctionInfo> functions;
-inline std::map<const std::string, std::deque<Token>> dataSection;
+inline std::map<std::string, std::deque<Token>> dataSection;

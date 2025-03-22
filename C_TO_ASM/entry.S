@@ -4,7 +4,9 @@
 section .data
 	$a dd 4 
 	$c db 'd' 
+	add$return dd 0 
 	main$arr dd 2 3 4 
+	main$return dd 0 
 
 section .text
 	global _main
@@ -24,11 +26,11 @@ L1_loop:
 	push 2
 	call _add
 
-	mov eax, dword ptr [ebp - 18446744073709551608]
-	mov dword ptr [ebp - 0]eax
+	mov eax, dword ptr[add$return]
+	mov dword ptr [ebp - 12], eax
 
 	mov eax, [main$arr]
-	mov ebx, dword ptr [ebp - 0]
+	mov ebx, dword ptr [ebp - 12]
 	SUB eax, ebx
 
 	mov [main$arr], eax
@@ -66,7 +68,7 @@ _add:
 
 _main:
 	mov ebp, esp
-	sub esp, 12
+	sub esp, 16
 
 	mov dword ptr [ebp - 4], 0
 
