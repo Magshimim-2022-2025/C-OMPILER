@@ -64,6 +64,24 @@ class Lexer
 		static bool isIdentifier(const Token& token);
 
 		/// <summary>
+		/// A function which handles chars in file.
+		/// </summary>
+		/// <param name="i">The index</param>
+		static void handleChars(const size_t i);
+
+		/// <summary>
+		/// A function which handles pointer innitiations
+		/// </summary>
+		/// <param name="i">The index</param>
+		static void handlePointers(const size_t i);
+
+		/// <summary>
+		/// A function which handles arrays innitiations
+		/// </summary>
+		/// <param name="i">The index</param>
+		static void handleArrays(const size_t i);
+
+		/// <summary>
 		/// A function which decides the type of the value.
 		/// </summary>
 		/// <param name="i">The token's index in the list</param>
