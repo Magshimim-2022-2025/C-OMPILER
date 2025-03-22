@@ -463,7 +463,7 @@ namespace lInker
 
 						if (functionToTableOffset.ContainsKey(fixedKey))
 						{
-							byte[] bytes = BitConverter.GetBytes(functionToTableOffset[fixedKey] + sectionLocation);
+							byte[] bytes = BitConverter.GetBytes(functionToTableOffset[fixedKey] + sectionLocation - num - Constants.IMAGE_BASE);
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
 						else if (fixedKey == ".idata$5")
