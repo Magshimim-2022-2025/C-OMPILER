@@ -27,7 +27,7 @@ bool BodiesHandler::hasCurrentBody() const
 
 std::string BodiesHandler::str() const
 {
-	std::string str = "section .text\n\tglobal _main\n\n";
+	std::string str = ".text\n\t.global _main\n\n";
 
 	for (const auto& body : this->bodies)
 		str += body.first + ":\n" + body.second + "\n";
