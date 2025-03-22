@@ -12,6 +12,8 @@ class Parser
 		static TokenTreeNode* root;
 		static TokenTreeNode* currentParent;
 		static TokenTreeNode* currentAction;
+		static std::deque<TokenTreeNode*> lastPBC;
+
 		static std::map<TokenType, std::function<void (size_t&)>> heatmap;
 
 		friend class ErrorFinderParser;
@@ -279,4 +281,10 @@ class Parser
 		/// </summary>
 		/// <param name="tempParent">The current parent</param>
 		static void correctOneChildCondition(TokenTreeNode* tempParent);
+
+		/// <summary>
+		/// A function which moves function call to a different variable assignment in order to prevent problems.
+		/// </summary>
+		/// <param name="tempParent"The current parent></param>
+		static void correctFunctionCallUsage(TokenTreeNode* tempParent);
 };
