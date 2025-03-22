@@ -456,6 +456,7 @@ namespace lInker
 					catch (Exception ex)
 					{
 						string fixedKey = new string(pair.Key.Skip(pair.Key.IndexOf("_") + 1).TakeWhile((char ch) => { return ch != '\0'; }).ToArray());
+						Console.WriteLine(fixedKey);
 						if (fixedKey[1] == '_')
 						{
 							fixedKey = new string(fixedKey.Skip(fixedKey.IndexOf("_") + 1).TakeWhile((char ch) => { return ch != '\0'; }).ToArray());
@@ -463,18 +464,23 @@ namespace lInker
 
 						if (functionToTableOffset.ContainsKey(fixedKey))
 						{
-							byte[] bytes = BitConverter.GetBytes(functionToTableOffset[fixedKey] + sectionLocation - num - Constants.IMAGE_BASE);
+							Console.WriteLine("offset is " + (functionToTableOffset[fixedKey] - offsetOfIAT + num - Constants.IMAGE_BASE));
+							Console.WriteLine(sectionLocation);
+							byte[] bytes = BitConverter.GetBytes(functionToTableOffset[fixedKey] - offsetOfIAT + num - Constants.IMAGE_BASE - 3);
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
 						else if (fixedKey == ".idata$5")
 						{
+							Console.WriteLine("offset is " + (functionToTableOffset.ToArray()[0].Value + sectionLocation));
 							byte[] bytes = BitConverter.GetBytes(functionToTableOffset.ToArray()[0].Value + sectionLocation);
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
 						else if (fixedKey == ".rdata") 
 						{
 							int tmp = 0;
-							byte[] bytes = BitConverter.GetBytes(sectionLocation + mergedSections[".idata\0\0"].content.Length + Constants.IMAGE_BASE + (int)Helper.ExtractInt(content.Skip(num).Take(4).ToArray(), ref tmp));
+							int newOffset = sectionLocation + mergedSections[".idata\0\0"].content.Length + Constants.IMAGE_BASE + (int)Helper.ExtractInt(content.Skip(num).Take(4).ToArray(), ref tmp);
+							Console.WriteLine("offset is " + newOffset);
+							byte[] bytes = BitConverter.GetBytes(newOffset);
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
 						else 
