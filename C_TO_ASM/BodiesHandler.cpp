@@ -1,5 +1,5 @@
 #include "BodiesHandler.h"
-
+#include "Globals.hpp"
 #include <iostream>
 
 std::string& BodiesHandler::operator[](const std::string& name)
@@ -27,10 +27,18 @@ bool BodiesHandler::hasCurrentBody() const
 
 std::string BodiesHandler::str() const
 {
-	std::string str = ".text\n\t.global _main\n\n";
+	std::string str = ".text\n";
 
 	for (const auto& body : this->bodies)
+	{
+		if (functions.contains(body.first.substr(1)))
+		{
+			str += "\t .global \t" + body.first + "\n";
+			str += "\t.def\t" + body.first + ";\t.scl\t2;\t.type\t32;\t.endef\n";
+		}
+
 		str += body.first + ":\n" + body.second + "\n";
+	}
 
 	return str;
 }

@@ -8,9 +8,7 @@ section .data
 	main$arr dd 2 3 4 
 	main$return dd 0 
 
-section .text
-	global _main
-
+.text
 L1_loop:
 	mov eax, dword ptr [ebp - 4]
 	cmp eax, 3
@@ -50,8 +48,10 @@ L1_loop_final:
 	ret
 
 
+	 .global 	_add
+	.def	_add;	.scl	2;	.type	32;	.endef
 _add:
-	mov ebp, esp
+	push ebp	mov ebp, esp
 	sub esp, 12
 
 	mov eax, dword ptr [ebp - 0]
@@ -66,8 +66,10 @@ _add:
 	ret
 
 
+	 .global 	_main
+	.def	_main;	.scl	2;	.type	32;	.endef
 _main:
-	mov ebp, esp
+	push ebp	mov ebp, esp
 	sub esp, 16
 
 	mov dword ptr [ebp - 4], 0
