@@ -27,6 +27,9 @@ size_t Parser::generateAST(size_t from, size_t to)
 		if(currentParent == nullptr)
 			break;
 
+		std::system("cls");
+		root->printTree();
+
 		if(tokens[i].is(Variable) && currentFunctionHasVariable(tokens[i].value))
 			tokens[i].additionalType = currentFunctionGetVariableType(tokens[i].value);
 
