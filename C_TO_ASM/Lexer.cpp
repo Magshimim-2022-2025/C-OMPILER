@@ -1,4 +1,7 @@
 #include "Lexer.h"
+#include <ranges>
+
+std::map<std::string, VariableType> Lexer::variables;
 
 void Lexer::lexicalAnalyze()
 {
@@ -44,7 +47,6 @@ void Lexer::lexicalAnalyze()
 			tokens.erase(tokens.begin() + i + 3);
 			tokens.erase(tokens.begin() + i + 1);
 			tokens.erase(tokens.begin() + i);
-
 		}
 
 
@@ -69,7 +71,7 @@ void Lexer::lexicalAnalyze()
 
 			for (; j >= 0; j--)
 			{
-				if (tokens[j].is(Type) && tokens[j + 1].is(Variable) && tokens[j + 2].is(Open_Parentheses))
+				if (tokens[j].is(Type) && tokens[j + 1].is(Variable) && tokens[j + 2].is(OpenParentheses))
 				{
 					funcName = tokens[j + 1].value;
 					break;
@@ -174,30 +176,39 @@ void Lexer::fixVariables()
 	{
 		if(tokens[i].is(Type) && tokens[i + 1].is(Variable))
 		{
-			tokens[i + 1].type = Variable_Definition;
+			tokens[i + 1].type = VariableDefinition;
 			tokens[i + 1].additionalType = stringVariableType[tokens[i].value];
 			tokens.erase(tokens.begin() + static_cast<long long>(i));
+			variables[tokens[i].value] = tokens[i].additionalType;
 		}
 
-		if(tokens[i].is(Variable_Definition) && tokens[i + 1].is(Open_Parentheses))
+		if(tokens[i].is(VariableDefinition) && tokens[i + 1].is(OpenParentheses))
 		{
-			tokens[i].type = Function_Definition;
+			tokens[i].type = FunctionDefinition;
 			functions.emplace(tokens[i].value, FunctionInfo(false, tokens[i].line, tokens[i].additionalType));
 		}
 
-		else if(tokens[i].is(Variable) && tokens[i + 1].is(Open_Parentheses))
-			tokens[i].type = Function_Call;
+		else if(tokens[i].is(Variable) && tokens[i + 1].is(OpenParentheses))
+			tokens[i].type = FunctionCall;
+
+		else if (tokens[i].is(Variable))
+		{
+			if (!variables.contains(tokens[i].value))
+				throw std::runtime_error("Were not able to find the variable!");
+
+			tokens[i].additionalType = variables.at(tokens[i].value);
+		}
 	}
 
 	long long j = 0;
 
 	for (long long i = 0; i < tokens.size(); i++)
 	{
-		if (tokens[i].is(Variable_Definition))
+		if (tokens[i].is(VariableDefinition))
 		{
 			for (j = i; j >= 0; j--)
 			{
-				if (tokens[j].is(Function_Definition))
+				if (tokens[j].is(FunctionDefinition))
 				{
 					tokens[i].value = tokens[j].value + "$" + tokens[i].value;
 					break;
@@ -212,13 +223,13 @@ void Lexer::fixVariables()
 		{		
 			for (j = i; j >= 0; j--)
 			{
-				if (tokens[j].is(Function_Definition))
+				if (tokens[j].is(FunctionDefinition))
 				{
 					tokens[i].value = "$" + tokens[i].value;
 					break;
 				}
 
-				if (tokens[j].is(Variable_Definition))
+				if (tokens[j].is(VariableDefinition))
 				{
 					std::string realName = tokens[j].value.find('$') != std::string::npos ? tokens[j].value.substr(tokens[j].value.find('$') + 1) : "";
 
@@ -248,25 +259,25 @@ void Lexer::addMathPriorities()
 
 			for(from = static_cast<long long>(i - 1); from >= 0; from--)
 			{
-				if(tokens[from].is(Open_Parentheses))
+				if(tokens[from].is(OpenParentheses))
 					inPar = false;
 
-				else if(tokens[from].is(Close_Parentheses))
+				else if(tokens[from].is(CloseParentheses))
 					inPar = true;
 
-				if(!inPar && !tokens[from].is(Value, Variable, Variable_Definition, Open_Parentheses, Close_Parentheses, Function_Call))
+				if(!inPar && !tokens[from].is(Value, Variable, VariableDefinition, OpenParentheses, CloseParentheses, FunctionCall))
 					break;
 			}
 
 			for(to = static_cast<long long>(i + 1); to < tokens.size(); to++)
 			{
-				if(tokens[from].is(Open_Parentheses))
+				if(tokens[from].is(OpenParentheses))
 					inPar = true;
 
-				else if(tokens[from].is(Close_Parentheses))
+				else if(tokens[from].is(CloseParentheses))
 					inPar = false;
 
-				if(!inPar && !tokens[to].is(Value, Variable, Variable_Definition, Function_Call))
+				if(!inPar && !tokens[to].is(Value, Variable, VariableDefinition, FunctionCall))
 				{
 					if(tokens[to].is(MathOP) && (tokens[i].is("*", "/", "%") && tokens[to].is("+", "-") || tokens[i].is("+", "-") && tokens[to].is("*", "/", "%")))
 						continue;
@@ -280,8 +291,8 @@ void Lexer::addMathPriorities()
 
 			if(to - from > 2)
 			{
-				tokens.insert(tokens.begin() + to, Token(")", tokens[to].line, Close_Parentheses));
-				tokens.insert(tokens.begin() + from + 1, Token("(", tokens[from].line, Open_Parentheses));
+				tokens.insert(tokens.begin() + to, Token(")", tokens[to].line, CloseParentheses));
+				tokens.insert(tokens.begin() + from + 1, Token("(", tokens[from].line, OpenParentheses));
 			}
 
 			if(tokens[to + 1].is("*", "/", "%"))
@@ -296,6 +307,6 @@ void Lexer::addMathPriorities()
 void Lexer::addFunctionCallType()
 {
 	for(Token& token : tokens)
-		if(token.is(Function_Call))
+		if(token.is(FunctionCall))
 			token.additionalType = functions[token.value].rType;
 }

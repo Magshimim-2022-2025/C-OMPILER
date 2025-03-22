@@ -3,7 +3,7 @@
 
 VariableType ErrorFinderParser::findOperatorType(const TokenTreeNode* tempParent)
 {
-	if(tempParent->children[0]->is(Variable_Definition))
+	if(tempParent->children[0]->is(VariableDefinition))
 		return tempParent->children[0]->additionalType;
 
 	if(tempParent->children[0]->is(Variable))
@@ -55,22 +55,22 @@ void ErrorFinderParser::checkParenthesis()
 	{
 		switch(token.type)
 		{
-			case Open_Body: curledParentheses++;
+			case OpenBody: curledParentheses++;
 				break;
 
-			case Close_Body: curledParentheses--;
+			case CloseBody: curledParentheses--;
 				break;
 
-			case Open_Parentheses: parentheses++;
+			case OpenParentheses: parentheses++;
 				break;
 
-			case Close_Parentheses: parentheses--;
+			case CloseParentheses: parentheses--;
 				break;
 
-			case Open_Bracket: brackets++;
+			case OpenBracket: brackets++;
 				break;
 
-			case Close_Bracket: brackets--;
+			case CloseBracket: brackets--;
 				break;
 
 			default: break;
@@ -89,7 +89,7 @@ void ErrorFinderParser::checkParenthesis()
 
 void ErrorFinderParser::findOperatorErrors(const TokenTreeNode* tempParent)
 {
-	if(tempParent->children[0]->is(Variable_Definition))
+	if(tempParent->children[0]->is(VariableDefinition))
 		return;
 
 	else if(tempParent->children[0]->is(Variable))

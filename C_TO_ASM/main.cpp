@@ -34,6 +34,7 @@ int main()
 
 	std::string path = "./Tests/entry.c";
 
+	std::cout << (1 && 2) << std::endl;
 	if (std::filesystem::current_path().string().ends_with("cmake-build-debug"))
 		path = std::filesystem::current_path().parent_path().string() + R"(\Tests\entry.c)";
 
