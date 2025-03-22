@@ -353,7 +353,7 @@ class TokenTreeNode : public Token
 
 			std::cout << std::string(level, '\t') << tokenTypeString[node->type] + ": " << node->value;
 
-			if(node->additionalType != Void)
+			if(node->is(Value, Variable, VariableDefinition, FunctionDefinition, FunctionCall))
 				std::cout << "\t[ " + variableTypeString[node->additionalType] + " ]";
 
 			std::cout << std::endl;

@@ -195,7 +195,8 @@ void Lexer::fixVariables()
 		if(tokens[i].is(VariableDefinition) && tokens[i + 1].is(OpenParentheses))
 		{
 			tokens[i].type = FunctionDefinition;
-			functions.emplace(tokens[i].value, FunctionInfo(false, tokens[i].line, tokens[i].additionalType));
+			functions[tokens[i].value] = FunctionInfo(false, tokens[i].line, tokens[i].additionalType);
+			functions[tokens[i].value].rType = tokens[i].additionalType;
 		}
 
 		else if(tokens[i].is(Variable) && tokens[i + 1].is(OpenParentheses))
