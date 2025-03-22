@@ -135,7 +135,7 @@ TokenTreeNode* Synthesizer::handleFunctionDefinition(TokenTreeNode* ttn)
 	const std::string name = "_" + ttn->value.substr(ttn->value.find(' ') + 1);
 	bodies.pushLastBack(name);
 
-	bodies[name] += "\tpush ebp\tmov ebp, esp\n\tsub esp, " + std::to_string(functions.at(ttn->value).currentOffset) + "\n\n";
+	bodies[name] += "\tpush ebp\n\tmov ebp, esp\n\tsub esp, " + std::to_string(functions.at(ttn->value).currentOffset) + "\n\n";
 
 	return ttn;
 }
