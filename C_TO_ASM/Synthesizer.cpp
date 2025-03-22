@@ -278,7 +278,7 @@ TokenTreeNode* Synthesizer::handleVariableAssignment(TokenTreeNode* ttn)
 			}
 			else
 			{
-				str += "\tmov " + getTokenAsm(ttn->children[0]) + "eax\n\n";
+				str += "\tmov " + getTokenAsm(ttn->children[0]) + ", eax\n\n";
 			}
 
 			addToCurrentBody(str);
