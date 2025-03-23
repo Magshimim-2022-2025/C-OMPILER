@@ -1,7 +1,10 @@
-//#include <stdio.h>
+#include <stdio.h>
 
 int main()
 {
-    printf("Integer: %d, Float: %.2f, Char: %c, String: %s, Hex: 0x%X\n", 42, 3.14159, 'A', "Hello", 255);
+    int a = 123;
+    a = 3;
+    
+    printf("hello world %s %s", "123", "312");
     return 0;
 }   

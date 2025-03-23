@@ -202,10 +202,9 @@ void Parser::handleArguments(size_t& i)
 	currentParent = arguments;
 
 	handleParentheses(i);
-
 	currentParent = arguments->parent;
 
-	if(arguments->children.empty())
+	if(arguments->children[0]->children.empty())
 		arguments->parent->removeAndDelete(arguments->i);
 }
 
@@ -353,6 +352,12 @@ void Parser::handleCall(size_t& i)
 	i += 2;
 
 	handleParentheses(i, false);
+
+	size_t offset = 0;
+	for (const auto& arg : currentParent->children)
+		offset += 4;
+
+	functions[getCurrentFunction(currentParent).name].currentOffset += offset;
 
 	currentParent = child->parent->parent;
 }
@@ -838,6 +843,16 @@ void Parser::finalCorrections()
 	correctOperands(root);
 	correctAssignment(root);
 	correctFunctionCallUsage(root);
+
+	for (auto& function : functions)
+	{
+		size_t offset = function.second.currentOffset;
+		for (auto& var : function.second.variables)
+		{
+			offset -= variableTypeSize[var.second.additionalType];
+			var.second.offset = offset;
+		}
+	}
 	//fixNames();
 }
 
