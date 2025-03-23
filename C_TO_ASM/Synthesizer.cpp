@@ -31,7 +31,7 @@ std::string Synthesizer::createDataSection()
 	std::string output = "";
 	if (dataSection.size() > 0)
 	{
-		std::map<VariableType, std::string> dataType = { { Int, ".long" }, { Float, ".long" }, { Double, ".quad" }, { Char, ".byte" }, { Short, ".short" }, { Long, ".long" }, { LongLong, ".quad" }, { LongDouble, ".quad" }, { String, "ascii."} };
+		std::map<VariableType, std::string> dataType = { { Int, ".long" }, { Float, ".long" }, { Double, ".quad" }, { Char, ".byte" }, { Short, ".short" }, { Long, ".long" }, { LongLong, ".quad" }, { LongDouble, ".quad" }, { String, ".ascii"} };
 
 		output += ".section .data\n";
 		for (const auto& var : dataSection)
