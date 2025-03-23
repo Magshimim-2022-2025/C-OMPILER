@@ -20,13 +20,15 @@ namespace lInker
 			Dictionary<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> descriptors = new();
 			Dictionary<string, string> libDllNames = new();
 			Dictionary<string, LINKER_DATA_IMPORT_HEADER> libHeaders = new();
+
+			int normalTextSectionSize = 0;
 			// TODO: 
 			// merge mergable sections - done
 			// throw errors for undefined stuff - done
 			// create the output file - done
 			// return it's content as bytes - done
 
-			if(input.Length == 0)
+			if (input.Length == 0)
 			{
 				throw new System.Exception("lInkErr1 - no files passed to linker");
 			}
@@ -56,33 +58,43 @@ namespace lInker
 
 							if (sectionName == ".text\0\0\0")
 							{
+								bool isImportFile = false;
+								foreach (COFF_SECTION temp_section in file.sections)
+								{
+									if (new string(temp_section.hdr.s_name).Contains(".idata"))
+									{
+										isImportFile = true;
+									}
+								}
+								normalTextSectionSize += isImportFile ? 0 : section.content.Length;
 								foreach (RELOCATION_ENTRY entry in section.relocs)
 								{
-									if (!reloc.ContainsKey(new string(file.SymTree[(int)entry.r_symndx].n_name)))
+									string entryName = new string(file.SymTree[(int)entry.r_symndx].n_name);
+									if (!reloc.ContainsKey(entryName))
 									{
-										reloc.Add(new string(file.SymTree[(int)entry.r_symndx].n_name), new());
+										reloc.Add(entryName, new());
 									}
-									
-									reloc[new string(file.SymTree[(int)entry.r_symndx].n_name)].Add((int)entry.r_vaddr + n_sec.Item2);
+
+									reloc[entryName].Add((int)entry.r_vaddr + n_sec.Item2);
 								}
 							}
 
-							if(sectionName == ".text\0\0\0")							
+							if (sectionName == ".text\0\0\0")
 								offsets.Add(file.filename, n_sec.Item2);
-							
-							if(Globals.DEBUGGING)
+
+							if (Globals.DEBUGGING)
 							{
 								Console.WriteLine(String.Format("the two {0} sections have been merged! their content and values are now the following: \n", new string(mergedSection.hdr.s_name)));
-								Console.WriteLine(mergedSection);	
-								Console.WriteLine("\n\n");	
+								Console.WriteLine(mergedSection);
+								Console.WriteLine("\n\n");
 							}
 						}
-						catch(System.Exception)
+						catch (System.Exception)
 						{
 							//Console.WriteLine("lInkErr4 - couldn't merge sections, probably because " + ex.Message);	
 							continue;
 						}
-						
+
 					}
 					else
 					{
@@ -93,14 +105,14 @@ namespace lInker
 						{
 							COFF_SECTION_HEADER idataHdr = new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], 0, 0, 0, 0, 0, 0, 0, 0, 0);
 							mergedSections.Add(".idata\0\0", new(idataHdr, [0]));
-
+							normalTextSectionSize += mergedSections[".text\0\0\0"].content.Length;
 							foreach (RELOCATION_ENTRY entry in section.relocs)
 							{
 								if (!reloc.ContainsKey(new string(file.SymTree[(int)entry.r_symndx].n_name)))
 								{
 									reloc.Add(new string(file.SymTree[(int)entry.r_symndx].n_name), new());
 								}
-								
+
 								reloc[new string(file.SymTree[(int)entry.r_symndx].n_name)].Add((int)entry.r_vaddr);
 							}
 						}
@@ -113,42 +125,43 @@ namespace lInker
 			#region extract symtable		
 
 			uint offset = 0;
-			foreach(COFFObjectFile file in input)
+			foreach (COFFObjectFile file in input)
 			{
-				foreach(SYM_TREE_ENTRY entry in file.SymTree)
+				foreach (SYM_TREE_ENTRY entry in file.SymTree)
 				{
 					string sectName = "";
 					int index = 0;
 					string entryName = new string(entry.n_name);
-					if(entry.n_scnum != 0 && entry.n_scnum != 65534 && entry.n_scnum < file.sections.Count + 1)
+					if (entry.n_scnum != 0 && entry.n_scnum != 65534 && entry.n_scnum < file.sections.Count + 1)
 					{
 						// if theres a definition, change it from the local file to the global file defs
-						if(Globals.DEBUGGING){
+						if (Globals.DEBUGGING)
+						{
 							Console.WriteLine("running on symbol " + entryName);
 							Console.WriteLine(String.Format("attempting to get section in location {0}, max is {1}", entry.n_scnum, file.sections.Count));
 						}
-		
+
 
 						sectName = new string(file.sections[entry.n_scnum - 1].hdr.s_name);
 						index = Helper.KeyToIndex(mergedSections, sectName);
-						
-						if(sectName == ".text\0\0\0")
+
+						if (sectName == ".text\0\0\0")
 						{
 							try
 							{
-								offset = (uint) offsets[file.filename];
+								offset = (uint)offsets[file.filename];
 							}
-							catch(Exception ex)
+							catch (Exception ex)
 							{
 								// we are in the first file, it was not chained to anything thus offset is zero and its not in the offsets table
 								offset = 0;
-								if(Globals.DEBUGGING)
+								if (Globals.DEBUGGING)
 									Console.WriteLine(ex);
 							}
 						}
 
-						if(Globals.DEBUGGING)
-							Console.WriteLine("got new index, it's " + index);						
+						if (Globals.DEBUGGING)
+							Console.WriteLine("got new index, it's " + index);
 
 					}
 
@@ -157,10 +170,10 @@ namespace lInker
 					// update file name when encountered while looping over symbols
 					// update based on file name offset
 
-					if(symTree.ContainsKey(entryName))
+					if (symTree.ContainsKey(entryName))
 					{
 						// if the current symbol is not defined yet and we have a definition
-						if((symTree[entryName].n_scnum == 0 || symTree[entryName].n_scnum == 0) && index != 0)
+						if ((symTree[entryName].n_scnum == 0 || symTree[entryName].n_scnum == 0) && index != 0)
 						{
 							symTree[entryName] = new(
 								entry.n_name,
@@ -170,13 +183,17 @@ namespace lInker
 							 	entry.n_sclass,
 							 	(byte)((byte)entry.n_numaux + (byte)symTree[entryName].n_numaux)
 							);
-							if(Globals.DEBUGGING)
-								Console.WriteLine("old section index was " + entry.n_scnum + " and the new index is " + index); 
+							if (Globals.DEBUGGING)
+								Console.WriteLine("old section index was " + entry.n_scnum + " and the new index is " + index);
 						}
 					}
 					else
 					{
-						if(entry.n_scnum != 65534 && entry.n_type != 0)
+						Console.WriteLine("adding symbol " + entryName);
+
+						Console.WriteLine(entry);
+
+						if (entry.n_scnum != 65534 && entry.n_type != 0)
 							symTree.Add(entryName, entry);
 					}
 				}
@@ -187,9 +204,9 @@ namespace lInker
 			#region extract string table
 			List<byte> chars = [];
 			int charSizeCount = 0;
-			foreach(COFFObjectFile file in input)
+			foreach (COFFObjectFile file in input)
 			{
-				foreach(char ch in file.strings)
+				foreach (char ch in file.strings)
 				{
 					chars.Add((byte)ch);
 				}
@@ -200,52 +217,52 @@ namespace lInker
 
 			#region extract iData info
 
-			foreach(COFFObjectFile file in input) 
+			foreach (COFFObjectFile file in input)
 			{
 				string dllName = "";
 				Dictionary<string, byte[]> data = new();
 				LINKER_DATA_IMAGE_IMPORT_DATA? id = null;
 				string libShortCode = "";
 				bool isLibSection = false;
-				try 
+				try
 				{
 					Console.WriteLine(file.path);
 
 					int nameEnd = file.path.LastIndexOf('s');
 					int nameStart = file.path.LastIndexOf("/") + 1;
-					libShortCode = file.path.Substring(nameStart == -1? 0 : nameStart, nameEnd - nameStart);
+					libShortCode = file.path.Substring(nameStart == -1 ? 0 : nameStart, nameEnd - nameStart);
 					isLibSection = libShortCode.Length > 3 ? true : false;
-					if(isLibSection)
+					if (isLibSection)
 						Console.WriteLine("library shortCode : " + libShortCode);
 				}
-				catch (Exception ex) 
+				catch (Exception ex)
 				{
 					libShortCode = "UNKNOWN";
 					Console.WriteLine("could not find lib shortname");
 					//Console.WriteLine(ex);
 				}
 
-				foreach (COFF_SECTION sect in file.sections) 
+				foreach (COFF_SECTION sect in file.sections)
 				{
 					string name = new String(sect.hdr.s_name);
-					if (name.Contains("idata") && id==null) 
+					if (name.Contains("idata") && id == null)
 					{
 						Console.WriteLine(name);
 						int fragmentId = int.Parse(name.Replace(".idata$", ""));
 						fragmentId -= 4;
 
-						foreach(RELOCATION_ENTRY relocation in sect.relocs) 
+						foreach (RELOCATION_ENTRY relocation in sect.relocs)
 						{
 							Helper.PrintReloc(relocation, file.SymTree);
 						}
-						
-						Console.WriteLine("len(" + name + "):\t"+sect.content.Length);
+
+						Console.WriteLine("len(" + name + "):\t" + sect.content.Length);
 
 						data.Add("" + fragmentId, sect.content);
 					}
 				}
 
-				if (!isLibSection) 
+				if (!isLibSection)
 				{
 					if (data.ContainsKey("3") && data.Count == 3)
 					{
@@ -257,19 +274,19 @@ namespace lInker
 						int startIndex = file.path.LastIndexOf("/") + 1;
 						libShortCode = file.path.Substring(startIndex, (file.path.LastIndexOf('.') - 1) - startIndex);
 						Console.WriteLine("the shortcode for the library trailer file is : " + libShortCode);
-						
+
 						libDllNames.Add(libShortCode, dllName);
 					}
-					else if(data.ContainsKey("-2")) 
+					else if (data.ContainsKey("-2"))
 					{
 						int startIndex = file.path.LastIndexOf("/") + 1;
 						libShortCode = file.path.Substring(startIndex, (file.path.LastIndexOf('.') - 1) - startIndex);
-			
+
 						Console.WriteLine("the shortcode for the library header file is : " + libShortCode);
 						libHeaders.Add(libShortCode, new(data["-2"]));
 					}
 				}
-				
+
 
 				if (data.Count == 4)
 				{
@@ -286,11 +303,11 @@ namespace lInker
 					uint importAddressTableFunctionPtr = Helper.ExtractInt(data["1"], ref b);
 
 					id = new LINKER_DATA_IMAGE_IMPORT_DATA(importAddressTablePtr, importAddressTableFunctionPtr, hint, name, dllHead);
-					if(!descriptors.ContainsKey(libShortCode))
-						descriptors.Add(libShortCode, new() { id.Value});
+					if (!descriptors.ContainsKey(libShortCode))
+						descriptors.Add(libShortCode, new() { id.Value });
 					else
 						descriptors[libShortCode].Add(id.Value);
-			
+
 					Console.WriteLine("Added a image import descriptor");
 					Console.WriteLine(id.Value.ToString());
 				}
@@ -338,7 +355,7 @@ namespace lInker
 			// write import names
 			foreach (KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> libHdr in descriptors)
 			{
-				idataSectionContent.AddRange([..Encoding.UTF8.GetBytes(libDllNames[libHdr.Key]), 0]);
+				idataSectionContent.AddRange([.. Encoding.UTF8.GetBytes(libDllNames[libHdr.Key]), 0]);
 				nameLocation.Add(libHdr.Key, currLoc);
 				currLoc += libDllNames[libHdr.Key].Length;
 			}
@@ -369,16 +386,16 @@ namespace lInker
 
 
 			// IMAGE DIRECTORY TABLE
-			for (int i = 0; i < descriptors.Count; i++) 
+			for (int i = 0; i < descriptors.Count; i++)
 			{
-				idataSectionContent.AddRange(Helper.GetWritable( sectionLocation + IDTSize * (descriptors.Count - i + 1) + 0xD )); // ILT offset
-				idataSectionContent.AddRange([0,0,0,0, 0,0,0,0]); // timestamp, forwarder chain
+				idataSectionContent.AddRange(Helper.GetWritable(sectionLocation + IDTSize * (descriptors.Count - i + 1) + 0xD)); // ILT offset
+				idataSectionContent.AddRange([0, 0, 0, 0, 0, 0, 0, 0]); // timestamp, forwarder chain
 				idataSectionContent.AddRange(Helper.GetWritable(sectionLocation + nameLocation[descriptors.Keys.ToList()[i]])); // dllName offset
 				idataSectionContent.AddRange(Helper.GetWritable(sectionLocation + (7 * namesCount) + 0x12 + namesSize + IDTSize * (descriptors.Count - i + 1))); // IAT offset
 			}
 
-			idataSectionContent.AddRange([0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]); // null entry
-			
+			idataSectionContent.AddRange([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); // null entry
+
 
 			// ILT entry is 4 bytes, skip the ILT tables
 			int hintNameTableRVA = idataSectionContent.Count + 4 * namesCount;
@@ -388,7 +405,7 @@ namespace lInker
 			// IMAGE LOOKUP TABLE
 			for (int i = 0; i < descriptors.Count; i++)
 			{
-				foreach(LINKER_DATA_IMAGE_IMPORT_DATA entry in descriptors[descriptors.Keys.ToList()[i]]) 
+				foreach (LINKER_DATA_IMAGE_IMPORT_DATA entry in descriptors[descriptors.Keys.ToList()[i]])
 				{
 					ILTable.AddRange(Helper.GetWritable((uint)((sectionLocation + hintNameTableRVA + 4) & 0xEFFF)));
 					hintNameTableRVA += (entry.name.Length + 2) + 1;
@@ -403,12 +420,12 @@ namespace lInker
 			idataSectionContent.AddRange(ILTable);
 
 			// HINT NAME TABLE
-			foreach(KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> import in descriptors)
+			foreach (KeyValuePair<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> import in descriptors)
 			{
-				foreach(LINKER_DATA_IMAGE_IMPORT_DATA data in import.Value) 
+				foreach (LINKER_DATA_IMAGE_IMPORT_DATA data in import.Value)
 				{
 					idataSectionContent.AddRange(Helper.GetWritable((short)data.hint));
-					idataSectionContent.AddRange([..Encoding.UTF8.GetBytes(data.name), 0]);
+					idataSectionContent.AddRange([.. Encoding.UTF8.GetBytes(data.name), 0]);
 					currOffset += data.name.Length + 3;
 				}
 				idataSectionContent.Add(0);
@@ -421,7 +438,7 @@ namespace lInker
 			// IMPORT ADDRESS TABLE
 			idataSectionContent.AddRange(ILTable);
 
-			foreach(KeyValuePair<string, int> newLocation in functionToTableOffset) 
+			foreach (KeyValuePair<string, int> newLocation in functionToTableOffset)
 			{
 				functionToTableOffset[newLocation.Key] = newLocation.Value + offsetOfIAT + Constants.IMAGE_BASE;
 			}
@@ -464,9 +481,9 @@ namespace lInker
 
 						if (functionToTableOffset.ContainsKey(fixedKey))
 						{
-							Console.WriteLine("offset is " + (functionToTableOffset[fixedKey] - offsetOfIAT + num - Constants.IMAGE_BASE));
+							Console.WriteLine("offset is " + (normalTextSectionSize - num));
 							Console.WriteLine(sectionLocation);
-							byte[] bytes = BitConverter.GetBytes(functionToTableOffset[fixedKey] - offsetOfIAT + num - Constants.IMAGE_BASE - 3);
+							byte[] bytes = BitConverter.GetBytes((functionToTableOffset[fixedKey] - mergedSections[".text\0\0\0"].content.Length - 3 - num - Constants.IMAGE_BASE));
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
 						else if (fixedKey == ".idata$5")
@@ -475,7 +492,7 @@ namespace lInker
 							byte[] bytes = BitConverter.GetBytes(functionToTableOffset.ToArray()[0].Value + sectionLocation);
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
-						else if (fixedKey == ".rdata") 
+						else if (fixedKey == ".rdata")
 						{
 							int tmp = 0;
 							int newOffset = sectionLocation + mergedSections[".idata\0\0"].content.Length + Constants.IMAGE_BASE + (int)Helper.ExtractInt(content.Skip(num).Take(4).ToArray(), ref tmp);
@@ -483,7 +500,14 @@ namespace lInker
 							byte[] bytes = BitConverter.GetBytes(newOffset);
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
-						else 
+						else if (fixedKey == ".data")
+						{
+							Console.WriteLine("doing relocation for data section");
+							int tmp = 0;
+							byte[] bytes = BitConverter.GetBytes(sectionLocation + mergedSections[".idata\0\0"].content.Length + Constants.IMAGE_BASE + (int)Helper.ExtractInt(content.Skip(num).Take(4).ToArray(), ref tmp));
+							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
+						}
+						else
 							Console.WriteLine(ex.Data);
 					}
 				}
@@ -493,15 +517,15 @@ namespace lInker
 
 			// merge all content bytes into a single list
 			uint sectionSizes = 0;
-			List<byte> values = mergedSections.Values.SelectMany(x=>x.content).ToList();
+			List<byte> values = mergedSections.Values.SelectMany(x => x.content).ToList();
 
 			// get the length of that list ( all content ) and print it to the screen
 			sectionSizes = (uint)values.Count;
-			
-			if(Globals.DEBUGGING)
+
+			if (Globals.DEBUGGING)
 				Console.WriteLine("the bytes of the sections are sized " + sectionSizes);
-			
-			
+
+
 			// create the file header
 			long symtableptr = dataStart + Constants.EXECUTABLE_FILE_HEADER_SIZE + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count + sectionSizes + 1;
 			COFF_FILE_HEADER hdr = new(332, (ushort)mergedSections.Keys.Count, 0, (uint)symtableptr, (uint)symTree.Keys.Count, Constants.OPTIONAL_HEADER_SIZE, Constants.FILE_FLAGS);
@@ -514,9 +538,9 @@ namespace lInker
 
 
 
-			if(Globals.DEBUGGING)
+			if (Globals.DEBUGGING)
 			{
-				foreach(string key in mergedSections.Keys)
+				foreach (string key in mergedSections.Keys)
 				{
 					Console.WriteLine(key);
 					Console.WriteLine(key.Length);
@@ -533,6 +557,16 @@ namespace lInker
 			//mergedSections[".text\0\0\0"] = mergedSections[".idata\0\0"];
 			//mergedSections[".idata\0\0"] = mergedSections[".text"];
 			//mergedSections.Remove(".text");
+
+			Console.WriteLine("attempting to get stuff");
+
+			Console.WriteLine(symTree.Count);
+
+			foreach (KeyValuePair<string, SYM_TREE_ENTRY> entry in symTree)
+			{
+				Console.WriteLine("Entry : ");
+				Console.WriteLine(entry.Key);
+			}
 
 			uint dataSectionStartLocation = (uint)(dataStart + Constants.OPTIONAL_HEADER_SIZE + Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count) + symTree["_main\0\0\0"].n_value;
 
@@ -551,7 +585,7 @@ namespace lInker
 			for (int i = 0; i < 10; i++) { res.AddRange(emptyEntry); }
 			res.AddRange(Helper.GetWritable((int)(idataStart + offsetOfIAT)));
 			res.AddRange(Helper.GetWritable((int)IATSize)); // ADD THE IAT table		
-			for (int i = 0; i < 3; i++) { res.AddRange(emptyEntry); }		
+			for (int i = 0; i < 3; i++) { res.AddRange(emptyEntry); }
 			#endregion
 
 			dataStart += Constants.OPTIONAL_HEADER_SIZE;
@@ -563,7 +597,7 @@ namespace lInker
 			dataStart += Constants.SECTION_HEADER_SIZE * mergedSections.Keys.Count;
 
 			// create and write all the section headers
-			foreach(COFF_SECTION section in mergedSections.Values.ToList())
+			foreach (COFF_SECTION section in mergedSections.Values.ToList())
 			{
 				// create a new section header for every header in mergedSections
 				// then add it to the bytes
@@ -571,9 +605,9 @@ namespace lInker
 
 				Console.Write(" ");
 
-				if(section.hdr.s_name == ".text\0\0\0".ToCharArray()) 
+				if (section.hdr.s_name == ".text\0\0\0".ToCharArray())
 				{
-					foreach(KeyValuePair<string, List<int>> relocAddresses in reloc) 
+					foreach (KeyValuePair<string, List<int>> relocAddresses in reloc)
 					{
 						Console.WriteLine("oops!");
 					}
@@ -586,19 +620,20 @@ namespace lInker
 
 			// write the section content
 			res.AddRange(values);
-			
+
 
 			// write the symbol table
-			foreach(KeyValuePair<string, SYM_TREE_ENTRY> entry in symTree)
+			foreach (KeyValuePair<string, SYM_TREE_ENTRY> entry in symTree)
 			{
 				// this is extremely specific and I do not remember what the problem here is, it works though so do not touch
-				if(entry.Value.n_scnum == 0 && entry.Value.n_type == 32 && !new string(entry.Value.n_name).Equals("___main"))
+				if (entry.Value.n_scnum == 0 && entry.Value.n_type == 32 && !new string(entry.Value.n_name).Equals("___main"))
 				{
-				 	/*throw new System.Exception*/ Console.WriteLine(String.Format("lInkErr3 - symbol is not defined for symbol {0}", new string(entry.Value.n_name)));
+					/*throw new System.Exception*/
+					Console.WriteLine(String.Format("lInkErr3 - symbol is not defined for symbol {0}", new string(entry.Value.n_name)));
 					Globals.COULD_NOT_FINISH = true;
 				}
 
-				if(Globals.DEBUGGING)
+				if (Globals.DEBUGGING)
 					Console.WriteLine("" + new string(entry.Value.n_name) + "\t\t-\t" + entry.Value.n_value + "\t\t-\t" + entry.Value.n_scnum);
 				res.AddRange(Helper.GetWritable(entry.Value));
 				dataStart += 18;
@@ -614,12 +649,12 @@ namespace lInker
 
 			#endregion
 
-			if(!Globals.COULD_NOT_FINISH)
+			if (!Globals.COULD_NOT_FINISH)
 			{
 				using (var fs = new FileStream("output.exe", FileMode.Create, FileAccess.Write))
-        		{
-            		fs.Write(res.ToArray(), 0, res.Count);
-        		}
+				{
+					fs.Write(res.ToArray(), 0, res.Count);
+				}
 				return res.ToArray();
 			}
 			else
