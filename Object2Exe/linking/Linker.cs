@@ -20,6 +20,9 @@ namespace lInker
 			Dictionary<string, List<LINKER_DATA_IMAGE_IMPORT_DATA>> descriptors = new();
 			Dictionary<string, string> libDllNames = new();
 			Dictionary<string, LINKER_DATA_IMPORT_HEADER> libHeaders = new();
+			
+			int textSectionLength = 0;
+
 			// TODO: 
 			// merge mergable sections - done
 			// throw errors for undefined stuff - done
@@ -91,6 +94,7 @@ namespace lInker
 
 						if (sectionName == ".text\0\0\0")
 						{
+							textSectionLength += section.content.Length;
 							COFF_SECTION_HEADER idataHdr = new(['.', 'i', 'd', 'a', 't', 'a', '\0', '\0'], 0, 0, 0, 0, 0, 0, 0, 0, 0);
 							mergedSections.Add(".idata\0\0", new(idataHdr, [0]));
 
@@ -421,9 +425,12 @@ namespace lInker
 			// IMPORT ADDRESS TABLE
 			idataSectionContent.AddRange(ILTable);
 
+			Dictionary<string, int> locationsInText = new();
+
 			foreach(KeyValuePair<string, int> newLocation in functionToTableOffset) 
 			{
 				functionToTableOffset[newLocation.Key] = newLocation.Value + offsetOfIAT + Constants.IMAGE_BASE;
+				locationsInText[newLocation.Key] = newLocation.Value + textSectionLength;
 			}
 
 
@@ -456,7 +463,6 @@ namespace lInker
 					catch (Exception ex)
 					{
 						string fixedKey = new string(pair.Key.Skip(pair.Key.IndexOf("_") + 1).TakeWhile((char ch) => { return ch != '\0'; }).ToArray());
-						Console.WriteLine(fixedKey);
 						if (fixedKey[1] == '_')
 						{
 							fixedKey = new string(fixedKey.Skip(fixedKey.IndexOf("_") + 1).TakeWhile((char ch) => { return ch != '\0'; }).ToArray());
@@ -464,23 +470,28 @@ namespace lInker
 
 						if (functionToTableOffset.ContainsKey(fixedKey))
 						{
-							Console.WriteLine("offset is " + (functionToTableOffset[fixedKey] - offsetOfIAT + num - Constants.IMAGE_BASE));
-							Console.WriteLine(sectionLocation);
-							byte[] bytes = BitConverter.GetBytes(functionToTableOffset[fixedKey] - offsetOfIAT + num - Constants.IMAGE_BASE - 3);
+							int target = locationsInText[fixedKey];
+							int current =  num + 4;
+							Console.WriteLine("the distance is " + (target-current));
+
+							byte[] bytes = BitConverter.GetBytes(target - current);
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
 						else if (fixedKey == ".idata$5")
 						{
-							Console.WriteLine("offset is " + (functionToTableOffset.ToArray()[0].Value + sectionLocation));
 							byte[] bytes = BitConverter.GetBytes(functionToTableOffset.ToArray()[0].Value + sectionLocation);
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
 						else if (fixedKey == ".rdata") 
 						{
 							int tmp = 0;
-							int newOffset = sectionLocation + mergedSections[".idata\0\0"].content.Length + Constants.IMAGE_BASE + (int)Helper.ExtractInt(content.Skip(num).Take(4).ToArray(), ref tmp);
-							Console.WriteLine("offset is " + newOffset);
-							byte[] bytes = BitConverter.GetBytes(newOffset);
+							byte[] bytes = BitConverter.GetBytes(sectionLocation + mergedSections[".idata\0\0"].content.Length + Constants.IMAGE_BASE + (int)Helper.ExtractInt(content.Skip(num).Take(4).ToArray(), ref tmp));
+							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
+						}
+						else if (fixedKey == ".data")
+						{
+							int tmp = 0;
+							byte[] bytes = BitConverter.GetBytes(sectionLocation + mergedSections[".idata\0\0"].content.Length + Constants.IMAGE_BASE + (int)Helper.ExtractInt(content.Skip(num).Take(4).ToArray(), ref tmp));
 							content = [.. content.Take(num), .. bytes, .. content.Skip(num + 4)];
 						}
 						else 
