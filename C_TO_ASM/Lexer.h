@@ -19,6 +19,8 @@ class Lexer
 		static TokenType getTokenType(const Token& token);
 
 	private:
+		static std::map<std::string, VariableType> variables;
+
 		/// <summary>
 		/// A function which returns whether the given value is a variable / function type.
 		/// </summary>
@@ -60,6 +62,24 @@ class Lexer
 		/// </summary>
 		/// <param name="token"></param>
 		static bool isIdentifier(const Token& token);
+
+		/// <summary>
+		/// A function which handles chars in file.
+		/// </summary>
+		/// <param name="i">The index</param>
+		static void handleChars(const size_t i);
+
+		/// <summary>
+		/// A function which handles pointer innitiations
+		/// </summary>
+		/// <param name="i">The index</param>
+		static void handlePointers(const size_t i);
+
+		/// <summary>
+		/// A function which handles arrays innitiations
+		/// </summary>
+		/// <param name="i">The index</param>
+		static void handleArrays(const size_t i);
 
 		/// <summary>
 		/// A function which decides the type of the value.

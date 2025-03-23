@@ -2,11 +2,15 @@
 #include "Lexer.h"
 
 size_t Parser::tempVars = 0;
+size_t Parser::varCounter = 0;
+size_t Parser::funcCounter = 0;
 
 TokenTreeNode* Parser::root = new TokenTreeNode(Token("root", 0));
 TokenTreeNode* Parser::currentParent = root;
-TokenTreeNode* Parser::currentAction;
-std::map<TokenType, std::function<void (size_t&)>> Parser::heatmap = { { Keyword, [](size_t& i) { handleKeyword(i); } }, { Open_Body, [](const size_t& i) { handlePBC(i); } }, { Close_Body, [](const size_t& i) { handlePBC(i); } }, { Open_Bracket, [](const size_t& i) { handlePBC(i); } }, { Close_Bracket, [](const size_t& i) { handlePBC(i); } }, { Open_Parentheses, [](const size_t& i) { handlePBC(i); } }, { Close_Parentheses, [](const size_t& i) { handlePBC(i); } }, { Ternary_Condition, [](size_t& i) { handleTernary(i); } }, { Variable_Definition, [](const size_t& i) { handleVariableDefinition(i); } }, { Function_Definition, [](size_t& i) { handleFunctionDefinition(i); } }, { Function_Call, [](size_t& i) { handleCall(i); } }, { LogOP, [](const size_t& i) { handleLogicalOperand(i); } }, { BitOP, [](size_t& i) { handleBitMathOperator(i); } }, { MathOP, [](size_t& i) { handleBitMathOperator(i); } }, { Comparison, [](size_t& i) { handleComparison(i); } }, { Assignment, [](size_t& i) { handleAssignment(i); } }, { Condition, [](size_t& i) { handleCondition(i); } }, { Loop, [](size_t& i) { handleLoop(i); } } };
+TokenTreeNode* Parser::currentAction = nullptr;
+std::deque<TokenTreeNode*> Parser::lastPBC;
+
+std::map<TokenType, std::function<void (size_t&)>> Parser::heatmap = { { Keyword, [](size_t& i) { handleKeyword(i); } }, { OpenBody, [](const size_t& i) { handlePBC(i); } }, { CloseBody, [](const size_t& i) { handlePBC(i); } }, { OpenBracket, [](const size_t& i) { handlePBC(i); } }, { CloseBracket, [](const size_t& i) { handlePBC(i); } }, { OpenParentheses, [](const size_t& i) { handlePBC(i); } }, { CloseParentheses, [](const size_t& i) { handlePBC(i); } }, { TernaryCondition, [](size_t& i) { handleTernary(i); } }, { VariableDefinition, [](const size_t& i) { handleVariableDefinition(i); } }, { FunctionDefinition, [](size_t& i) { handleFunctionDefinition(i); } }, { FunctionCall, [](size_t& i) { handleCall(i); } }, { LogOP, [](const size_t& i) { handleLogicalOperand(i); } }, { BitOP, [](size_t& i) { handleBitMathOperator(i); } }, { MathOP, [](size_t& i) { handleBitMathOperator(i); } }, { Comparison, [](size_t& i) { handleComparison(i); } }, { Assignment, [](size_t& i) { handleAssignment(i); } }, { Condition, [](size_t& i) { handleCondition(i); } }, { Loop, [](size_t& i) { handleLoop(i); } } };
 
 TokenTreeNode* Parser::parse()
 {
@@ -45,7 +49,7 @@ size_t Parser::generateAST(size_t from, size_t to)
 
 FunctionHeader Parser::getCurrentFunction(TokenTreeNode* tempParent)
 {
-	while(tempParent != nullptr && !tempParent->is(Function_Definition))
+	while(tempParent != nullptr && !tempParent->is(FunctionDefinition))
 		tempParent = tempParent->parent;
 
 	if(tempParent == nullptr)
@@ -80,10 +84,15 @@ VariableType Parser::currentFunctionGetVariableType(const std::string& varName) 
 void Parser::setVariableType(const std::string& funcName, const std::string& varName, VariableType additionalType)
 {
 	const bool existed = functions[funcName].variables.contains(varName);
-	functions[funcName].variables[varName] = VariableInfo(functions[funcName].currentOffset, additionalType);
+	size_t offset = -1;
 
-	if(!existed)
-		functions[funcName].currentOffset += variableTypeSize.at(additionalType);
+	if (!existed && funcName != "" && !varName.ends_with("$return"))
+		offset = functions[funcName].currentOffset + variableTypeSize.at(additionalType);
+
+	functions[funcName].variables[varName] = VariableInfo(offset, additionalType);
+
+	if(!existed && funcName != "" && !varName.ends_with("$return"))
+		functions[funcName].currentOffset = offset;
 }
 
 void Parser::currentFunctionSetVariableType(const std::string& varName, VariableType additionalType)
@@ -110,7 +119,7 @@ void Parser::currentFunctionRemoveVariable(const std::string& varName)
 
 void Parser::handleParentheses(size_t& i, bool hasOpen)
 {
-	if (!tokens[i].is(Open_Parentheses) && hasOpen)
+	if (!tokens[i].is(OpenParentheses) && hasOpen)
 		throw std::runtime_error("Cannot handle parentheses without parentheses!");
 
 	size_t counter = 1;
@@ -121,10 +130,10 @@ void Parser::handleParentheses(size_t& i, bool hasOpen)
 
 	for(; j < tokens.size() && counter != 0; j++)
 	{
-		if (tokens[j].is(Open_Parentheses))
+		if (tokens[j].is(OpenParentheses))
 			counter++;
 
-		else if (tokens[j].is(Close_Parentheses))
+		else if (tokens[j].is(CloseParentheses))
 			counter--;
 	}
 
@@ -140,41 +149,52 @@ void Parser::handleParentheses(size_t& i, bool hasOpen)
 void Parser::handlePBC(const size_t& i)
 {
 	auto* child = new TokenTreeNode(tokens[i]);
+	std::map<TokenType, TokenType> opposits = { { OpenBody, CloseBody }, {CloseBody, OpenBody}, {OpenBracket, CloseBracket}, {CloseBracket, OpenBracket}, {OpenParentheses, CloseParentheses}, {CloseParentheses, OpenParentheses} };
 
-	if(tokens[i].is(Close_Body, Close_Bracket, Close_Parentheses))
+	if(tokens[i].is(CloseBody, CloseBracket, CloseParentheses))
 	{
-		while(!currentParent->is(Ternary) && (tokens[i].is(Close_Body) && !currentParent->is(Open_Body) || tokens[i].is(Close_Bracket) && !currentParent->is(Open_Bracket) || tokens[i].is(Close_Parentheses) && !currentParent->is(Open_Parentheses)) && !currentParent->is(Innitializer, Term, Action))
+		if (lastPBC.back()->type == opposits.at(tokens[i].type))
 		{
-			currentParent = currentParent->parent;
+			currentParent = lastPBC.back();
+			lastPBC.pop_back();
 
-			if(currentParent == nullptr)
-				throw std::runtime_error("This is nullptr!");
+			currentParent->addChild(child);
+
+			while (currentParent->is(OpenBody, Innitializer, Term, TermAssignment, Action))
+			{
+				if (currentParent->is("for") && currentParent->children.size() < 4)
+					break;
+
+				else if (currentParent->is("while") && currentParent->children.size() < 2)
+					break;
+
+				currentParent = currentParent->parent;
+			}
 		}
-
-		currentParent->addChild(child);
 	}
 
 	else
 		currentParent->addChild(child);
 
-	if(tokens[i].is(Open_Body, Open_Bracket, Open_Parentheses))
+	if (tokens[i].is(OpenBody, OpenBracket, OpenParentheses))
+	{
 		currentParent = child;
+		lastPBC.push_back(child);
+	}
 
 	else
 	{
-		currentParent = currentParent->parent;
-
 		if(currentParent->is(Condition, Loop, LogOP, MathOP, BitOP))
 			currentParent = currentParent->parent;
 	}
 
-	if(tokens[i].is(Close_Body) && currentParent->is(Function_Definition))
+	if(tokens[i].is(CloseBody) && currentParent->is(FunctionDefinition))
 		currentParent = currentParent->parent;
 }
 
 void Parser::handleArguments(size_t& i)
 {
-	if(!currentParent->is(Function_Definition, Function_Call))
+	if(!currentParent->is(FunctionDefinition, FunctionCall))
 		throw std::runtime_error("Cannot handle arguments without function definition or call as parent!");
 
 	auto* arguments = new TokenTreeNode(Token("", tokens[i].line, Arguments));
@@ -191,7 +211,7 @@ void Parser::handleArguments(size_t& i)
 
 void Parser::handleVariableDefinition(const size_t& i)
 {
-	if(!tokens[i].is(Variable_Definition))
+	if(!tokens[i].is(VariableDefinition))
 		throw std::runtime_error("Cannot handle variable definition without a variable definition!");
 
 	currentFunctionSetVariableType(tokens[i].value, tokens[i].additionalType);
@@ -202,19 +222,23 @@ void Parser::handleVariableDefinition(const size_t& i)
 
 void Parser::handleFunctionDefinition(size_t& i)
 {
-	if(!tokens[i].is(Function_Definition))
+	if(!tokens[i].is(FunctionDefinition))
 		throw std::runtime_error("Cannot handle function definition without a function definition!");
 
 	auto* child = new TokenTreeNode(tokens[i]);
 	currentParent->addChild(child);
 
 	functions[tokens[i].value].start = child;
-	functions[""].variables[tokens[i].value + "$return"] = VariableInfo(variableTypeSize[tokens[i].additionalType], tokens[i].additionalType);
+	functions[tokens[i].value].returnVar = tokens[i].value + "$return";
+	functions[tokens[i].value].variables[tokens[i].value + "$return"] = VariableInfo(-1, tokens[i].additionalType);
+
+	std::string data = tokens[i].is(Char) ? "'0'" : "0";
+	dataSection[tokens[i].value + "$return"] = { Token(data, tokens[i].line, Value, tokens[i].additionalType) };
 
 	currentParent = child;
 
 	for(; i < tokens.size(); i++)
-		if(tokens[i].is(Open_Parentheses))
+		if(tokens[i].is(OpenParentheses))
 			break;
 
 	handleArguments(i);
@@ -243,7 +267,7 @@ void Parser::handleAssignment(size_t& i)
 	if(currentParent->children.empty())
 		throw std::runtime_error("Assignment must be to a Variable!");
 
-	if(!currentParent->children.back()->is(Variable, Variable_Definition))
+	if(!currentParent->children.back()->is(Variable, VariableDefinition))
 		throw std::runtime_error("Assignment must be to a Value, Variable or a Function Call return!");
 
 	TokenTreeNode* lastParent = currentParent;
@@ -258,21 +282,21 @@ void Parser::handleAssignment(size_t& i)
 	currentParent = child;
 
 	size_t j = i + 1;
-	while(j < tokens.size() && Helper::vectorFind({ MathOP, BitOP, LogOP, Value, Variable, Open_Parentheses, Close_Parentheses, Function_Call, Ternary_Condition, Ternary_Dividor, Comparison }, tokens[j].type))
+	while(j < tokens.size() && Helper::vectorFind({ MathOP, BitOP, LogOP, Value, Variable, OpenParentheses, CloseParentheses, FunctionCall, TernaryCondition, TernaryDividor, Comparison }, tokens[j].type))
 		j++;
 
-	if(tokens[j].is(Open_Body))
+	if(tokens[j].is(OpenBody))
 		j--;
 
 	const size_t before = i + 1;
 	i = generateAST(i + 1, j + 1) - 1;
 
-	if(tokens[i + 1].is(Line_End))
+	if(tokens[i + 1].is(LineEnd))
 		i++;
 
 	for(size_t k = before; k < j + 1; k++)
 	{
-		if(tokens[k].is(Ternary_Condition))
+		if(tokens[k].is(TernaryCondition))
 		{
 			currentParent = lastParent;
 			return;
@@ -293,10 +317,10 @@ void Parser::handleBitMathOperator(size_t& i)
 	if(!tokens[i].is(bitwiseOperators) && !tokens[i].is(arithmeticOperators))
 		throw std::runtime_error("Cannot handle operator without an operator!");
 
-	const bool inPar = currentParent->is(Open_Parentheses);
+	const bool inPar = currentParent->is(OpenParentheses);
 	size_t j = 0;
 	for(j = i + 1; j < tokens.size(); j++)
-		if(!tokens[j].is(Value, Variable, Variable_Definition, Function_Call, Open_Parentheses, Close_Parentheses))
+		if(!tokens[j].is(Value, Variable, VariableDefinition, FunctionCall, OpenParentheses, CloseParentheses))
 			break;
 
 	TokenTreeNode* temp = currentParent->children.back();
@@ -315,10 +339,10 @@ void Parser::handleBitMathOperator(size_t& i)
 
 void Parser::handleCall(size_t& i)
 {
-	if(!tokens[i].is(Function_Call))
+	if(!tokens[i].is(FunctionCall))
 		throw std::runtime_error("Cannot handle call without a call!");
 
-	auto* child = new TokenTreeNode(Token(tokens[i].value, tokens[i].line, Function_Call));
+	auto* child = new TokenTreeNode(tokens[i]);
 	currentParent->addChild(child);
 	currentParent = child;
 
@@ -342,17 +366,17 @@ void Parser::handleReturn(size_t& i)
 
 	size_t j = 0;
 	for(j = i + 1; j < tokens.size(); j++)
-		if(tokens[j].is(Line_End))
+		if(tokens[j].is(LineEnd))
 			break;
 
 	j++;
 
 	for(size_t k = i + 1; k < j; k++)
 	{
-		if(tokens[k].is(Line_End))
+		if(tokens[k].is(LineEnd))
 			break;
 
-		if(!tokens[k].is(Value, Variable, Variable_Definition))
+		if(!tokens[k].is(Value, Variable, VariableDefinition))
 			notRegular = true;
 	}
 
@@ -361,15 +385,20 @@ void Parser::handleReturn(size_t& i)
 		TokenTreeNode* lastParent = currentParent;
 		VariableType additionalType = UnknownType;
 
-		for(size_t k = i + 1; k < j; k++)
-			if(tokens[k].is(Value, Variable, Variable_Definition, Function_Call))
+		for (size_t k = i + 1; k < j; k++)
+		{
+			if (tokens[k].is(Value, Variable, VariableDefinition, FunctionCall))
+			{
 				additionalType = tokens[k].additionalType;
+				break;
+			}
+		}
 
 		const std::string name = getCurrentFunction().name + "$$temp" + std::to_string(tempVars++);
 		currentFunctionSetVariableType(name, additionalType);
 
 		auto* assignment = new TokenTreeNode(Token("=", tokens[i].line, Assignment));
-		assignment->addChild(new TokenTreeNode(Token(name, tokens[i].line, Variable_Definition)));
+		assignment->addChild(new TokenTreeNode(Token(name, tokens[i].line, VariableDefinition, additionalType)));
 		currentParent->addChild(assignment);
 		currentParent = assignment;
 
@@ -434,7 +463,7 @@ void Parser::handleLogicalOperand(const size_t& i)
 	if(!tokens[i].is("||", "&&"))
 		throw std::runtime_error("Cannot handle logical operand without logical operand!");
 
-	while(!currentParent->is(Term, Open_Body, Open_Parentheses, Assignment))
+	while(!currentParent->is(Term, OpenBody, OpenParentheses, Assignment))
 		currentParent = currentParent->parent;
 
 	TokenTreeNode* temp = currentParent->children.back();
@@ -476,10 +505,10 @@ size_t Parser::getTernaryDividor(const size_t& i)
 
 	for(j = i + 1; j < tokens.size(); j++)
 	{
-		if(tokens[j].is(Ternary_Condition))
+		if(tokens[j].is(TernaryCondition))
 			dividors--;
 
-		if(tokens[j].is(Ternary_Dividor))
+		if(tokens[j].is(TernaryDividor))
 			dividors++;
 
 		if(dividors == 1)
@@ -497,13 +526,13 @@ size_t Parser::getTernaryEnd(size_t dividor)
 	size_t end = 0, parentheses = 0;
 	for(end = dividor + 1; end < tokens.size(); end++)
 	{
-		if(tokens[end].is(Open_Parentheses))
+		if(tokens[end].is(OpenParentheses))
 			parentheses--;
 
-		if(tokens[end].is(Close_Parentheses))
+		if(tokens[end].is(CloseParentheses))
 			parentheses++;
 
-		if(tokens[end].is(Line_End) || tokens[end].is(",") || parentheses == 1)
+		if(tokens[end].is(LineEnd) || tokens[end].is(",") || parentheses == 1)
 			break;
 	}
 
@@ -521,7 +550,7 @@ size_t Parser::getTernaryEnd(size_t dividor)
 void Parser::handleCallTernary(size_t& i, size_t dividor, size_t end)
 {
 	TokenTreeNode* lastParent = currentParent->parent;
-	while(lastParent->parent != nullptr && !lastParent->parent->is(Open_Body, Open_Parentheses, Innitializer, Term, TermAssignment, Action))
+	while(lastParent->parent != nullptr && !lastParent->parent->is(OpenBody, OpenParentheses, Innitializer, Term, TermAssignment, Action))
 		lastParent = lastParent->parent;
 
 	auto* comparison = new TokenTreeNode(currentParent->children.back());
@@ -552,11 +581,11 @@ void Parser::handleCallTernary(size_t& i, size_t dividor, size_t end)
 
 	currentParent = lastParent->parent;
 
-	while(!currentParent->is(Open_Body, Open_Parentheses, Term, TermAssignment, Action, Innitializer))
+	while(!currentParent->is(OpenBody, OpenParentheses, Term, TermAssignment, Action, Innitializer))
 		currentParent = currentParent->parent;
 
 	auto* tempAssignment = new TokenTreeNode(Token("=", tokens[i].line, Assignment));
-	tempAssignment->addChild(new TokenTreeNode(TokenTreeNode(Token(name, tokens[i].line, Variable_Definition, additionalType))));
+	tempAssignment->addChild(new TokenTreeNode(TokenTreeNode(Token(name, tokens[i].line, VariableDefinition, additionalType))));
 	tempAssignment->addChild(comparison);
 	currentParent->addChild(tempAssignment, lastParent->i);
 
@@ -564,7 +593,7 @@ void Parser::handleCallTernary(size_t& i, size_t dividor, size_t end)
 
 	i = generateAST(i, end - 1);
 
-	while(!currentParent->is(Open_Body, Open_Parentheses, Term, TermAssignment, Action, Innitializer))
+	while(!currentParent->is(OpenBody, OpenParentheses, Term, TermAssignment, Action, Innitializer))
 		currentParent = currentParent->parent;
 
 	currentParent->addChild(lastParent);
@@ -578,7 +607,7 @@ void Parser::handleTernary(size_t& i)
 	size_t dividor = getTernaryDividor(i);
 	size_t end = getTernaryEnd(dividor);
 
-	if(currentParent->is(Arguments) && currentParent->parent->is(Function_Call))
+	if(currentParent->is(Arguments) && currentParent->parent->is(FunctionCall))
 	{
 		handleCallTernary(i, dividor, end);
 		return;
@@ -589,10 +618,10 @@ void Parser::handleTernary(size_t& i)
 	if(!currentParent->parent->is(Ternary))
 		lastParent = currentParent->parent;
 
-	if(lastParent->is(Arguments) && lastParent->parent->is(Function_Call))
+	if(lastParent->is(Arguments) && lastParent->parent->is(FunctionCall))
 		lastParent = currentParent->parent->parent;
 
-	if(currentParent->is(Keyword, Assignment) || currentParent->is(Open_Parentheses) && currentParent->parent->is(Arguments))
+	if(currentParent->is(Keyword, Assignment) || currentParent->is(OpenParentheses) && currentParent->parent->is(Arguments))
 		currentAction = new TokenTreeNode(currentParent, currentParent->is(Assignment));
 
 	if(currentAction->is(Assignment))
@@ -616,14 +645,14 @@ void Parser::handleTernary(size_t& i)
 	term->addChild(new TokenTreeNode(Token("", tokens[i].line, TermAssignment)));
 	term->addChild(comparison);
 
-	auto* body = new TokenTreeNode(Token("{", tokens[i].line, Open_Body));
+	auto* body = new TokenTreeNode(Token("{", tokens[i].line, OpenBody));
 	condition->addChild(body);
 	currentParent = body;
 
 	generateAST(i + 1, dividor);
 	TokenTreeNode* value1 = body->children.back();
 
-	if(value1->is(Value, Variable, Variable_Definition, Open_Parentheses, LogOP, BitOP, MathOP, Comparison, Assignment))
+	if(value1->is(Value, Variable, VariableDefinition, OpenParentheses, LogOP, BitOP, MathOP, Comparison, Assignment))
 	{
 		body->removeChild(body->children.size() - 1);
 
@@ -631,7 +660,7 @@ void Parser::handleTernary(size_t& i)
 		body->children.back()->addChild(value1);
 	}
 
-	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body)));
+	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, CloseBody)));
 
 	currentParent = body->parent->parent;
 
@@ -639,7 +668,7 @@ void Parser::handleTernary(size_t& i)
 	currentParent->addChild(condition);
 	currentParent = condition;
 
-	body = new TokenTreeNode(Token("{", tokens[i].line, Open_Body));
+	body = new TokenTreeNode(Token("{", tokens[i].line, OpenBody));
 	condition->addChild(body);
 	currentParent = body;
 
@@ -647,7 +676,7 @@ void Parser::handleTernary(size_t& i)
 
 	TokenTreeNode* value2 = body->children.back();
 
-	if(value2->is(Value, Variable, Variable_Definition, Open_Parentheses, LogOP, BitOP, MathOP, Comparison, Assignment))
+	if(value2->is(Value, Variable, VariableDefinition, OpenParentheses, LogOP, BitOP, MathOP, Comparison, Assignment))
 	{
 		body->removeChild(body->children.size() - 1);
 
@@ -655,7 +684,7 @@ void Parser::handleTernary(size_t& i)
 		body->children.back()->addChild(value2);
 	}
 
-	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, Close_Body)));
+	body->addChild(new TokenTreeNode(Token("}", tokens[i].line, CloseBody)));
 
 	currentParent = lastParent;
 	i = end - 1;
@@ -664,7 +693,7 @@ void Parser::handleTernary(size_t& i)
 size_t Parser::findNextSemicolon(size_t i)
 {
 	size_t sem = i;
-	while(sem < tokens.size() && !tokens[sem].is(Line_End))
+	while(sem < tokens.size() && !tokens[sem].is(LineEnd))
 		sem++;
 
 	if(sem >= tokens.size())
@@ -676,10 +705,17 @@ size_t Parser::findNextSemicolon(size_t i)
 void Parser::handleFor(size_t& i)
 {
 	size_t sem1 = findNextSemicolon(i);
-	size_t sem2 = findNextSemicolon(sem1);
-	size_t sem3 = findNextSemicolon(sem2);
+	size_t sem2 = findNextSemicolon(sem1 + 1);
+	size_t sem3 = 0;
 
-	currentParent->addChild(new TokenTreeNode(tokens[i]));
+	for (sem3 = sem2 + 1; sem3 < tokens.size(); sem3++)
+		if (tokens[sem3].is(OpenBody))
+			break;
+
+	if (sem3 >= tokens.size())
+		throw std::runtime_error("no closers!");
+
+	sem3--;
 
 	TokenTreeNode* loop = currentParent;
 
@@ -712,10 +748,8 @@ void Parser::handleWhile(size_t& i)
 	size_t end = 0;
 
 	for(end = i; end < tokens.size(); end++)
-		if(tokens[end].is(Close_Parentheses) && tokens[end + 1].is(Open_Body))
+		if(tokens[end].is(CloseParentheses) && tokens[end + 1].is(OpenBody))
 			break;
-
-	currentParent->addChild(new TokenTreeNode(tokens[i]));
 
 	TokenTreeNode* loop = currentParent;
 
@@ -734,10 +768,10 @@ void Parser::handleDoWhile(size_t& i)
 	size_t bodies = 0, end = 0;
 	for(end = i + 1; end < tokens.size(); end++)
 	{
-		if(tokens[end].is(Open_Body))
+		if(tokens[end].is(OpenBody))
 			bodies++;
 
-		else if(tokens[end].is(Close_Body))
+		else if(tokens[end].is(CloseBody))
 			bodies--;
 
 		if(bodies == 0)
@@ -750,7 +784,7 @@ void Parser::handleDoWhile(size_t& i)
 	const size_t endBody = end;
 
 	for(end = endBody + 1; end < tokens.size(); end++)
-		if(tokens[end].is(Line_End) && tokens[end - 1].is(Close_Parentheses))
+		if(tokens[end].is(LineEnd) && tokens[end - 1].is(CloseParentheses))
 			break;
 
 	const size_t endWhile = end + 1;
@@ -758,8 +792,8 @@ void Parser::handleDoWhile(size_t& i)
 	if(endWhile >= tokens.size())
 		throw std::runtime_error("Error: No match line end was found");
 
-	tokens[endBody + 1].additionalType = Do_While;
-	auto* loop = new TokenTreeNode(Token("while", tokens[endBody + 1].line, Loop, Do_While));
+	tokens[endBody + 1].additionalType = DoWhile;
+	auto* loop = new TokenTreeNode(Token("while", tokens[endBody + 1].line, Loop, DoWhile));
 	currentParent->addChild(loop);
 	currentParent = loop;
 
@@ -775,7 +809,7 @@ void Parser::handleDoWhile(size_t& i)
 
 	i = end - 1;
 	currentParent = loop->parent;
-	loop->additionalType = Do_While;
+	loop->additionalType = DoWhile;
 }
 
 void Parser::handleLoop(size_t& i)
@@ -792,7 +826,7 @@ void Parser::handleLoop(size_t& i)
 	if(tokens[i].is("for"))
 		handleFor(i);
 
-	else if(tokens[i].is("while") && !tokens[i].is(Do_While))
+	else if(tokens[i].is("while") && !tokens[i].is(DoWhile))
 		handleWhile(i);
 }
 
@@ -803,6 +837,8 @@ void Parser::finalCorrections()
 	correctOneChildCondition(root);
 	correctOperands(root);
 	correctAssignment(root);
+	correctFunctionCallUsage(root);
+	//fixNames();
 }
 
 void Parser::correctParentheses(TokenTreeNode* tempParent)
@@ -813,11 +849,11 @@ void Parser::correctParentheses(TokenTreeNode* tempParent)
 	for(TokenTreeNode* child : tempParent->children)
 		correctParentheses(child);
 
-	if(tempParent->is(Open_Parentheses))
+	if(tempParent->is(OpenParentheses))
 	{
 		TokenTreeNode* open = tempParent;
 
-		if(open->is(Open_Parentheses) && !open->children.empty() && open->children.back()->is(Close_Parentheses) && open->parent->is(Arguments))
+		if(open->is(OpenParentheses) && !open->children.empty() && open->children.back()->is(CloseParentheses) && open->parent->is(Arguments))
 		{
 			TokenTreeNode* parent = open->parent;
 			open->removeAndDelete(open->children.size() - 1);
@@ -828,7 +864,7 @@ void Parser::correctParentheses(TokenTreeNode* tempParent)
 			parent->removeChild(open->i);
 		}
 
-		else if(open->children.size() == 2 || open->children.size() == 1 && !open->children.front()->is(Close_Parentheses))
+		else if(open->children.size() == 2 || open->children.size() == 1 && !open->children.front()->is(CloseParentheses))
 		{
 			TokenTreeNode* parent = open->parent;
 			auto* front = new TokenTreeNode(open->children.front());
@@ -839,11 +875,11 @@ void Parser::correctParentheses(TokenTreeNode* tempParent)
 			parent->addChild(front, i);
 		}
 
-		else if(open->children.size() == 1 && open->children.front()->is(Close_Parentheses) || open->children.empty())
+		else if(open->children.size() == 1 && open->children.front()->is(CloseParentheses) || open->children.empty())
 			tempParent->parent->removeAndDelete(tempParent->i);
 	}
 
-	else if(!tempParent->children.empty() && tempParent->children.back()->is(Close_Parentheses))
+	else if(!tempParent->children.empty() && tempParent->children.back()->is(CloseParentheses))
 		tempParent->removeAndDelete(static_cast<long long>(tempParent->children.size() - 1));
 }
 
@@ -851,10 +887,10 @@ void Parser::removeNoneVariablesArguments()
 {
 	for(TokenTreeNode* child : root->children)
 	{
-		if(child->is(Function_Definition) && functions.at(child->value).stage && child->children[0]->is(Arguments))
+		if(child->is(FunctionDefinition) && functions.at(child->value).stage && child->children[0]->is(Arguments))
 		{
 			for(const TokenTreeNode* argument : child->children[0]->children)
-				if(!argument->is(Variable_Definition))
+				if(!argument->is(VariableDefinition))
 					child->children[0]->removeAndDelete(argument->i);
 
 			if(child->children[0]->children.empty())
@@ -868,14 +904,17 @@ void Parser::correctOperands(TokenTreeNode* tempParent)
 	for(TokenTreeNode* child : tempParent->children)
 		correctOperands(child);
 
-	if(Helper::vectorFind({ LogOP, Comparison }, tempParent->type) || Helper::vectorFind({ MathOP, BitOP }, tempParent->type) && !tempParent->parent->is(Assignment))
+	if (tempParent->parent == nullptr)
+		return;
+
+	if (!tempParent->parent->is(Assignment) && tempParent->is(LogOP, MathOP, BitOP, Comparison))
 	{
 		FunctionHeader header = getCurrentFunction(tempParent);
 		const std::string name = header.name + "$$temp" + std::to_string(tempVars++);
 
 		auto* assignment = new TokenTreeNode(Token("=", tempParent->line, Assignment));
-		auto* temp = new TokenTreeNode(Token(name, tempParent->line, Variable_Definition, Int));
-		currentFunctionSetVariableType(name, temp->additionalType);
+		auto* temp = new TokenTreeNode(Token(name, tempParent->line, VariableDefinition, Int));
+		setVariableType(name.substr(0, name.find("$$")), name, temp->additionalType);
 
 		TokenTreeNode* parent = tempParent->parent;
 		const long long i = tempParent->i;
@@ -902,54 +941,32 @@ void Parser::correctAssignment(TokenTreeNode* tempParent)
 	for(TokenTreeNode* child : tempParent->children)
 		correctAssignment(child);
 
-	if(!tempParent->is(Assignment) || tempParent->parent == nullptr)
-		return;
-
-	if(tempParent->parent->is(TermAssignment) && tempParent->is(Assignment) && tempParent->i == tempParent->parent->children.size() - 1)
+	if (tempParent->is(Assignment) && tempParent->parent->is(TermAssignment) && tempParent->i == tempParent->parent->children.size() - 1)
 		tempParent->parent->parent->addChild(new TokenTreeNode(Token(tempParent->children.front()->value, tempParent->line, Variable, tempParent->children.front()->additionalType)));
 
-	if(tempParent->parent->is(Assignment, LogOP, MathOP, BitOP, Comparison))
+	else if (tempParent->is(Assignment) && !tempParent->parent->is(OpenBody, Innitializer, Term, TermAssignment, Action, Unknown))
 	{
-		TokenTreeNode* body = tempParent->parent->parent;
-		TokenTreeNode* before = tempParent->parent;
+		TokenTreeNode* parent = tempParent->parent;
+		size_t before = tempParent->i;
 
-		while(body != nullptr && !body->is(Open_Body, Innitializer, Term, TermAssignment, Action))
+		while (!parent->is(OpenBody, Innitializer, Term, TermAssignment, Action))
 		{
-			before = body;
-			body = body->parent;
+			if (parent->parent == nullptr)
+				throw std::runtime_error("Could not fix assignment!");
+
+			before = parent->i;
+			parent = parent->parent;
 		}
 
-		if(body == nullptr)
-			throw std::runtime_error("Could not fix assignment!");
+		parent->addChild(new TokenTreeNode(tempParent), before);
 
-		Token tn = Token(tempParent->children[0]->value, tempParent->line, Variable, tempParent->additionalType);
+		Token tn(tempParent->children[0]->value, tempParent->line, Variable, tempParent->additionalType);
 
-		auto* assignment = new TokenTreeNode(tempParent);
-		assignment->parent->addChild(new TokenTreeNode(tn), tempParent->i);
-		body->addChild(assignment, before->i);
+		tempParent->parent->addChild(new TokenTreeNode(tn), tempParent->i);
 		tempParent->parent->removeAndDelete(tempParent->i);
-	}
 
-	else if(tempParent->parent->is(Term))
-	{
-		TokenTreeNode* assignment = tempParent;
-
-		Token tn = Token(assignment->children[0]->value, assignment->line, Variable, assignment->additionalType);
-
-		assignment->parent->addChild(new TokenTreeNode(tn));
-		assignment->parent->children[0]->addChild(new TokenTreeNode(assignment));
-		assignment->parent->removeAndDelete(assignment->i);
-	}
-
-	else if(tempParent->parent->is(Keyword))
-	{
-		TokenTreeNode* assignment = tempParent;
-
-		Token tn = Token(assignment->children[0]->value, assignment->line, Variable, assignment->additionalType);
-
-		assignment->parent->addChild(new TokenTreeNode(tn));
-		assignment->parent->parent->addChild(new TokenTreeNode(assignment), assignment->parent->i);
-		assignment->parent->removeAndDelete(assignment->i);
+		std::system("cls");
+		root->printTree();
 	}
 }
 
@@ -961,7 +978,7 @@ void Parser::correctOneChildCondition(TokenTreeNode* tempParent)
 	for(TokenTreeNode* child : tempParent->children)
 		correctOneChildCondition(child);
 
-	if(tempParent->is(LogOP) && tempParent->children[1]->is(Value))
+	if(tempParent->is(Term) && tempParent->children[1]->is(Value, Variable))
 	{
 		TokenTreeNode* temp = tempParent->children.back();
 		tempParent->children.pop_back();
@@ -970,5 +987,41 @@ void Parser::correctOneChildCondition(TokenTreeNode* tempParent)
 		child->addChild(temp);
 		child->addChild(new TokenTreeNode(Token("0", tempParent->line, Value, temp->additionalType)));
 		tempParent->addChild(child);
+	}
+}
+
+void Parser::correctFunctionCallUsage(TokenTreeNode* tempParent)
+{
+	if (tempParent == nullptr)
+		return;
+
+	for (TokenTreeNode* child : tempParent->children)
+		correctFunctionCallUsage(child);
+
+	if (tempParent->is(FunctionCall) && !tempParent->is(Void) && !tempParent->parent->is(OpenBody))
+	{
+		TokenTreeNode* temp = new TokenTreeNode(Token("=", tempParent->line, Assignment));
+		temp->addChild(new TokenTreeNode(Token(getCurrentFunction(tempParent).name + "$$temp" + std::to_string(tempVars++), tempParent->line, VariableDefinition, tempParent->additionalType)));
+		temp->addChild(new TokenTreeNode(tempParent));
+
+		Token tn(temp->children[0]->value, tempParent->line, Variable, tempParent->additionalType);
+		tempParent->parent->addChild(new TokenTreeNode(tn), tempParent->i);
+
+		TokenTreeNode* parent = tempParent->parent;
+		size_t before = tempParent->i;
+
+		while (!parent->is(OpenBody, Innitializer, Term, TermAssignment, Action))
+		{
+			if (parent->parent == nullptr)
+				throw std::runtime_error("Could not fix assignment!");
+
+			before = parent->i;
+			parent = parent->parent;
+		}
+
+		parent->addChild(temp, before);
+		tempParent->parent->removeAndDelete(tempParent->i);
+		setVariableType(getCurrentFunction(temp).name, tn.value, tn.additionalType);
+
 	}
 }

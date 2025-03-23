@@ -6,7 +6,7 @@
 #include <functional>
 static const std::map<VariableType, int> bytes = { { Int, 4 }, { Float, 4 }, { Double, 8 }, { Char, 1 }, { Short, 2 }, { Long, 4 }, { LongLong, 8 }, { LongDouble, 8 } };
 static const std::map<std::string, std::string> comparisons = { { "==", "JE" }, { "!=", "JNE" }, { "<", "JL" }, { "<=", "JLE" }, { ">", "JG" }, { ">=", "JGE" } };
-static const std::map<std::string, std::string> math = { { "+", "ADD" }, { "-", "SUB" }, { "*", "IMUL" }, { "/", "IDIV" }, { "%", "IDIV" }, { "&", "AND" }, { "|", "OR" }, { "^", "XOR" }, { "~", "NOT" }, { "<<", "SHL" }, { ">>", "SHR" } };
+static const std::map<std::string, std::string> math = { { "+", "ADD" }, { "-", "SUB" }, { "*", "MUL" }, { "/", "DIV" }, { "%", "DIV" }, { "&", "AND" }, { "|", "OR" }, { "^", "XOR" }, { "~", "NOT" }, { "<<", "SHL" }, { ">>", "SHR" } };
 static const std::map<std::string, std::string> fmath = { { "+", "FADD" }, { "-", "FSUB" }, { "*", "FMUL" }, { "/", "FDIV" } };
 
 class Synthesizer
