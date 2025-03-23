@@ -14,11 +14,11 @@ _main:
 	mov ebp, esp
 	sub esp, 0
 
-	push [str2]
+	push [str1]
 	push 42
 	push 3.14159
 	push 'A'
-	push [str3]
+	push [str2]
 	push 255
 	call _printf
 	add esp, 93

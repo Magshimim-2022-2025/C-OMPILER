@@ -112,8 +112,9 @@ std::string Synthesizer::getTokenAsm(const TokenTreeNode* ttn)
 		case Value: 
 			if (ttn->is(String))
 			{
-				dataSection["str" + std::to_string(dataSection.size())] = { Token(ttn->value, ttn->line, ttn->type, ttn->additionalType, ttn->isDataSectionPointer) };
-				return "[str" + std::to_string(dataSection.size()) + "]";
+				std::string name = "str" + std::to_string(dataSection.size());
+				dataSection[name] = { Token(ttn->value, ttn->line, ttn->type, ttn->additionalType, ttn->isDataSectionPointer) };
+				return "[" + name + "]";
 			}
 
 			return ttn->value;
