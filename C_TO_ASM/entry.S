@@ -2,53 +2,26 @@
 
 
 .section .data
-	add_return: .long 0
 	main_return: .long 0
+	str1: ascii. "Integer: %d, Float: %.2f, Char: %c, String: %s, Hex: 0x%X\n"
+	str2: ascii. "Hello"
 
 .text
-	 .global 	_add
-	.def	_add;	.scl	2;	.type	32;	.endef
-_add:
-	push ebp
-	mov ebp, esp
-	sub esp, 12
-
-	mov eax, dword ptr [esp + 4]
-	mov ebx, dword ptr [esp + 8]
-	ADD eax, ebx
-
-	mov dword ptr [esp + 12], eax
-
-	mov eax, dword ptr [esp + 12]
-	mov [add_return], eax
-	mov esp, ebp
-	pop ebp
-	ret
-
-
 	 .global 	_main
 	.def	_main;	.scl	2;	.type	32;	.endef
 _main:
 	push ebp
 	mov ebp, esp
-	sub esp, 8
+	sub esp, 0
 
-	push 1
-	push 2
-	call _add
-	add esp, 8
-
-	mov eax, dword ptr[add_return]
-	mov dword ptr [esp + 8], eax
-
-	mov eax, dword ptr [esp + 8]
-	mov dword ptr [esp + 4], eax
-
-	mov eax, dword ptr [esp + 4]
-	mov [main_return], eax
-	mov esp, ebp
-	pop ebp
-	ret
+	push [str2]
+	push 42
+	push 3.14159
+	push 'A'
+	push [str3]
+	push 255
+	call _printf
+	add esp, 93
 
 	mov eax, 0
 	mov [main_return], eax

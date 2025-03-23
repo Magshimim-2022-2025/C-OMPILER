@@ -183,6 +183,13 @@ void Lexer::fixVariables()
 {
 	for(size_t i = 0; i < tokens.size(); i++)
 	{
+		if (i + 2 < tokens.size() && tokens[i].is(Int) && tokens[i + 1].is(".") && tokens[i + 2].is(Int))
+		{
+			tokens[i].value += "." + tokens[i + 2].value;
+			tokens[i].additionalType = Float;
+			tokens.erase(tokens.begin() + i + 1, tokens.begin() + i + 3);
+		}
+
 		if(tokens[i].is(Type) && tokens[i + 1].is(Variable))
 		{
 			tokens[i + 1].type = VariableDefinition;
