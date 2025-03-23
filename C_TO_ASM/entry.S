@@ -3,9 +3,7 @@
 
 .section .data
 	main_return: .long 0
-	str1: .ascii "hello world %s %s"
-	str2: .ascii "123"
-	str3: .ascii "312"
+	str1: .asciz "%d"
 
 .text
 	 .global 	_main
@@ -15,13 +13,18 @@ _main:
 	mov ebp, esp
 	sub esp, 16
 
-	mov dword ptr [esp + 12], 123
+	mov dword ptr [esp + 8], 1
 
-	mov dword ptr [esp + 12], 3
+	mov eax, dword ptr [esp + 8]
+	mov ebx, 1
+	SUB eax, ebx
+
+	mov dword ptr [esp + 12], eax
+
+	mov eax, dword ptr [esp + 12]
+	mov dword ptr [esp + 0], eax
 
 	mov dword ptr [esp + 0], OFFSET FLAT:str1
-	mov dword ptr [esp + 4], OFFSET FLAT:str2
-	mov dword ptr [esp + 8], OFFSET FLAT:str3
 	call _printf
 	mov eax, 0
 	mov [main_return], eax

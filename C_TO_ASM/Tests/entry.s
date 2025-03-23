@@ -3,11 +3,7 @@
 	.def	___main;	.scl	2;	.type	32;	.endef
 	.section .rdata,"dr"
 LC0:
-	.ascii "312\0"
-LC1:
-	.ascii "123\0"
-LC2:
-	.ascii "hello world %s %s\0"
+	.ascii "%d\0"
 	.text
 	.globl	_main
 	.def	_main;	.scl	2;	.type	32;	.endef
@@ -22,9 +18,8 @@ LFB10:
 	and	esp, -16
 	sub	esp, 16
 	call	___main
-	mov	DWORD PTR [esp+8], OFFSET FLAT:LC0
-	mov	DWORD PTR [esp+4], OFFSET FLAT:LC1
-	mov	DWORD PTR [esp], OFFSET FLAT:LC2
+	mov	DWORD PTR [esp+4], 123
+	mov	DWORD PTR [esp], OFFSET FLAT:LC0
 	call	_printf
 	mov	eax, 0
 	leave
