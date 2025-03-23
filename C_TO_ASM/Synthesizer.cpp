@@ -105,7 +105,7 @@ std::string Synthesizer::getTokenAsm(const TokenTreeNode* ttn)
 			if (dataSection.contains(ttn->value))
 				return "[" + ttn->value + "]";
 
-			return asmPtr.at(ttn->additionalType) + " [esp + " + (ttn->value) + "]";
+			return asmPtr.at(ttn->additionalType) + " [esp + " + std::to_string(getVariableOffset(ttn->value)) + "]";
 
 		case FunctionDefinition: return "_" + ttn->value.substr(ttn->value.find(' ') + 1);
 
@@ -174,33 +174,40 @@ TokenTreeNode* Synthesizer::handleCall(TokenTreeNode* ttn)
 
 	for (const TokenTreeNode* child : ttn->children[0]->children)
 	{
-		str = "\tpush ";
+		str = "\tmov " + asmPtr[child->additionalType] + " [esp + " + std::to_string(offset) + "], ";
+
+		if (child->is(String))
+			offset += 4;
+
+		else
+			offset += variableTypeSize[child->additionalType];
 
 		if (child->is(Variable))
 			str += getVariableOffsetStr(child->value);
 
 		else if (child->is(Value))
-			str += getTokenAsm(child);
-
-		else if (child->is(FunctionCall))
 		{
-			name = getVariableOffsetStr(varNames[child->i]);
+			name = getTokenAsm(child);
 
 			if (name.starts_with("[") && name.ends_with("]"))
 			{
 				name.pop_back();
 				name.erase(name.begin());
+
+				name = "OFFSET FLAT:" + name;
 			}
 
-			str += asmPtr.at(functions.at(child->value).rType) + " [esp + " + name + "]";
+			str += name;
 		}
 
-		offset += variableTypeSize[child->additionalType];
+		else if (child->is(FunctionCall))
+			str += asmPtr.at(functions.at(child->value).rType) + " [esp + " + getVariableOffsetStr(varNames[child->i] + "]");
+
 		addToCurrentBody(str + "\n");
 	}
 
 	str = "\tcall _" + ttn->value + "\n";
-	str += "\tadd esp, " + std::to_string(offset) + "\n\n";
+	//str += "\tadd esp, " + std::to_string(offset) + "\n\n";
 
 	addToCurrentBody(str);
 

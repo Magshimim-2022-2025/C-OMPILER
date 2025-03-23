@@ -3,8 +3,9 @@
 
 .section .data
 	main_return: .long 0
-	str1: .ascii "Integer: %d, Float: %.2f, Char: %c, String: %s, Hex: 0x%X\n"
-	str2: .ascii "Hello"
+	str1: .ascii "hello world %s %s"
+	str2: .ascii "123"
+	str3: .ascii "312"
 
 .text
 	 .global 	_main
@@ -12,17 +13,16 @@
 _main:
 	push ebp
 	mov ebp, esp
-	sub esp, 0
+	sub esp, 16
 
-	push [str1]
-	push 42
-	push 3.14159
-	push 'A'
-	push [str2]
-	push 255
+	mov dword ptr [esp + 12], 123
+
+	mov dword ptr [esp + 12], 3
+
+	mov dword ptr [esp + 0], OFFSET FLAT:str1
+	mov dword ptr [esp + 4], OFFSET FLAT:str2
+	mov dword ptr [esp + 8], OFFSET FLAT:str3
 	call _printf
-	add esp, 93
-
 	mov eax, 0
 	mov [main_return], eax
 	mov esp, ebp

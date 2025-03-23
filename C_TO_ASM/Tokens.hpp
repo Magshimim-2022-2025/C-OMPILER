@@ -42,7 +42,7 @@ static std::map<enum VariableType, std::string> variableTypeString = { { Char, "
 
 static std::map<VariableType, size_t> variableTypeSize = { { Char, sizeof(char) }, { Int, sizeof(int) }, { Double, sizeof(double) }, { Float, sizeof(float) }, { Void, 0 }, { Struct, 0 }, { String, sizeof(std::string) }, { Short, sizeof(short) }, { Long, sizeof(long) }, { LongLong, sizeof(long long) }, { LongDouble, sizeof(long double) } };
 
-static std::map<VariableType, std::string> asmPtr = { { Char, "byte ptr" }, { Int, "dword ptr" }, { Double, "qword ptr" }, { Float, "dword ptr" }, { Void, "dword ptr" }, { Struct, "dword ptr" }, { String, "byte ptr" }, { Short, "word ptr" }, { Long, "dword ptr" }, { LongLong, "qword ptr" }, { LongDouble, "tbyte ptr" } };
+static std::map<VariableType, std::string> asmPtr = { { Char, "byte ptr" }, { Int, "dword ptr" }, { Double, "qword ptr" }, { Float, "dword ptr" }, { Void, "dword ptr" }, { Struct, "dword ptr" }, { String, "dword ptr" }, { Short, "word ptr" }, { Long, "dword ptr" }, { LongLong, "qword ptr" }, { LongDouble, "tbyte ptr" } };
 
 static std::map<std::string, VariableType> stringVariableType = { { "char", Char }, { "int", Int }, { "double", Double }, { "float", Float }, { "void", Void }, { "struct", Struct } };
 
