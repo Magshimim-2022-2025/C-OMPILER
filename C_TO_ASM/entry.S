@@ -3,8 +3,8 @@
 
 .section .data
 	main_return: .long 0
-	str1: ascii. "Integer: %d, Float: %.2f, Char: %c, String: %s, Hex: 0x%X\n"
-	str2: ascii. "Hello"
+	str1: .ascii "Integer: %d, Float: %.2f, Char: %c, String: %s, Hex: 0x%X\n"
+	str2: .ascii "Hello"
 
 .text
 	 .global 	_main
