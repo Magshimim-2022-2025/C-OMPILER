@@ -394,7 +394,11 @@ TokenTreeNode* Synthesizer::handleKeyword(TokenTreeNode* ttn)
 {
 	if(ttn->is("return"))
 	{
-		std::string res = "\tmov [" + Parser::getCurrentFunction(ttn).name + "_return], " + getTokenAsm(ttn->children[0]) + "\n";
+		FunctionHeader h = Parser::getCurrentFunction(ttn);
+		std::string ax = variableTypeSize[h.rType] == 4 ? "eax" : "al";
+		
+		std::string res = "\tmov " + ax + ", " + getTokenAsm(ttn->children[0]) + "\n";
+		res += "\tmov [" + h.name + "_return]" + ", " + ax + "\n";
 		res += "\tmov esp, ebp\n\tpop ebp\n\tret\n\n";
 		addToCurrentBody(res);
 	}

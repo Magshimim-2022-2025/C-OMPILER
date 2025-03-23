@@ -31,7 +31,6 @@ void Lexer::lexicalAnalyze()
 			handleIncDec(i);
 	}
 
-	Helper::vectorPrint(tokens);
 	fixVariables();
 	addMathPriorities();
 	addFunctionCallType();
@@ -151,7 +150,7 @@ bool Lexer::isIdentifier(const Token& token)
 
 void Lexer::handleValues(const size_t i)
 {
-	if (!tokens[i].is(UnknownType))
+	if (!tokens[i].is(Void, UnknownType))
 		return;
 
 	if(Helper::stringContains(tokens[i].value, '"'))

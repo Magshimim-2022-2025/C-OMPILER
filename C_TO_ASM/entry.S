@@ -19,7 +19,8 @@ _add:
 
 	mov dword ptr [esp + 12], eax
 
-	mov [add_return], dword ptr [esp + 12]
+	mov eax, dword ptr [esp + 12]
+	mov [add_return], eax
 	mov esp, ebp
 	pop ebp
 	ret
@@ -43,12 +44,14 @@ _main:
 	mov eax, dword ptr [esp + 8]
 	mov dword ptr [esp + 4], eax
 
-	mov [main_return], dword ptr [esp + 4]
+	mov eax, dword ptr [esp + 4]
+	mov [main_return], eax
 	mov esp, ebp
 	pop ebp
 	ret
 
-	mov [main_return], 0
+	mov eax, 0
+	mov [main_return], eax
 	mov esp, ebp
 	pop ebp
 	ret
