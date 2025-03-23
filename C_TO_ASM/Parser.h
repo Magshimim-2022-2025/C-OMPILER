@@ -8,10 +8,14 @@ class Parser
 {
 	private:
 		static size_t tempVars;
+		static size_t varCounter;
+		static size_t funcCounter;
 
 		static TokenTreeNode* root;
 		static TokenTreeNode* currentParent;
 		static TokenTreeNode* currentAction;
+		static std::deque<TokenTreeNode*> lastPBC;
+
 		static std::map<TokenType, std::function<void (size_t&)>> heatmap;
 
 		friend class ErrorFinderParser;
@@ -279,4 +283,22 @@ class Parser
 		/// </summary>
 		/// <param name="tempParent">The current parent</param>
 		static void correctOneChildCondition(TokenTreeNode* tempParent);
+
+		/// <summary>
+		/// A function which moves function call to a different variable assignment in order to prevent problems.
+		/// </summary>
+		/// <param name="tempParent"The current parent></param>
+		static void correctFunctionCallUsage(TokenTreeNode* tempParent);
+
+		/// <summary>
+		/// A function which changes all functions' and variables' names to a serial number.
+		/// </summary>
+		static void fixNames();
+
+		/// <summary>
+		/// A function which changes a specific variable's name to a given name.
+		/// </summary>
+		/// <param name="tempParent"></param>
+		/// <param name="name"></param>
+		static void fixName(TokenTreeNode* tempParent, std::string name);
 };

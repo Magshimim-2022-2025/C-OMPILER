@@ -1,7 +1,7 @@
 #include "SemanticAnalyzer.h"
 #include "Globals.hpp"
 
-std::map<TokenType, std::function<ErrorInfo(size_t&)>> SemanticAnalyzer::heatmap = { { Variable_Definition, [](const size_t& i) { return SemanticAnalyzer::checkVariableDefinitions(i); } }, { Function_Definition, [](size_t& i) { return SemanticAnalyzer::checkFunctionDefinitions(i); } }, { Assignment, [](const size_t& i) { return SemanticAnalyzer::checkAssignments(i); } }, { Function_Call, [](const size_t& i) { return SemanticAnalyzer::checkFunctionCalls(i); } } };
+std::map<TokenType, std::function<ErrorInfo(size_t&)>> SemanticAnalyzer::heatmap = { { VariableDefinition, [](const size_t& i) { return SemanticAnalyzer::checkVariableDefinitions(i); } }, { FunctionDefinition, [](size_t& i) { return SemanticAnalyzer::checkFunctionDefinitions(i); } }, { Assignment, [](const size_t& i) { return SemanticAnalyzer::checkAssignments(i); } }, { FunctionCall, [](const size_t& i) { return SemanticAnalyzer::checkFunctionCalls(i); } } };
 
 std::deque<std::string> SemanticAnalyzer::preVariables;
 bool SemanticAnalyzer::inSignature = false;
@@ -16,7 +16,7 @@ void SemanticAnalyzer::analyze(long long from, long long to)
 
 	for(size_t i = from; i < static_cast<size_t>(to) && i < tokens.size(); i++)
 	{
-		if(tokens[i].is(Line_End))
+		if(tokens[i].is(LineEnd))
 			inSignature = false;
 
 		if(heatmap.contains(tokens[i].type))
@@ -40,18 +40,18 @@ ErrorInfo SemanticAnalyzer::checkVariableDefinitions(const size_t& i)
 	if(i + 1 == tokens.size())
 		return ErrorInfo(tokens[i].line, "Could not find Assignment or semicolon to the definition!");
 
-	else if(tokens[i + 1].is(Close_Parentheses))
+	else if(tokens[i + 1].is(CloseParentheses))
 	{
 		long long j = 0;
 		for(j = static_cast<long long>(i) - 1; j >= 0; j--)
-			if(tokens[j].is(Open_Parentheses))
+			if(tokens[j].is(OpenParentheses))
 				break;
 
 		if(j == -1)
 			return ErrorInfo(tokens[i].line, "Could not find Left Parentheses to close the definition!");
 	}
 
-	else if(!tokens[i + 1].is(Line_End, Assignment, Comma))
+	else if(!tokens[i + 1].is(LineEnd, Assignment, Comma))
 		return ErrorInfo(tokens[i].line, tokenTypeString[tokens[i + 1].type] + " cannot end Variable Definition!");
 
 	return ErrorInfo();
@@ -68,7 +68,7 @@ ErrorInfo SemanticAnalyzer::checkFunctionDefinitions(size_t& i)
 	size_t j = 0;
 	for(j = i + 1; j < tokens.size(); j++)
 	{
-		if(!tokens[j].is(Value, Variable_Definition, Assignment, Open_Parentheses, Close_Parentheses, Comma))
+		if(!tokens[j].is(Value, VariableDefinition, Assignment, OpenParentheses, CloseParentheses, Comma))
 			break;
 
 		if(tokens[j].is(Value) && !tokens[j - 1].is(Assignment))
@@ -78,10 +78,10 @@ ErrorInfo SemanticAnalyzer::checkFunctionDefinitions(size_t& i)
 	if(j == tokens.size())
 		return ErrorInfo(tokens[i].line, "Could not find the end of the Function Definition!");
 
-	else if(!tokens[j].is(Open_Body, Line_End))
+	else if(!tokens[j].is(OpenBody, LineEnd))
 		return ErrorInfo(tokens[i].line, tokenTypeString[tokens[j].type] + " is illegal in Function Definitions!");
 
-	else if(tokens[j].is(Line_End))
+	else if(tokens[j].is(LineEnd))
 	{
 		if(functions.contains(tokens[i].value) && !functions[tokens[i].value].stage)
 			return ErrorInfo(tokens[i].line, tokens[i].value + " already has a signature!");
@@ -96,26 +96,26 @@ ErrorInfo SemanticAnalyzer::checkFunctionDefinitions(size_t& i)
 		}
 	}
 
-	else if(tokens[j].is(Open_Body))
+	else if(tokens[j].is(OpenBody))
 	{
 		functions[tokens[i].value].stage = true;
 		functions[tokens[i].value].rType = tokens[i].additionalType;
 
 		for(j = i + 2; j < tokens.size(); j++)
-			if(!tokens[j].is(Variable_Definition, Assignment, Comma, Value, Open_Bracket, Close_Bracket, Open_Parentheses, Close_Parentheses))
+			if(!tokens[j].is(VariableDefinition, Assignment, Comma, Value, OpenBracket, CloseBracket, OpenParentheses, CloseParentheses))
 				break;
 
-		if(!tokens[j].is(Open_Body))
+		if(!tokens[j].is(OpenBody))
 			return ErrorInfo(tokens[j].line, "\"" + tokenTypeString[tokens[j].type] + "\" is not legal in function definition!");
 
 		size_t counter = 1;
 		bool hasReturn = false;
 		for(j = j + 1; j < tokens.size(); j++)
 		{
-			if(tokens[j].is(Open_Body))
+			if(tokens[j].is(OpenBody))
 				counter++;
 
-			else if(tokens[j].is(Close_Body))
+			else if(tokens[j].is(CloseBody))
 				counter--;
 
 			if(counter == 1 && tokens[j].is("return"))
@@ -142,13 +142,13 @@ ErrorInfo SemanticAnalyzer::checkAssignments(const size_t& i)
 
 	size_t j = 0;
 	for(j = i + 1; j < tokens.size(); j++)
-		if(!tokens[j].is(Value, Variable, Function_Call, Open_Parentheses, Close_Parentheses, Open_Bracket, Close_Bracket, LogOP, MathOP, BitOP, Type))
+		if(!tokens[j].is(Value, Variable, FunctionCall, OpenParentheses, CloseParentheses, OpenBracket, CloseBracket, LogOP, MathOP, BitOP, Type))
 			break;
 
 	if(j == tokens.size())
 		return ErrorInfo(tokens[i].line, "Could not find the end of the assignment!");
 
-	else if(!tokens[j].is(Line_End))
+	else if(!tokens[j].is(LineEnd))
 		return ErrorInfo(tokens[i].line, tokenTypeString[tokens[j].type] + " is illegal in assignment");
 
 	else if(j - i == 1)
