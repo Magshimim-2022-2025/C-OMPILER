@@ -3,8 +3,6 @@
 int main()
 {
     int a = 123;
-    a = 3;
-    
-    printf("hello world %s %s", "123", "312");
+    printf("%d", a);
     return 0;
 }   

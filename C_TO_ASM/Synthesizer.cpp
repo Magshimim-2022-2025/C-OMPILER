@@ -31,7 +31,7 @@ std::string Synthesizer::createDataSection()
 	std::string output = "";
 	if (dataSection.size() > 0)
 	{
-		std::map<VariableType, std::string> dataType = { { Int, ".long" }, { Float, ".long" }, { Double, ".quad" }, { Char, ".byte" }, { Short, ".short" }, { Long, ".long" }, { LongLong, ".quad" }, { LongDouble, ".quad" }, { String, ".ascii"} };
+		std::map<VariableType, std::string> dataType = { { Int, ".long" }, { Float, ".long" }, { Double, ".quad" }, { Char, ".byte" }, { Short, ".short" }, { Long, ".long" }, { LongLong, ".quad" }, { LongDouble, ".quad" }, { String, ".asciz"} };
 
 		output += ".section .data\n";
 		for (const auto& var : dataSection)
@@ -169,12 +169,29 @@ TokenTreeNode* Synthesizer::handleCall(TokenTreeNode* ttn)
 
 	std::string str;
 	std::string name = "";
-
 	size_t offset = 0;
 
 	for (const TokenTreeNode* child : ttn->children[0]->children)
 	{
-		str = "\tmov " + asmPtr[child->additionalType] + " [esp + " + std::to_string(offset) + "], ";
+
+		VariableType additionalType = UnknownType;
+
+		for (const auto& function : functions)
+			for (const auto& var : function.second.variables)
+				if (var.first == child->value)
+					additionalType = var.second.additionalType;
+
+		if (additionalType == UnknownType)
+			additionalType = child->additionalType;
+
+		std::string ax = variableTypeSize[additionalType] == 4 ? "eax" : "al";
+
+		str = "";
+
+		if (child->is(Variable))
+			str += "\tmov " + ax + ", " + getTokenAsm(child) + "\n";
+
+		str += "\tmov " + asmPtr[child->additionalType] + " [esp + " + std::to_string(offset) + "], ";
 
 		if (child->is(String))
 			offset += 4;
@@ -183,7 +200,7 @@ TokenTreeNode* Synthesizer::handleCall(TokenTreeNode* ttn)
 			offset += variableTypeSize[child->additionalType];
 
 		if (child->is(Variable))
-			str += getVariableOffsetStr(child->value);
+			str += ax + "\n";
 
 		else if (child->is(Value))
 		{
